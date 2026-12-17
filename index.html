@@ -471,7 +471,7 @@ function vRecepten(){
  <label class="chk"><input type="checkbox" id="rf" data-draft="fz"${draft.fz?' checked':''}><span>Kan in de diepvries</span></label>
  <p class="hint warn" role="alert" id="rerr" style="margin:0"></p>
  <div class="row"><button type="submit">Recept bewaren</button><button type="button" class="ghost" data-act="canceldraft">Annuleren</button></div></form>`;
- return `<section class="card"><div class="row" style="justify-content:space-between"><h2>Recepten</h2><button type="button" data-act="newrecipe">Nieuw recept</button></div>
+ return `<section class="card"><div class="row" style="justify-content:space-between"><h2>Jullie recepten</h2></div><div class="row"><button type="button" data-sub="ideeen">Zoek nieuwe recepten</button><button type="button" class="ghost" data-act="newrecipe">Zelf een recept toevoegen</button></div>
  ${allR().map(r=>`<details class="rcp"><summary><span class="grow">${esc(r.n)}<small>${(+r.a||0)+(+r.w||0)} min${r.live?' · vers koken':r.fz?'':' · niet in de diepvries'}</small></span></summary><p class="hint">Voor 5 personen</p>${ingList({r,por:5,fresh:5})}${r.live?'':`<p><b>Prepdag:</b> ${esc(r.p||'Nog niets ingevuld.')}</p>`}${r.url?`<p>${bron(r.url)}</p>`:''}${r.v?`<p><b>Op de avond zelf:</b> ${esc(r.v)}</p>`:''}<div class="row"><button type="button" class="ghost" data-editr="${esc(r.id)}">Aanpassen</button><button type="button" class="ghost" data-delrec="${esc(r.id)}">Verwijderen</button></div></details>`).join('')}</section>`}
 
 // Ideeën: recepten van de week en zoeken, opgehaald via api/recepten.js. Geen AI, geen kosten.
