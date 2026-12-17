@@ -981,15 +981,17 @@ function locUpdate(force){const me=ik();if(!me||isFridge()||!deelAan()||!navigat
   e=>{locBusy=false;locErr=e&&e.code===1?'Je gsm geeft de hub geen locatie. Sta het toe bij de site-instellingen van je browser.':'Je locatie lukte nu niet. Probeer het straks nog eens.';safeRender()},{enableHighAccuracy:false,maximumAge:force?0:2*60000,timeout:20000})}
 function km(a,b){const r=x=>x*Math.PI/180,d=Math.sin(r(b.la-a.la)/2)**2+Math.cos(r(a.la))*Math.cos(r(b.la))*Math.sin(r(b.lo-a.lo)/2)**2;return 12742*Math.asin(Math.sqrt(d))}
 // Afstand als prentje: twee rondjes met een stippellijn. Hoe verder, hoe verder uit elkaar (logaritmisch, tot ± 300 km). Samen: een kloppend hartje.
+// Korte tijd voor de afstand: vandaag alleen het uur, anders gisteren, eergisteren of de datum erbij.
+const kort=iso=>{const d=new Date(iso);if(isNaN(d))return'';const hm=`${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`,n=dd(TODAY,ymd(d));return n===0?`om ${hm}`:n===1?`gisteren om ${hm}`:n===2?`eergisteren om ${hm}`:`${short(d)} om ${hm}`};
 function afstandHTML(){const k=S.loc?.Koen,sa=S.loc?.Saartje,me=ik(),ok=x=>x&&isFinite(x.la)&&isFinite(x.lo),both=ok(k)&&ok(sa),d=both?km(k,sa):null,samen=both&&d<1.5;
  const gap=samen?36:both?70+Math.min(1,Math.log10(d+1)/Math.log10(301))*150:150,x1=150-gap/2,x2=150+gap/2;
  const dot=(x,n,on)=>`<g opacity="${on?1:.35}"><circle cx="${x}" cy="78" r="22" fill="${col(n)}" stroke="var(--card)" stroke-width="4"/><text x="${x}" y="85" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="20" font-weight="600" fill="${fg(n)}">${n[0]}</text></g>`;
  const heart=(x,y,sc,cls)=>`<g transform="translate(${x} ${y}) scale(${sc})"><path class="${cls}" d="M0 6 C-2 -2 -14 -2 -14 7 C-14 14 -6 19 0 24 C6 19 14 14 14 7 C14 -2 2 -2 0 6Z" fill="#FF4F8B"/></g>`;
  const lab=samen?'Samen':both?`± ${d<10?d.toFixed(1).replace('.',','):Math.round(d)} km`:'';
  const svg=`<svg viewBox="0 0 300 120" class="afst" role="img" aria-label="${samen?'Koen en Saartje zijn samen':both?`Koen en Saartje zijn ongeveer ${esc(lab.replace('± ',''))} van elkaar`:'Afstand nog niet bekend'}">
-  ${samen?heart(150,14,1.6,'beat'):`<path d="M${x1} 78 Q150 ${both?20:40} ${x2} 78" fill="none" stroke="#FF8FB4" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/>${both?heart(150,36,.7,''):''}`}
+  ${samen?heart(150,24,1.1,'beat'):`<path d="M${x1} 78 Q150 ${both?20:40} ${x2} 78" fill="none" stroke="#FF8FB4" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/>${both?heart(150,36,.7,''):''}`}
   ${dot(x1,'Koen',ok(k))}${dot(x2,'Saartje',ok(sa))}</svg>`;
- const sub=both?`Koen ${tijd(k.at)} · Saartje ${tijd(sa.at)}`:ok(S.loc?.[me])?`Nog even wachten: ${ander(me)} zet delen aan in Instellingen.`:'Zet "Deel mijn afstand" aan in Instellingen, op allebei jullie gsm\'s.';
+ const sub=both?`Koen ${kort(k.at)} · Saartje ${kort(sa.at)}`:ok(S.loc?.[me])?`Nog even wachten: ${ander(me)} zet delen aan in Instellingen.`:'Zet "Deel mijn afstand" aan in Instellingen, op allebei jullie gsm\'s.';
  return`<div><h3>Afstand</h3>${svg}<div class="lbig" style="font-size:clamp(24px,5vw,32px);text-align:center">${esc(lab||'Hoe ver van elkaar?')}</div><span class="hint" style="text-align:center">${esc(sub)}</span>
  ${locErr?`<p class="hint warn" role="alert" style="margin:0">${esc(locErr)}</p>`:''}</div>`}
 // Tekenen: lijnen bewaard als punten tussen 0 en 1, zodat een nieuwe opbouw van het scherm de tekening niet wist.
