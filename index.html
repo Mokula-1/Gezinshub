@@ -420,6 +420,8 @@ function setUndo(t,f){undo={t,f};clearTimeout(undoT);undoT=setTimeout(()=>{undo=
 function migrate(){
  if(!S.fixes||typeof S.fixes!=='object')S.fixes={};
  if(!S.fixes.mj2026){S.fixes.mj2026=true;S.mjMode='weekend';S.mjWAnchor='2026-12-18';if(!S.weekFrom)S.weekFrom='2027-07-30'}
+ // tweede keer: een te vroege overschakeldatum (bv. vandaag gekozen in de datumkiezer) zette Millie en Jerom al week om week
+ if(!S.fixes.mj2026b){S.fixes.mj2026b=true;S.mjMode='weekend';S.mjWAnchor='2026-12-18';if(!S.weekFrom||S.weekFrom<'2027-07-01')S.weekFrom='2027-07-30'}
  const old=S.checked||{};
  if(Array.isArray(S.menu)){const chk={};for(const k in old)if(old[k]&&!/^x\d+\|/.test(k))chk[k]=true;
   S.weeks[THIS]??={menu:S.menu.slice(0,5),x2:{},prep:{},chk,eaten:{}}}
