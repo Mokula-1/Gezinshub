@@ -107,3 +107,26 @@ revoke all on public.households, public.household_members, public.hub_docs from 
 do $$ begin
   alter publication supabase_realtime add table public.hub_docs;
 exception when duplicate_object then null; end $$;
+
+-- Foto's (eigen foto's bij fijne momenten en uitjes): een privé opslag, met één map per gezin.
+-- Het pad van elke foto begint met het id van het gezin, bv. <gezin>/<foto>.jpg. Alleen leden van dat gezin kunnen ze zien, toevoegen of weghalen.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('fotos', 'fotos', false, 5242880, array['image/jpeg'])
+on conflict (id) do update set public = false, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
+
+create or replace function public.is_member_path(p text) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from household_members where household_id::text = split_part(p, '/', 1) and user_id = auth.uid())
+$$;
+revoke all on function public.is_member_path(text) from public, anon;
+grant execute on function public.is_member_path(text) to authenticated;
+
+drop policy if exists "gezin ziet eigen fotos" on storage.objects;
+create policy "gezin ziet eigen fotos" on storage.objects
+  for select to authenticated using (bucket_id = 'fotos' and public.is_member_path(name));
+drop policy if exists "gezin voegt fotos toe" on storage.objects;
+create policy "gezin voegt fotos toe" on storage.objects
+  for insert to authenticated with check (bucket_id = 'fotos' and public.is_member_path(name));
+drop policy if exists "gezin haalt fotos weg" on storage.objects;
+create policy "gezin haalt fotos weg" on storage.objects
+  for delete to authenticated using (bucket_id = 'fotos' and public.is_member_path(name));
