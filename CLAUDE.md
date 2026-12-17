@@ -23,7 +23,7 @@ De hub staat volledig apart van Koen's Studio-app (fotografie): eigen GitHub-rep
 - Vercel deployt automatisch bij elke push naar `main`.
 
 ## Design
-Kleurrijk en roze (lievelingskleur van Saartje en Koen), speels maar eenvoudig. Fonts: Fredoka (titels) en Nunito (tekst). Kleur per persoon: Koen zwart (witte letter), Saartje roze; de kinderen in pastel: Millie lila, Maybelle zachtrood, Jerom lichtblauw (donkere letters). Licht of donker kies je met de knop bovenaan (per toestel bewaard in localStorage; standaard volgt de app het toestel). Grote knoppen (min. 44px) maar niet overdreven. Moet goed werken op de gsm (geen zijwaarts scrollen), op een laptop, en later op een Samsung Family Hub-koelkast (staand scherm, via de browser).
+Kleurrijk en roze (lievelingskleur van Saartje en Koen), speels maar eenvoudig. Fonts: Fredoka (titels) en Nunito (tekst). Kleur per persoon: Koen zwart, Saartje roze, Millie paars, Maybelle rood, Jerom blauw (fel, met witte letters; bij Saartje een donkere letter). Licht of donker kies je met de knop bovenaan (per toestel bewaard in localStorage; standaard volgt de app het toestel). Grote knoppen (min. 44px) maar niet overdreven. Moet goed werken op de gsm (geen zijwaarts scrollen), op een laptop, en later op een Samsung Family Hub-koelkast (staand scherm, via de browser).
 
 ## Wat er al in zit
 Thuis (wie is er thuis, vanavond eten, aftellen naar de volgende wissel), Eten & prep (weekmenu voor deze en volgende week met porties per dag en "dubbel maken", prepdag met kloktijden en timers, voorraad van koelkast en diepvries, eigen recepten, Ideeën met zoekbalk, recepten van de week en een link plakken), Boodschappen (basisvoorraad zoals zout, peper en olie: tik op wat op is en het komt op de lijst; per afdeling, volgorde per winkel: Albert Heijn, Lidl, Aldi, Jumbo; meeneemlijstje met tassen en diepvrieszak), Agenda & hobby's (afspraken kunnen herhalen: elke week, om de 2 weken, elke maand, elk jaar), Samen (gezinsbord zonder punten of sterren: wie helpt mee, en "ons fijne moment" van de dag), Wissels (regeling per kind, overzicht van twee weken, uitzonderingen, meegeeflijst, overdrachtsnotitie), Huisregels met prentjes, Fotolijst.
@@ -32,9 +32,10 @@ Foodprep in de gegevens: `weeks` (per maandag: menu, vinkjes, prepstappen), `sto
 
 Verblijf van de kinderen:
 - Millie en Jerom: nu om het andere weekend, vrijdag 17u tot zondag 17u (weekend van 18–20 december 2026 is bij Koen). Uiterlijk vanaf 30 juli 2027 week om week (co-ouderschap) met wissel op zondag. Instelbaar in Instellingen.
-- Maybelle: elke zondag om 18u terug bij ons; ma–di bij ons; is ze dat weekend (vr–zo) bij ons, dan gaat ze woensdagochtend naar school en naar papa, anders blijft ze woensdag tot 18u; donderdag bij papa; om het andere weekend vr–zo bij ons.
+- Maybelle: op haar weekend vrijdag om 15u (meteen na school) bij ons; elke zondag om 18u terug bij ons; ma–di bij ons; is ze dat weekend (vr–zo) bij ons, dan gaat ze woensdagochtend naar school en naar papa, anders blijft ze woensdag tot 18u; donderdag bij papa; om het andere weekend vr–zo bij ons.
 - Tabblad Wissels = dashboard (aftellen, maandkalender waarin je per dag kan aanpassen wie er is, komende uitzonderingen, meegeeflijst, overdrachtsnotitie). Alle regelingen, uitzonderingen en het account staan in het tabblad Instellingen.
 - Uitzonderingen (vakantie, ruil) gaan altijd voor.
+- `S.fixes` onthoudt eenmalige correcties van gegevens (zoals `mj2026`: regeling Millie en Jerom op 17 december 2026 teruggezet naar om het andere weekend vanaf 18 december, week om week vanaf 30 juli 2027).
 
 ## Roadmap
 Werkwijze van Koen en Saartje: ideeën eerst op deze roadmap, dan blok per blok (tabblad per tabblad) inbouwen.
@@ -47,6 +48,10 @@ Uit de brainstorm van 17 december 2026:
 - Huiswerk niet vergeten: voor Millie (9) en straks Maybelle (eerste leerjaar).
 - Kinderen kiezen zelf waarmee ze helpen op het gezinsbord; voor Jerom grote prentjes.
 - Nieuw tabblad voor het huis: lijst van wat we nog moeten kopen (wasmachine, droogkast, koelkast, bed, zetel… met voorstellen per kamer). Na de aankoop een foto van het kasticket toevoegen; het toestel schuift dan naar "ons huis" met datum, winkel en einde van de garantie, zodat het ticket altijd terug te vinden is.
+- Namen van de tabbladen herzien: "Thuis" wordt bv. "Overzicht"; "Eten & prep" wordt "Eten", met Boodschappen erin (weekmenu, ideeën, prepdag en boodschappen samen in één tabblad).
+- Samen: veel meer leuke dingen om samen te doen (ideeën voor activiteiten).
+- Foto's van het gezin in de rondjes in plaats van letters (Millie en Maybelle hebben allebei een M; hun kleur maakt het nu duidelijk).
+- "Ons fijne moment" koppelen aan de agenda.
 - "Ons fijne moment" wordt een herinneringsfeed: bij elk moment een passende stockfoto, met een knop om een eigen foto toe te voegen; week per week terugkijken, en de momenten tonen op het Thuis-scherm en in de fotolijst.
 
 Eerder gepland:
