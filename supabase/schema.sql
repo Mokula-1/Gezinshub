@@ -130,3 +130,42 @@ create policy "gezin voegt fotos toe" on storage.objects
 drop policy if exists "gezin haalt fotos weg" on storage.objects;
 create policy "gezin haalt fotos weg" on storage.objects
   for delete to authenticated using (bucket_id = 'fotos' and public.is_member_path(name));
+
+-- Meldingen (web push): per gsm één rij met het adres waar de melding naartoe moet.
+-- Iedereen beheert alleen zijn eigen rijen. Versturen gaat via api/push.js met de login van wie de melding stuurt:
+-- push_targets geeft de adressen van de andere leden van het eigen gezin, push_forget ruimt een adres op dat niet meer werkt.
+create table if not exists public.push_subs (
+  endpoint text primary key,
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  household_id uuid not null references public.households(id) on delete cascade,
+  p256dh text not null,
+  auth text not null,
+  created_at timestamptz not null default now()
+);
+alter table public.push_subs enable row level security;
+revoke all on public.push_subs from anon;
+grant select, insert, update, delete on public.push_subs to authenticated;
+drop policy if exists "eigen meldingen lezen" on public.push_subs;
+create policy "eigen meldingen lezen" on public.push_subs for select to authenticated using (user_id = auth.uid());
+drop policy if exists "eigen meldingen toevoegen" on public.push_subs;
+create policy "eigen meldingen toevoegen" on public.push_subs for insert to authenticated with check (user_id = auth.uid() and public.is_member(household_id));
+drop policy if exists "eigen meldingen aanpassen" on public.push_subs;
+create policy "eigen meldingen aanpassen" on public.push_subs for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid() and public.is_member(household_id));
+drop policy if exists "eigen meldingen weghalen" on public.push_subs;
+create policy "eigen meldingen weghalen" on public.push_subs for delete to authenticated using (user_id = auth.uid());
+
+create or replace function public.push_targets(hh uuid)
+returns table (endpoint text, p256dh text, auth text, user_id uuid)
+language sql stable security definer set search_path = public as $$
+  select s.endpoint, s.p256dh, s.auth, s.user_id from push_subs s
+  where s.household_id = hh and s.user_id <> auth.uid() and public.is_member(hh)
+$$;
+revoke all on function public.push_targets(uuid) from public, anon;
+grant execute on function public.push_targets(uuid) to authenticated;
+
+create or replace function public.push_forget(ep text)
+returns void language sql security definer set search_path = public as $$
+  delete from push_subs where endpoint = ep and public.is_member(household_id)
+$$;
+revoke all on function public.push_forget(text) from public, anon;
+grant execute on function public.push_forget(text) to authenticated;

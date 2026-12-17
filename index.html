@@ -945,7 +945,7 @@ function nextMilestone(){const st=S.couple?.start,n=daysTogether();if(n==null)re
  const toA=dd(ymd(a),TODAY),jr=a.getFullYear()-s0.getFullYear();
  if(toA===0&&jr>0)return`Vandaag ${jr} jaar samen! Gelukkige verjaardag, liefjes.`;
  return`Nog ${toA} ${toA===1?'dag':'dagen'} en dan zijn jullie ${jr} jaar samen`}
-const MOODS=[['blij','😊','Blij'],['verliefd','🥰','Verliefd'],['knuffelig','🤗','Knuffelig'],['misje','🥺','Ik mis je'],['ondeugend','😏','Ondeugend'],['trots','🥹','Trots'],['energiek','🤩','Energiek'],['lacherig','😂','Lacherig'],['feestje','🥳','Feestje'],['rustig','😌','Rustig'],['lui','🛋️','Lui'],['moe','😴','Moe'],['verveeld','🥱','Verveeld'],['werkmodus','💻','Werkmodus'],['druk','🤯','Druk'],['gestrest','😬','Gestrest'],['zenuwachtig','😰','Zenuwachtig'],['hangry','🍔','Hangry'],['honger','😋','Honger'],['koud','🥶','Koud'],['ziekjes','🤒','Ziekjes'],['verdrietig','😢','Verdrietig'],['geirriteerd','😤','Geïrriteerd'],['boos','😠','Boos']];
+const MOODS=[['blij','😊','Blij'],['verliefd','🥰','Verliefd'],['knuffelig','🤗','Knuffelig'],['misje','🥺','Ik mis je'],['ondeugend','😏','Ondeugend'],['stout','😈','Stout'],['trots','🥹','Trots'],['dankbaar','🙏','Dankbaar'],['dromerig','💭','Dromerig'],['energiek','🤩','Energiek'],['lacherig','😂','Lacherig'],['feestje','🥳','Feestje'],['rustig','😌','Rustig'],['lui','🛋️','Lui'],['moe','😴','Moe'],['verveeld','🥱','Verveeld'],['werkmodus','💻','Werkmodus'],['druk','🤯','Druk'],['gestrest','😬','Gestrest'],['zenuwachtig','😰','Zenuwachtig'],['hangry','🍔','Hangry'],['honger','😋','Honger'],['koud','🥶','Koud'],['ziekjes','🤒','Ziekjes'],['verdrietig','😢','Verdrietig'],['geirriteerd','😤','Geïrriteerd'],['boos','😠','Boos']];
 const tijd=iso=>{const d=new Date(iso);if(isNaN(d))return'';const hm=`${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`,n=dd(TODAY,ymd(d));return n===0?`vandaag om ${hm}`:n===1?`gisteren om ${hm}`:`${nice(d)} om ${hm}`};
 let moodOpen='',memo={open:false,mode:'typ',from:'',busy:false,err:''},strokes=[],penC='#1F1F1F';
 const PENS=[['#1F1F1F','Zwart'],['#C7286A','Roze'],['#7C3AED','Paars'],['#D62839','Rood'],['#2563EB','Blauw'],['#3FA37F','Groen']];
@@ -980,6 +980,19 @@ function locUpdate(force){const me=ik();if(!me||isFridge()||!deelAan()||!navigat
  navigator.geolocation.getCurrentPosition(p=>{locBusy=false;locErr='';if(!S.loc||typeof S.loc!=='object')S.loc={};S.loc[me]={la:Math.round(p.coords.latitude*100)/100,lo:Math.round(p.coords.longitude*100)/100,at:new Date().toISOString()};safeRender()},
   e=>{locBusy=false;locErr=e&&e.code===1?'Je gsm geeft de hub geen locatie. Sta het toe bij de site-instellingen van je browser.':'Je locatie lukte nu niet. Probeer het straks nog eens.';safeRender()},{enableHighAccuracy:false,maximumAge:force?0:2*60000,timeout:20000})}
 function km(a,b){const r=x=>x*Math.PI/180,d=Math.sin(r(b.la-a.la)/2)**2+Math.cos(r(a.la))*Math.cos(r(b.la))*Math.sin(r(b.lo-a.lo)/2)**2;return 12742*Math.asin(Math.sqrt(d))}
+// Meldingen (web push): per gsm aan te zetten in Instellingen. Alleen in de geïnstalleerde app met Supabase.
+const pushKan=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window&&!!SB&&!!CFG.vapidPublicKey;
+let pushOn=false,pushErr='';
+const u8=b=>{const s=atob(b.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((b.length+3)%4));return Uint8Array.from(s,ch=>ch.charCodeAt(0))};
+async function pushState(){if(!pushKan())return;try{const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();pushOn=!!sub&&Notification.permission==='granted';safeRender()}catch(e){}}
+async function pushAan(){pushErr='';try{if(await Notification.requestPermission()!=='granted'){pushErr='Meldingen zijn geweigerd. Zet ze aan bij de site-instellingen van je browser.';pushOn=false;render();return}
+ const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(CFG.vapidPublicKey)});
+ const j=sub.toJSON(),{error}=await SB.from('push_subs').upsert({endpoint:j.endpoint,household_id:HH.id,p256dh:j.keys.p256dh,auth:j.keys.auth,user_id:ME.id},{onConflict:'endpoint'});if(error)throw error;pushOn=true}
+ catch(e){pushOn=false;pushErr=/push_subs|relation|schema cache|PGRST/i.test(String(e?.message||e?.code||''))?'Meldingen werken pas als Koen de nieuwe SQL uitvoert in Supabase.':'Meldingen aanzetten lukte niet. Is de hub als app geïnstalleerd?'}render()}
+async function pushUit(){try{const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();if(sub){await SB.from('push_subs').delete().eq('endpoint',sub.endpoint);await sub.unsubscribe()}}catch(e){}pushOn=false;pushErr='';render()}
+// Een melding sturen naar de ander (of alle andere gezinsleden). url = de plek in de app, bv. '/#thuis/liefjes'. Ook bruikbaar voor latere meldingen.
+async function meld(to,titel,tekst,url){if(!SB)return;try{const {data}=await SB.auth.getSession(),t=data?.session?.access_token;if(!t)return;
+ await fetch('/api/push',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+t},body:JSON.stringify({to,titel,tekst,url,tag:'memo'})})}catch(e){}}
 // Afstand als prentje: twee rondjes met een stippellijn. Hoe verder, hoe verder uit elkaar (logaritmisch, tot ± 300 km). Samen: een kloppend hartje.
 // Korte tijd voor de afstand: vandaag alleen het uur, anders gisteren, eergisteren of de datum erbij.
 const kort=iso=>{const d=new Date(iso);if(isNaN(d))return'';const hm=`${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`,n=dd(TODAY,ymd(d));return n===0?`om ${hm}`:n===1?`gisteren om ${hm}`:n===2?`eergisteren om ${hm}`:`${short(d)} om ${hm}`};
@@ -989,7 +1002,7 @@ function afstandHTML(){const k=S.loc?.Koen,sa=S.loc?.Saartje,me=ik(),ok=x=>x&&is
  const heart=(x,y,sc,cls)=>`<g transform="translate(${x} ${y}) scale(${sc})"><path class="${cls}" d="M0 6 C-2 -2 -14 -2 -14 7 C-14 14 -6 19 0 24 C6 19 14 14 14 7 C14 -2 2 -2 0 6Z" fill="#FF4F8B"/></g>`;
  const lab=samen?'Samen':both?`± ${d<10?d.toFixed(1).replace('.',','):Math.round(d)} km`:'';
  const svg=`<svg viewBox="0 0 300 120" class="afst" role="img" aria-label="${samen?'Koen en Saartje zijn samen':both?`Koen en Saartje zijn ongeveer ${esc(lab.replace('± ',''))} van elkaar`:'Afstand nog niet bekend'}">
-  ${samen?heart(150,24,1.1,'beat'):`<path d="M${x1} 78 Q150 ${both?20:40} ${x2} 78" fill="none" stroke="#FF8FB4" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/>${both?heart(150,36,.7,''):''}`}
+  ${samen?heart(150,32,.8,'beat'):`<path d="M${x1} 78 Q150 ${both?20:40} ${x2} 78" fill="none" stroke="#FF8FB4" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/>${both?heart(150,36,.7,''):''}`}
   ${dot(x1,'Koen',ok(k))}${dot(x2,'Saartje',ok(sa))}</svg>`;
  const sub=both?`Koen ${kort(k.at)} · Saartje ${kort(sa.at)}`:ok(S.loc?.[me])?`Nog even wachten: ${ander(me)} zet delen aan in Instellingen.`:'Zet "Deel mijn afstand" aan in Instellingen, op allebei jullie gsm\'s.';
  return`<div><h3>Afstand</h3>${svg}<div class="lbig" style="font-size:clamp(24px,5vw,32px);text-align:center">${esc(lab||'Hoe ver van elkaar?')}</div><span class="hint" style="text-align:center">${esc(sub)}</span>
@@ -1009,7 +1022,8 @@ async function sendMemo(){const from=ik();if(!from||memo.busy)return;const t=($(
  if(memo.mode==='teken'){memo.busy=true;render();try{const cv=document.createElement('canvas');cv.style.cssText='position:fixed;left:-9999px;width:600px;height:400px';document.body.appendChild(cv);paint(cv,strokes,true);
   const b=await new Promise((ok,no)=>cv.toBlob(v=>v?ok(v):no(new Error('foto')),'image/jpeg',.9));cv.remove();x.dr=await uploadFoto(b,1200)}
   catch(e){memo.busy=false;memo.err=/bucket|not found|row-level|policy|unauthorized|403|404/i.test(String(e?.message||e?.statusCode||''))?"Tekeningen bewaren lukt nog niet: voer eerst de nieuwe SQL uit in Supabase.":'Versturen lukte niet. Controleer de verbinding en probeer opnieuw.';render();return}}
- if(!Array.isArray(S.memos))S.memos=[];S.memos.unshift(x);S.memos=S.memos.slice(0,30);memo={open:false,mode:'typ',from:'',busy:false,err:''};strokes=[];render()}
+ if(!Array.isArray(S.memos))S.memos=[];S.memos.unshift(x);S.memos=S.memos.slice(0,30);memo={open:false,mode:'typ',from:'',busy:false,err:''};strokes=[];render();
+ setTimeout(()=>meld(x.to,`Berichtje van ${from} 💌`,x.dr?(x.t?`Een tekening: ${x.t}`:'Een tekening voor jou'):x.t.slice(0,140),'/#thuis/liefjes'),1500)}
 // Koelkast: na 5 minuten zonder aanraking gaat de fotolijst aan.
 let idleT=null;const IDLE=5*60*1000;
 function idleArm(){clearTimeout(idleT);if(toestel()!=='koelkast')return;idleT=setTimeout(()=>{if($('#frame').hidden&&!memo.open)openFrame();else idleArm()},IDLE)}
@@ -1050,6 +1064,7 @@ function vInst(){
  <label class="hint" for="iksel">Wie ben jij${SB&&ME?` (${esc(ME.email||'')})`:''}?</label><select id="iksel" data-iksel><option value=""${ik()?'':' selected'}>Nog niet gekozen</option><option${ik()==='Koen'?' selected':''}>Koen</option><option${ik()==='Saartje'?' selected':''}>Saartje</option></select>
  <label class="chk"><input type="checkbox" data-fridge${isFridge()?' checked':''}><span>Dit toestel is de koelkast</span></label>
  ${ik()&&!isFridge()?`<label class="chk"><input type="checkbox" data-deel${deelAan()?' checked':''}><span>Deel mijn afstand met ${ander(ik())}</span></label><p class="hint" style="margin:0">Ruw, op ongeveer 1 km, en alleen bijgewerkt als je de app opent. Het kost geen batterij. Zet je het uit, dan verdwijnt je locatie meteen.</p>`:''}
+ ${pushKan()?`<label class="chk"><input type="checkbox" data-push${pushOn?' checked':''}><span>Meldingen op dit toestel (bv. een nieuw berichtje)</span></label>${pushErr?`<p class="hint warn" role="alert" style="margin:0">${esc(pushErr)}</p>`:''}`:SB?'<p class="hint" style="margin:0">Meldingen krijgen? Installeer de hub als app op je gsm en open hem van daaruit.</p>':''}
  <p class="hint" style="margin:0">Je humeur en je berichtjes gaan altijd van wie er ingelogd is. Op de koelkast gaat na 5 minuten zonder aanraking de fotolijst aan, en deelt hij nooit een locatie.</p>
  <label class="hint" for="couplestart">Samen sinds</label><input type="date" id="couplestart" data-couplestart max="${TODAY}" value="${esc(S.couple?.start||'')}"></section>
  <section class="card"><h2>Millie en Jerom</h2>
@@ -1080,6 +1095,7 @@ const VIEWS={instellingen:vInst,thuis:vThuis,eten:vEten,agenda:vAgenda,taken:vTa
 function render(){
  const v=view();
  if(v==='eten'&&location.hash!=='#eten/'+sub)history.replaceState(null,'','#eten/'+sub);
+ if(v==='thuis'&&location.hash==='#thuis/liefjes'){history.replaceState(null,'','#thuis');setTimeout(()=>$('.liefjes')?.scrollIntoView({block:'start',behavior:'smooth'}),80)}
  $('#tabs').innerHTML=TABS.map(([k,t])=>`<a href="#${k}"${k===v?' aria-current="page"':''}>${t}</a>`).join('');
  const fid=document.activeElement?.id;$("#main").innerHTML=VIEWS[v]();if(fid)document.getElementById(fid)?.focus({preventScroll:true});mountCanvas();dock();save();if(v==='eten'&&sub==='ideeen')wantTips()}
 
@@ -1217,6 +1233,7 @@ document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
  else if('regen' in d)uitRegen=t.checked;
  else if('buyfile' in d){buyFile=t.files?.[0]||null;buyErr='';const sp=t.nextElementSibling;if(sp)sp.textContent=buyFile?(buyFile.name||'Foto gekozen'):'Mag ook later';return}
  else if('iksel' in d){setIk(t.value)}
+ else if('push' in d){t.checked?pushAan():pushUit();return}
  else if('deel' in d){if(t.checked){try{localStorage.setItem(AKEY,'aan')}catch(e){}locErr='';locUpdate(true)}else{try{localStorage.removeItem(AKEY)}catch(e){}const me=ik();if(me&&S.loc)delete S.loc[me]}}
  else if('fridge' in d){setToestel(t.checked?'koelkast':(SB?'':ik()))}
  else if('couplestart' in d){if(/^\d{4}-\d{2}-\d{2}$/.test(t.value)&&t.value<=TODAY)S.couple={start:t.value}}
@@ -1276,7 +1293,7 @@ function start(data){
  if(!SB){let saved=data&&data.S;if(!saved){try{saved=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}}if(saved)S=Object.assign(DEF(),saved)}migrate();if(!started&&IDX===6&&!location.hash.includes('/'))sub='prep';if(!started)hashSub();
  try{PH=JSON.parse(localStorage.getItem(PKEY)||'[]')}catch(e){PH=[]}
  $('#today').textContent=nice(now)[0].toUpperCase()+nice(now).slice(1);
- render();idleArm();locUpdate(true);if(started)return;started=true;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')locUpdate()});addEventListener('hashchange',()=>{hashSub();render();scrollTo(0,0)});
+ render();idleArm();locUpdate(true);pushState();if(started)return;started=true;navigator.serviceWorker?.addEventListener('message',e=>{const g=e.data?.go;if(typeof g==='string'){const h=new URL(g,location.href).hash;if(h)location.hash=h}});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')locUpdate()});addEventListener('hashchange',()=>{hashSub();render();scrollTo(0,0)});
  const mid=new Date(now);mid.setHours(24,0,30,0);setTimeout(()=>location.reload(),mid-now)}
 if(SB)boot();else{$('#app').hidden=false;start({})}
 }
