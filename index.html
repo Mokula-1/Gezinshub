@@ -273,6 +273,8 @@ moments:[],
 couple:{start:'2025-02-24'},
 mood:{},
 memos:[],
+who:{},
+loc:{},
 homework:[],
 uitjes:UIT0.map(u=>({...u})),
 huis:HUIS0.map(x=>({...x})),
@@ -489,7 +491,7 @@ function migrate(){
  if(!Array.isArray(S.moments))S.moments=[];S.moments=S.moments.filter(m=>m&&typeof m==='object');S.moments.forEach((m,j)=>{if(!m.id)m.id='m'+String(m.d||'').replace(/-/g,'')+'-'+j});
  if(!Array.isArray(S.homework))S.homework=[];const hwOld=ymd(addDays(now,-30));S.homework=S.homework.filter(h=>h&&h.id&&(!h.done||h.done>=hwOld));
  if(!Array.isArray(S.uitjes))S.uitjes=[];
- if(!S.couple||typeof S.couple!=='object')S.couple={start:''};if(!S.mood||typeof S.mood!=='object'||Array.isArray(S.mood))S.mood={};if(!Array.isArray(S.memos))S.memos=[];S.memos=S.memos.filter(x=>x&&x.id).slice(0,30);
+ if(!S.couple||typeof S.couple!=='object')S.couple={start:''};if(!S.mood||typeof S.mood!=='object'||Array.isArray(S.mood))S.mood={};if(!Array.isArray(S.memos))S.memos=[];if(!S.who||typeof S.who!=='object'||Array.isArray(S.who))S.who={};if(!S.loc||typeof S.loc!=='object'||Array.isArray(S.loc))S.loc={};S.memos=S.memos.filter(x=>x&&x.id).slice(0,30);
  if(!Array.isArray(S.huis))S.huis=[];S.huis=S.huis.filter(x=>x&&typeof x==='object'&&x.id);
  const old=S.checked||{};
  if(Array.isArray(S.menu)){const chk={};for(const k in old)if(old[k]&&!/^x\d+\|/.test(k))chk[k]=true;
@@ -537,11 +539,11 @@ function vThuis(){
  return `<div class="grid">
  <section class="card"><div class="row" style="justify-content:space-between"><h2>Wie is er thuis?</h2><span class="pill">Vanavond koken voor ${countOn(TODAY)}</span></div>${famHTML()}
  <a class="btn" href="#wisseldag" style="align-self:flex-start">Regeling en uitzonderingen</a></section>
- ${liefjesHTML()}
  <section class="card hero"><span class="blob" style="right:-40px;top:-56px;width:120px;height:120px;background:var(--sun)" aria-hidden="true"></span><span class="blob" style="right:60px;bottom:-30px;width:70px;height:70px;background:#FF8FB4" aria-hidden="true"></span>
  <div class="lab">VANAVOND</div><div class="big">${esc(menuFor(IDX))}</div><p style="margin:0;font-weight:700">${esc(how)}</p>
  <div class="row" style="margin-top:auto">${tn&&!tn.fries&&!tn.rest&&!eaten?`<button type="button" data-act="eat">Opgegeten</button>`:''}${tn?.r?.url?`<a class="btn" href="${esc(safe(tn.r.url))}" target="_blank" rel="noopener noreferrer">Bereiding</a>`:''}<a class="btn" href="#eten">${IDX===6?'Naar de prepdag':'Naar het weekmenu'}</a></div></section>
  <section class="card p">${countdown()}<a class="btn" href="#wisseldag" style="align-self:flex-start">Wisseldag voorbereiden</a></section>
+ ${liefjesHTML()}
  ${thaw}
  <section class="card m"><h2>Vandaag</h2>${evs.length?`<ul class="list">${evs.map(e=>evRow(e,false)).join('')}</ul>`:'<p>Niks gepland. Rustige dag!</p>'}<a class="btn" href="#agenda" style="align-self:flex-start">Agenda</a></section>
  ${hwHome()}
@@ -922,40 +924,62 @@ async function saveBuy(f){const x=huisL().find(y=>y.id===f.dataset.id);if(!x||bu
 const TKEY='gezinshub-toestel';
 const toestel=()=>{try{const v=localStorage.getItem(TKEY);return['Koen','Saartje','koelkast'].includes(v)?v:''}catch(e){return''}};
 const setToestel=v=>{try{localStorage.setItem(TKEY,v)}catch(e){}idleArm()};
+const isFridge=()=>toestel()==='koelkast';
+// Wie is er ingelogd? Het account bepaalt of je Koen of Saartje bent (S.who: account-id → naam). Het e-mailadres geeft meestal al het antwoord;
+// anders vraagt de hub het één keer. Zonder Supabase (lokaal testen) geldt de keuze van dit toestel.
+function ik(){if(SB&&ME){const w=S.who?.[ME.id];if(w==='Koen'||w==='Saartje')return w;const e=String(ME.email||'').toLowerCase();if(/saar/.test(e))return'Saartje';if(/koen/.test(e))return'Koen';return''}const t=toestel();return t==='Koen'||t==='Saartje'?t:''}
+function setIk(n){if(n!=='Koen'&&n!=='Saartje')return;if(SB&&ME){if(!S.who||typeof S.who!=='object')S.who={};S.who[ME.id]=n}else setToestel(n)}
 const ander=n=>n==='Koen'?'Saartje':'Koen';
 const daysTogether=()=>{const st=S.couple?.start;return/^\d{4}-\d{2}-\d{2}$/.test(st||'')&&st<=TODAY?dd(TODAY,st):null};
+// Aftellen naar de volgende verjaardag als koppel.
 function nextMilestone(){const st=S.couple?.start,n=daysTogether();if(n==null)return'';
- const m=Math.ceil((n+1)/100)*100,s0=parse(st);let a=new Date(now.getFullYear(),s0.getMonth(),s0.getDate());if(ymd(a)<TODAY)a=new Date(now.getFullYear()+1,s0.getMonth(),s0.getDate());
- const toA=dd(ymd(a),TODAY),jr=a.getFullYear()-s0.getFullYear(),toM=m-n;
- if(n>0&&n%100===0)return`Vandaag ${n} dagen samen!`;if(toA===0)return`Vandaag ${jr} jaar samen! Gelukkige verjaardag, liefjes.`;
- return toA<toM?`Nog ${toA} ${toA===1?'dag':'dagen'} tot jullie ${jr} jaar samen zijn`:`Nog ${toM} ${toM===1?'dag':'dagen'} tot ${m} dagen samen`}
+ const s0=parse(st);let a=new Date(now.getFullYear(),s0.getMonth(),s0.getDate());if(ymd(a)<TODAY)a=new Date(now.getFullYear()+1,s0.getMonth(),s0.getDate());
+ const toA=dd(ymd(a),TODAY),jr=a.getFullYear()-s0.getFullYear();
+ if(toA===0&&jr>0)return`Vandaag ${jr} jaar samen! Gelukkige verjaardag, liefjes.`;
+ return`Nog ${toA} ${toA===1?'dag':'dagen'} en dan zijn jullie ${jr} jaar samen`}
 const MOODS=[['blij','😊','Blij'],['verliefd','🥰','Verliefd'],['rustig','😌','Rustig'],['moe','😴','Moe'],['druk','🤯','Druk'],['gestrest','😬','Gestrest'],['verdrietig','😢','Verdrietig'],['boos','😠','Boos']];
 const tijd=iso=>{const d=new Date(iso);if(isNaN(d))return'';const hm=`${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`,n=dd(TODAY,ymd(d));return n===0?`vandaag om ${hm}`:n===1?`gisteren om ${hm}`:`${nice(d)} om ${hm}`};
 let moodOpen='',memo={open:false,mode:'typ',from:'',busy:false,err:''},strokes=[],penC='#1F1F1F';
 const PENS=[['#1F1F1F','Zwart'],['#C7286A','Roze'],['#7C3AED','Paars'],['#D62839','Rood'],['#2563EB','Blauw'],['#3FA37F','Groen']];
-function moodRow(n){const m=S.mood?.[n],mo=MOODS.find(x=>x[0]===m?.m),me=toestel(),can=me===n||me==='koelkast';
+function moodRow(n){const m=S.mood?.[n],mo=MOODS.find(x=>x[0]===m?.m),can=ik()===n;
  return`<div class="mrow"><span class="mini" style="background:${col(n)};color:${fg(n)}" aria-hidden="true">${n[0]}</span><span class="grow"><b>${n}</b><br><span class="hint">${mo?`${esc(mo[2])} · ${esc(tijd(m.at))}`:'Nog niets gedeeld'}</span></span>${mo?`<span class="memo-e" aria-hidden="true">${mo[1]}</span>`:''}${can?`<button type="button" class="soft" data-moodopen="${n}" aria-expanded="${moodOpen===n}">${moodOpen===n?'Klaar':'Hoe voel je je?'}</button>`:''}</div>
  ${can&&moodOpen===n?`<div class="moods" role="group" aria-label="Humeur van ${n}">${MOODS.map(([k,e,t])=>`<button type="button" data-mood="${n}|${k}" aria-pressed="${m?.m===k}"><span aria-hidden="true">${e}</span>&nbsp;${t}</button>`).join('')}</div>`:''}`}
-function memoView(x){const src=x.dr?fotoSrc(x.dr):'',me=toestel();
+function memoView(x){const src=x.dr?fotoSrc(x.dr):'',me=ik();
  return`<div class="bubble${x.from===me?' mine':''}">${x.dr?(src?`<button type="button" class="drbtn" data-memozoom="${esc(x.id)}" aria-label="Tekening van ${esc(x.from)} groot bekijken"><img src="${esc(src)}" alt="Tekening van ${esc(x.from)}"></button>`:'<span class="hint">Tekening laden…</span>'):''}${x.t?`<div${x.dr?' style="margin-top:8px"':''}>${esc(x.t)}</div>`:''}</div><span class="hint">Van ${esc(x.from)} voor ${esc(x.to)} · ${esc(tijd(x.at))}</span>`}
-function memoComposer(){const me=toestel(),from=me==='koelkast'?(memo.from||'Koen'):me;
+function memoComposer(){const from=ik();
  return`<div style="display:flex;flex-direction:column;gap:10px">
- ${me==='koelkast'?`<span class="seg" role="group" aria-label="Van wie?">${['Koen','Saartje'].map(n=>`<button type="button" data-memofrom="${n}" aria-pressed="${from===n}">Van ${n}</button>`).join('')}</span>`:''}
  <span class="seg" role="group" aria-label="Typen of tekenen"><button type="button" data-memomode="typ" aria-pressed="${memo.mode==='typ'}">Typen</button><button type="button" data-memomode="teken" aria-pressed="${memo.mode==='teken'}">Tekenen</button></span>
  ${memo.mode==='teken'?`<canvas class="memocv" id="memocv" aria-label="Tekenvlak voor ${esc(ander(from))}"></canvas><div class="pens" role="group" aria-label="Kleur">${PENS.map(([c,t])=>`<button type="button" class="pen" data-pen="${c}" style="--c:${c}" aria-label="${t}" aria-pressed="${penC===c}"></button>`).join('')}<button type="button" class="ghost" data-act="memoclear">Wissen</button></div><label class="hint" for="memot">Een woordje erbij (mag leeg)</label><input id="memot" maxlength="140" placeholder="bv. Voor mijn liefje">`
  :`<label class="hint" for="memot">Berichtje voor ${esc(ander(from))}</label><textarea id="memot" maxlength="400" placeholder="bv. Fijne dag, liefje! Ik kook vanavond."></textarea>`}
  ${memo.err?`<p class="hint warn" role="alert" style="margin:0">${esc(memo.err)}</p>`:''}
  <div class="row"><button type="button" data-act="memosend"${memo.busy?' disabled':''}>${memo.busy?'Versturen…':'Versturen'}</button><button type="button" class="ghost" data-act="memocancel">Annuleren</button></div></div>`}
-function liefjesHTML(){const n=daysTogether(),me=toestel(),L=Array.isArray(S.memos)?S.memos:[];
+function liefjesHTML(){const n=daysTogether(),me=ik(),L=Array.isArray(S.memos)?S.memos:[];
  const forMe=me==='Koen'||me==='Saartje'?L.filter(x=>x.to===me):L,mine=me==='Koen'||me==='Saartje'?L.find(x=>x.from===me):null,last=forMe[0];
  return`<section class="card s liefjes"><div class="row" style="justify-content:space-between"><h2>Liefjes</h2><span class="hint">Koen & Saartje</span></div>
- ${me?'':`<div class="mrow"><span class="grow" style="font-weight:700">Wie gebruikt dit toestel?</span><span class="seg" role="group" aria-label="Dit toestel"><button type="button" data-toestel="Koen">Koen</button><button type="button" data-toestel="Saartje">Saartje</button><button type="button" data-toestel="koelkast">Koelkast</button></span></div>`}
+ ${me?'':`<div class="mrow"><span class="grow" style="font-weight:700">Wie ben jij${SB&&ME?` (${esc(ME.email||'')})`:''}?</span><span class="seg" role="group" aria-label="Wie ben jij?"><button type="button" data-ik="Koen">Koen</button><button type="button" data-ik="Saartje">Saartje</button></span></div>`}
  <div class="lgrid">
  <div>${n!=null?`<div class="lbig">${n} dagen samen</div><span class="hint">Sinds ${esc(nice(parse(S.couple.start)))} ${parse(S.couple.start).getFullYear()} · ${esc(nextMilestone())}</span>`:`<form class="row" data-form="couple"><label class="hint" for="cstart" style="flex-basis:100%">Sinds wanneer zijn jullie samen?</label><input type="date" id="cstart" max="${TODAY}"><button type="submit">Bewaren</button></form>`}</div>
  <div><h3>Hoe gaat het?</h3>${moodRow('Koen')}${moodRow('Saartje')}</div>
+ ${afstandHTML()}
  <div><h3>Berichtjes</h3>${last?memoView(last):'<p class="hint" style="margin:0">Nog geen berichtje. Laat er eentje achter!</p>'}${mine&&mine!==last?`<details><summary class="hint" style="cursor:pointer">Jouw laatste voor ${esc(mine.to)}</summary>${memoView(mine)}</details>`:''}
  ${memo.open?memoComposer():me?`<button type="button" data-act="memoopen" style="align-self:flex-start">Berichtje achterlaten</button>`:''}</div>
  </div></section>`}
+// Afstand: geen live tracking. Alleen als de app opengaat (en hooguit om de 10 minuten) vraagt de gsm één ruwe locatie,
+// zonder gps-nauwkeurigheid, afgerond op ongeveer 1 km. Per gsm aan of uit; nooit op de koelkast.
+const AKEY='gezinshub-afstand';let locBusy=false,locErr='';
+const deelAan=()=>{try{return localStorage.getItem(AKEY)==='aan'}catch(e){return false}};
+function locUpdate(force){const me=ik();if(!me||isFridge()||!deelAan()||!navigator.geolocation||locBusy)return;const cur=S.loc?.[me];if(!force&&cur&&Date.now()-Date.parse(cur.at)<10*60000)return;locBusy=true;
+ navigator.geolocation.getCurrentPosition(p=>{locBusy=false;locErr='';if(!S.loc||typeof S.loc!=='object')S.loc={};S.loc[me]={la:Math.round(p.coords.latitude*100)/100,lo:Math.round(p.coords.longitude*100)/100,at:new Date().toISOString()};safeRender()},
+  e=>{locBusy=false;locErr=e&&e.code===1?'Je gsm geeft de hub geen locatie. Sta het toe bij de site-instellingen van je browser.':'Je locatie lukte nu niet. Probeer het straks nog eens.';safeRender()},{enableHighAccuracy:false,maximumAge:10*60000,timeout:20000})}
+function km(a,b){const r=x=>x*Math.PI/180,d=Math.sin(r(b.la-a.la)/2)**2+Math.cos(r(a.la))*Math.cos(r(b.la))*Math.sin(r(b.lo-a.lo)/2)**2;return 12742*Math.asin(Math.sqrt(d))}
+function afstandHTML(){const k=S.loc?.Koen,sa=S.loc?.Saartje,me=ik(),ok=x=>x&&isFinite(x.la)&&isFinite(x.lo);
+ let big='',sub='';if(ok(k)&&ok(sa)){const d=km(k,sa);big=d<1.5?'Dicht bij elkaar':`± ${d<10?d.toFixed(1).replace('.',','):Math.round(d)} km`;sub=`Koen ${tijd(k.at)} · Saartje ${tijd(sa.at)}`}
+ else if(ok(S.loc?.[me])){big='Nog even wachten';sub=`${ander(me)} zet het nog aan op ${ander(me)==='Saartje'?'haar':'zijn'} gsm.`}
+ else{big='Hoe ver van elkaar?';sub='Zet het aan op allebei jullie gsm\'s.'}
+ return`<div><h3>Afstand</h3><div class="lbig" style="font-size:clamp(24px,5vw,32px)">${esc(big)}</div><span class="hint">${esc(sub)}</span>
+ ${locErr?`<p class="hint warn" role="alert" style="margin:0">${esc(locErr)}</p>`:''}
+ ${me&&!isFridge()?(deelAan()?`<button type="button" class="soft" data-act="locoff" style="align-self:flex-start">Stop met delen</button>`:`<button type="button" class="soft" data-act="locon" style="align-self:flex-start">Deel mijn afstand</button>`):''}
+ <span class="hint">Ruw, op ongeveer 1 km. Alleen bijgewerkt als je de app opent, dus het kost geen batterij.</span></div>`}
 // Tekenen: lijnen bewaard als punten tussen 0 en 1, zodat een nieuwe opbouw van het scherm de tekening niet wist.
 function paint(cv,list,bg){const r=cv.getBoundingClientRect(),dpr=window.devicePixelRatio||1,w=r.width||300,h=r.height||240;cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
  if(bg){g.fillStyle='#fff';g.fillRect(0,0,w,h)}else g.clearRect(0,0,w,h);g.lineCap='round';g.lineJoin='round';
@@ -965,7 +989,7 @@ function mountCanvas(){const cv=document.getElementById('memocv');if(!cv)return;
  cv.addEventListener('pointerdown',e=>{e.preventDefault();cv.setPointerCapture(e.pointerId);cur={c:penC,w:5,p:[pt(e)]};strokes.push(cur);paint(cv,strokes)});
  cv.addEventListener('pointermove',e=>{if(!cur)return;cur.p.push(pt(e));if(cur.p.length%2===0)paint(cv,strokes)});
  const end=()=>{if(cur){cur=null;paint(cv,strokes)}};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end)}
-async function sendMemo(){const me=toestel(),from=me==='koelkast'?(memo.from||'Koen'):me;if(!from||memo.busy)return;const t=($('#memot')?.value||'').trim().slice(0,400);
+async function sendMemo(){const from=ik();if(!from||memo.busy)return;const t=($('#memot')?.value||'').trim().slice(0,400);
  if(memo.mode==='typ'&&!t){memo.err='Typ eerst een berichtje.';render();return}if(memo.mode==='teken'&&!strokes.length){memo.err='Teken eerst iets.';render();return}
  const x={id:'n'+newId(),from,to:ander(from),at:new Date().toISOString(),t};memo.err='';
  if(memo.mode==='teken'){memo.busy=true;render();try{const cv=document.createElement('canvas');cv.style.cssText='position:fixed;left:-9999px;width:600px;height:400px';document.body.appendChild(cv);paint(cv,strokes,true);
@@ -1009,8 +1033,9 @@ function vWissel(){
 function vInst(){
  return `<div class="grid">
  <section class="card l"><h2>Dit toestel en liefjes</h2>
- <label class="hint" for="toestelsel">Wie gebruikt dit toestel?</label><select id="toestelsel" data-toestelsel><option value=""${toestel()?'':' selected'}>Nog niet gekozen</option><option value="Koen"${toestel()==='Koen'?' selected':''}>De gsm van Koen</option><option value="Saartje"${toestel()==='Saartje'?' selected':''}>De gsm van Saartje</option><option value="koelkast"${toestel()==='koelkast'?' selected':''}>De koelkast (gedeeld)</option></select>
- <p class="hint" style="margin:0">Op de koelkast gaat na 5 minuten zonder aanraking de fotolijst aan, en kies je bij een berichtje van wie het is.</p>
+ <label class="hint" for="iksel">Wie ben jij${SB&&ME?` (${esc(ME.email||'')})`:''}?</label><select id="iksel" data-iksel><option value=""${ik()?'':' selected'}>Nog niet gekozen</option><option${ik()==='Koen'?' selected':''}>Koen</option><option${ik()==='Saartje'?' selected':''}>Saartje</option></select>
+ <label class="chk"><input type="checkbox" data-fridge${isFridge()?' checked':''}><span>Dit toestel is de koelkast</span></label>
+ <p class="hint" style="margin:0">Je humeur en je berichtjes gaan altijd van wie er ingelogd is. Op de koelkast gaat na 5 minuten zonder aanraking de fotolijst aan, en deelt hij nooit een locatie.</p>
  <label class="hint" for="couplestart">Samen sinds</label><input type="date" id="couplestart" data-couplestart max="${TODAY}" value="${esc(S.couple?.start||'')}"></section>
  <section class="card"><h2>Millie en Jerom</h2>
  <label class="hint" for="mjmode">Regeling</label><select id="mjmode" data-mjmode><option value="weekend"${S.mjMode==='weekend'?' selected':''}>Om het andere weekend (vrijdag tot en met zondag)</option><option value="week"${S.mjMode==='week'?' selected':''}>Week om week, wissel op zondag</option></select>
@@ -1085,12 +1110,14 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(d.zoom){const x=huisL().find(y=>y.id===d.zoom);openZoom(x&&fotoSrc(x.ticket));return}
  if(d.delhuis){const a=JSON.stringify(S.huis),x=huisL().find(y=>y.id===d.delhuis);if(!x)return;S.huis=huisL().filter(y=>y.id!==d.delhuis);if(buyId===d.delhuis)buyId='';setUndo(`${x.n} van de lijst gehaald.`,()=>{S.huis=JSON.parse(a)});render();return}
  if(d.toestel){setToestel(d.toestel);render();return}
+ if(d.ik){setIk(d.ik);render();locUpdate();return}
+ if(d.act==='locon'){try{localStorage.setItem(AKEY,'aan')}catch(e){}locErr='';locUpdate(true);render();return}
+ if(d.act==='locoff'){try{localStorage.removeItem(AKEY)}catch(e){}const me=ik();if(me&&S.loc)delete S.loc[me];locErr='';render();return}
  if(d.moodopen){moodOpen=moodOpen===d.moodopen?'':d.moodopen;render();return}
  if(d.mood){const[n,k]=d.mood.split('|');if(!['Koen','Saartje'].includes(n)||!MOODS.some(x=>x[0]===k))return;if(!S.mood||typeof S.mood!=='object')S.mood={};S.mood[n]={m:k,at:new Date().toISOString()};moodOpen='';render();return}
  if(d.act==='memoopen'){memo={open:true,mode:'typ',from:'',busy:false,err:''};strokes=[];render();$('#memot')?.focus();return}
  if(d.act==='memocancel'){memo={open:false,mode:'typ',from:'',busy:false,err:''};strokes=[];render();if(pendingRender)safeRender();return}
  if(d.memomode){const keep=$('#memot')?.value||'';memo.mode=d.memomode==='teken'?'teken':'typ';memo.err='';render();const el=$('#memot');if(el&&keep)el.value=keep;return}
- if(d.memofrom){memo.from=d.memofrom;render();return}
  if(d.pen){penC=d.pen;document.querySelectorAll('[data-pen]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pen===penC));return}
  if(d.act==='memoclear'){strokes=[];const cv=$('#memocv');if(cv)paint(cv,strokes);return}
  if(d.act==='memosend'){sendMemo();return}
@@ -1173,7 +1200,8 @@ document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
  else if(d.hw){const h=hwList().find(x=>x.id===d.hw);if(!h)return;h.done=t.checked?TODAY:''}
  else if('regen' in d)uitRegen=t.checked;
  else if('buyfile' in d){buyFile=t.files?.[0]||null;buyErr='';const sp=t.nextElementSibling;if(sp)sp.textContent=buyFile?(buyFile.name||'Foto gekozen'):'Mag ook later';return}
- else if('toestelsel' in d){setToestel(t.value)}
+ else if('iksel' in d){setIk(t.value)}
+ else if('fridge' in d){setToestel(t.checked?'koelkast':(SB?'':ik()))}
  else if('couplestart' in d){if(/^\d{4}-\d{2}-\d{2}$/.test(t.value)&&t.value<=TODAY)S.couple={start:t.value}}
  else if('suggkamer' in d)suggKamer=KAMERS.includes(t.value)?t.value:'Keuken';
  else return;render()});
@@ -1231,7 +1259,7 @@ function start(data){
  if(!SB){let saved=data&&data.S;if(!saved){try{saved=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}}if(saved)S=Object.assign(DEF(),saved)}migrate();if(!started&&IDX===6)sub='prep';
  try{PH=JSON.parse(localStorage.getItem(PKEY)||'[]')}catch(e){PH=[]}
  $('#today').textContent=nice(now)[0].toUpperCase()+nice(now).slice(1);
- render();idleArm();if(started)return;started=true;addEventListener('hashchange',()=>{render();scrollTo(0,0)});
+ render();idleArm();locUpdate();if(started)return;started=true;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')locUpdate()});addEventListener('hashchange',()=>{render();scrollTo(0,0)});
  const mid=new Date(now);mid.setHours(24,0,30,0);setTimeout(()=>location.reload(),mid-now)}
 if(SB)boot();else{$('#app').hidden=false;start({})}
 }
