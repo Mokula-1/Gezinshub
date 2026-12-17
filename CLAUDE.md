@@ -52,6 +52,11 @@ Uit de brainstorm van 17 december 2026:
 - Weekmenu: duidelijkere uitleg in de app (wat "dubbel maken voor de restjeskermis" betekent: die dag dubbel koken op de prepdag, de tweede helft gaat als reserve in de diepvries; de boodschappen tellen dat mee). Tikken op een dag moet meer tonen dan nu.
 - Ons huis, later: kastickets als pdf (de opslag neemt nu enkel jpg; pdf vraagt een aanpassing in schema.sql), en een melding als een garantie bijna afloopt.
 - Foto's van het gezin in de rondjes in plaats van letters: voorlopig niet, de kleurtjes werken goed (17 december 2026).
+- Fotolijst: alle eigen foto's uit Samen (fijne momenten) en Uitjes komen erin, naast de foto's die je er rechtstreeks toevoegt.
+- Koelkast: na ongeveer 5 minuten zonder gebruik gaat de hub vanzelf naar de fotolijst (alleen op het koelkastscherm, niet op de gsm).
+- Liefjesteller (idee van Saartje): hoeveel dagen Koen en Saartje al samen zijn, vanaf hun startdatum, altijd zichtbaar (bv. op het Overzicht en in de fotolijst), met mijlpalen (100, 500, 1000 dagen, verjaardag).
+- Afstand tussen Koen en Saartje (haalbaarheid eerst bekijken): geen live tracking. Enkel als iemand de app opent, één keer een ruwe locatie (afgerond op ongeveer 1 km, zonder gps-nauwkeurigheid) in de eigen databank, en de hub toont "ongeveer x km, bijgewerkt om …". Per gsm aan of uit te zetten. Een web-app kan op de achtergrond niets doorsturen, dus het is zo vers als de laatste keer dat de app open was.
+- Nieuwe naam voor de app: "Gezinshub" mag liefdevoller (brainstorm met Saartje).
 - "Ons fijne moment" koppelen aan de agenda.
 - "Ons fijne moment" wordt een herinneringsfeed: week per week terugkijken, en de momenten tonen op het Overzicht en in de fotolijst. (Eigen foto of stockfoto bij een moment zit er al in.)
 
