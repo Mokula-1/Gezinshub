@@ -404,7 +404,7 @@ function changeText(c){const b=[],gm=c.go.filter(k=>k!=='Maybelle'),gp=c.go.filt
  if(gm.length)b.push(`${names(gm)} ${gm.length>1?'gaan':'gaat'} naar mama`);if(gp.length)b.push('Maybelle gaat naar papa');
  return b.join(' en ')}
 
-const unitW={st:['',''],blik:['blik','blikken'],pot:['pot','potten'],pak:['pak','pakken'],fles:['fles','flessen'],zak:['zak','zakken'],el:['el','el'],tl:['tl','tl'],teen:['teentje','teentjes']};
+const unitW={st:['',''],blik:['blik','blikken'],pot:['pot','potten'],pak:['pak','pakken'],fles:['fles','flessen'],zak:['zak','zakken'],el:['el','el'],tl:['tl','tl'],teen:['teentje','teentjes'],doos:['doos','dozen'],bakje:['bakje','bakjes'],bos:['bosje','bosjes']};
 function scaleQ(q,u,f=1){const x=q*f,r=x<50?5:50;return u==='n'?1:(u==='g'||u==='ml')?Math.max(r,Math.round(x/r)*r):Math.max(1,Math.ceil(x-0.01))}
 function fmt(q,u){
  if(u==='n')return'';
@@ -442,9 +442,9 @@ function cook(m=plan){const g=new Map(),w=wk(m);
  return[...g.values()].sort((a,b)=>b.r.w-a.r.w)}
 const qOf=(o,x)=>scaleQ(x[1],x[2],(x[4]?o.fresh:o.por)/5);
 function groceries(m=plan){
- const mp=new Map(),add=(n,q,u,cat)=>{const k=n+'|'+u,o=mp.get(k)||{k,n,q:0,u,cat};o.q+=q;mp.set(k,o)};
- cook(m).forEach(o=>o.r.i.forEach(x=>add(x[0],qOf(o,x),x[2],x[3])));
- if(meal(m,5)?.fries)SAT.i.forEach(([n,q,u,c])=>add(n,scaleQ(q,u,countOn(dayOf(m,5))/5),u,c));
+ const mp=new Map(),add=(n,q,u,cat,rn)=>{const k=n+'|'+u,o=mp.get(k)||{k,n,q:0,u,cat,voor:[]};o.q+=q;if(rn&&!o.voor.includes(rn))o.voor.push(rn);mp.set(k,o)};
+ cook(m).forEach(o=>o.r.i.forEach(x=>add(x[0],qOf(o,x),x[2],x[3],o.r.n)));
+ if(meal(m,5)?.fries)SAT.i.forEach(([n,q,u,c])=>add(n,scaleQ(q,u,countOn(dayOf(m,5))/5),u,c,'Frietjes'));
  const chk=wk(m).chk,list=[...mp.values()].map(x=>({...x,done:chk[x.k]===true||chk[x.k]>=x.q}));
  S.extra.forEach(e=>list.push({k:e.id,n:e.n,cat:e.cat,extra:e.id,done:!!e.done}));
  return list}
@@ -466,7 +466,7 @@ const order=()=>{const o=S.order[S.store];return(Array.isArray(o)&&o.length===CA
 
 // Vrije tekst naar ingrediënten: "1 kg gehakt", "2 uien", "rijst (vers)"
 const ALIAS={uitje:'uien',uitjes:'uien',kipfilets:'kipfilet',aardappels:'aardappelen','geraspte kaas':'geraspte kaas',ui:'uien',ajuin:'uien',ajuinen:'uien',wortel:'wortelen',courgette:'courgettes',ei:'eieren',"paprika's":'paprika',aardappel:'aardappelen'};
-const UNIT={kg:['g',1000],g:['g',1],gram:['g',1],l:['ml',1000],liter:['ml',1000],dl:['ml',100],cl:['ml',10],ml:['ml',1],stuk:['st',1],stuks:['st',1],st:['st',1],x:['st',1],el:['el',1],tl:['tl',1],blik:['blik',1],blikken:['blik',1],pot:['pot',1],potten:['pot',1],pak:['pak',1],pakken:['pak',1],pakje:['pak',1],pakjes:['pak',1],fles:['fles',1],flessen:['fles',1],zak:['zak',1],zakken:['zak',1],gr:['g',1],kilo:['g',1000],milliliter:['ml',1],eetlepel:['el',1],eetlepels:['el',1],theelepel:['tl',1],theelepels:['tl',1],blikje:['blik',1],blikjes:['blik',1],potje:['pot',1],potjes:['pot',1],zakje:['zak',1],zakjes:['zak',1],flesje:['fles',1],teen:['teen',1],tenen:['teen',1],teentje:['teen',1],teentjes:['teen',1]};
+const UNIT={kg:['g',1000],g:['g',1],gram:['g',1],l:['ml',1000],liter:['ml',1000],dl:['ml',100],cl:['ml',10],ml:['ml',1],stuk:['st',1],stuks:['st',1],st:['st',1],x:['st',1],el:['el',1],tl:['tl',1],blik:['blik',1],blikken:['blik',1],pot:['pot',1],potten:['pot',1],pak:['pak',1],pakken:['pak',1],pakje:['pak',1],pakjes:['pak',1],fles:['fles',1],flessen:['fles',1],zak:['zak',1],zakken:['zak',1],gr:['g',1],kilo:['g',1000],milliliter:['ml',1],eetlepel:['el',1],eetlepels:['el',1],theelepel:['tl',1],theelepels:['tl',1],blikje:['blik',1],blikjes:['blik',1],potje:['pot',1],potjes:['pot',1],zakje:['zak',1],zakjes:['zak',1],flesje:['fles',1],teen:['teen',1],tenen:['teen',1],teentje:['teen',1],teentjes:['teen',1],doos:['doos',1],dozen:['doos',1],doosje:['doos',1],doosjes:['doos',1],bakje:['bakje',1],bakjes:['bakje',1],bos:['bos',1],bosje:['bos',1],bosjes:['bos',1]};
 function parseIng(text,serves=5){
  const known={};[...R,...S.recipes].forEach(r=>r.i.forEach(x=>known[x[0].toLowerCase()]??=[x[0],x[3]]));
  return text.split('\n').map(l=>l.replace(/^[\s\-•*]+/,'').trim()).filter(Boolean).map(l=>{
@@ -475,7 +475,7 @@ function parseIng(text,serves=5){
   if(m){const key=(m[2]||'').toLowerCase(),un=Object.hasOwn(UNIT,key)?UNIT[key]:null;
    if(m[1]){const[a,b]=m[1].replace(',','.').split('/');q=b>0?a/b:+a}
    if(un){q=(q??1)*un[1];u=un[0];n=m[3]}else{if(q!=null)u='st';n=(m[2]?m[2]+' ':'')+m[3]}}
-  n=n.trim();if(!n)return null;
+  n=n.trim();if(!n)return null;if(Object.hasOwn(UNIT,n.toLowerCase())){const un=UNIT[n.toLowerCase()];u=un[0];q=(q??1)*un[1];n=(un[0]==='st'?'Iets':n[0].toUpperCase()+n.slice(1).toLowerCase())+' (zie recept)'}
   const low=ALIAS[n.toLowerCase()]||n.toLowerCase(),kn=Object.hasOwn(known,low)?known[low]:null,name=kn?kn[0]:low[0].toUpperCase()+low.slice(1);
   const row=[name,(q??1)*(u==='n'?1:5/serves),u,kn?kn[1]:guessCat(name)];if(fresh)row.push(1);return row}).filter(Boolean)}
 const ingText=r=>r.i.map(([n,q,u,,f])=>`${u==='n'?'':(Math.round(q*100)/100).toLocaleString('nl-BE',{useGrouping:false})+(u==='st'?' ':` ${u} `)}${n}${f?' (vers)':''}`).join('\n');
@@ -504,7 +504,9 @@ const addExtra=n=>{const N=n[0].toUpperCase()+n.slice(1);S.extra.push({id:'x'+Da
 
 const TABS=[['thuis','Overzicht'],['eten','Eten'],['agenda',"Agenda & hobby's"],['wisseldag','Wissels'],['taken','Samen'],['uitjes','Uitjes'],['huis','Ons huis'],['regels','Afspraken'],['instellingen','Instellingen']];
 // Boodschappen zit nu in Eten: een oude link of bladwijzer naar #boodschappen opent daar.
-const view=()=>{let h=location.hash.slice(1);if(h==='boodschappen'){sub='boodschappen';history.replaceState(null,'','#eten');h='eten'}return TABS.some(t=>t[0]===h)?h:'thuis'};
+const view=()=>{let h=location.hash.slice(1).split('/')[0];if(h==='boodschappen'){sub='boodschappen';h='eten'}return TABS.some(t=>t[0]===h)?h:'thuis'};
+// Het subtabblad van Eten staat in het adres (#eten/boodschappen), zodat vernieuwen op dezelfde plek blijft.
+const hashSub=()=>{const[h,sb]=location.hash.slice(1).split('/');if(h==='eten'&&sb&&SUBS.some(x=>x[0]===sb))sub=sb};
 function famHTML(){const on=kidsOn(TODAY);return `<div class="fam">${ALL.map(p=>{const aw=KIDS.includes(p)&&!on.includes(p.n);return`<div class="who${aw?' away':''}"><span class="av" style="background:${p.c};color:${p.t}">${p.n[0]}</span>${p.n}${aw?`<span class="hint">${awayAt(p.n)}</span>`:untilOn(p.n,TODAY)?'<span class="hint">tot 18u</span>':''}</div>`}).join('')}</div>`}
 function cdMJ(){const c=nextChange(['Millie','Jerom']);
  return c?`<div class="lab">Wissel Millie en Jerom</div><div class="big">Nog ${c.n} ${c.n===1?'nachtje':'nachtjes'}</div><div class="moons" aria-hidden="true">${MOON.repeat(Math.min(c.n,7))}</div><p style="margin:0;font-weight:700">Op ${DAYS[parse(c.ds).getDay()]} ${parse(c.ds).getDate()} ${MONTHS[parse(c.ds).getMonth()]}: ${changeText(c)}.</p>`:`<div class="lab">Wissel Millie en Jerom</div><div class="big">Geen wissel</div><p style="margin:0;font-weight:700">De komende maand verandert er niets.</p>`}
@@ -722,7 +724,7 @@ function vBood(){
  <div class="stores" role="group" aria-label="Winkel">${['Albert Heijn','Lidl','Aldi','Jumbo'].map(s=>`<button type="button" data-store="${s}" aria-pressed="${S.store===s}">${s}</button>`).join('')}</div>
  <div class="bring"><div style="font-weight:800;font-size:13px">NIET VERGETEN MEE TE NEMEN</div>${bring.map(([k,t])=>`<label class="chk${S.bring[k]?' done':''}"><input type="checkbox" data-bring="${k}"${S.bring[k]?' checked':''}><span style="font:600 ${k==='diepvries'?22:18}px Fredoka,sans-serif">${t}</span></label>`).join('')}</div>
  ${o.map((c,ci)=>{const its=g.filter(x=>x.cat===c);if(!its.length)return'';return`<div><div class="cat"><span>${c}${c===F?' · altijd als laatste':''}</span>${ci>0&&c!==F?`<button class="icon" type="button" data-up="${ci}" aria-label="${c} eerder in de looproute"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>`:''}</div>
- <div class="items">${its.map(x=>`<label class="chk${x.done?' done':''}"><input type="checkbox" data-g="${esc(x.k)}"${x.done?' checked':''}><span>${esc(x.n)} ${x.q?`<span class="q">${fmt(x.q,x.u)}</span>`:''}</span>${x.extra?`<button class="icon" type="button" data-delx="${x.extra}" aria-label="${esc(x.n)} van de lijst halen">×</button>`:''}</label>`).join('')}</div></div>`}).join('')}
+ <div class="items">${its.map(x=>`<label class="chk${x.done?' done':''}"><input type="checkbox" data-g="${esc(x.k)}"${x.done?' checked':''}><span>${esc(x.n)} ${x.q?`<span class="q">${fmt(x.q,x.u)}</span>`:''}${x.voor?.length?`<br><small class="hint">voor ${esc(names(x.voor.map(v=>v.toLowerCase())))}</small>`:''}</span>${x.extra?`<button class="icon" type="button" data-delx="${x.extra}" aria-label="${esc(x.n)} van de lijst halen">×</button>`:''}</label>`).join('')}</div></div>`}).join('')}
  <form class="row" data-form="item"><label for="item" class="hint" style="flex-basis:100%">Iets extra op de lijst</label><input id="item" autocomplete="off" placeholder="bv. bananen"><button type="submit">Toevoegen</button></form>
  <div class="row"><button class="soft" data-act="copylist" type="button">Kopieer wat nog te halen is</button><button class="soft" data-act="clearchk" type="button">Alles weer afvinkbaar</button>${S.extra.some(e=>e.done)?'<button class="soft" data-act="cleanx" type="button">Afgevinkte extra’s weghalen</button>':''}<span class="hint" role="status" id="listcopied"></span><span class="hint">De afdelingen zet je met het pijltje in de volgorde van jouw ${esc(S.store)}.</span></div></section>
  <section class="card"><h2>Basisvoorraad</h2><p class="hint" style="margin:0">Tik op wat op is of bijna op is: het komt meteen op de boodschappenlijst. Afgevinkt in de winkel en weggehaald? Dan staat het hier weer als in huis.</p>
@@ -1064,6 +1066,7 @@ function vRegels(){
 const VIEWS={instellingen:vInst,thuis:vThuis,eten:vEten,agenda:vAgenda,taken:vTaken,uitjes:vUitjes,huis:vHuis,wisseldag:vWissel,regels:vRegels};
 function render(){
  const v=view();
+ if(v==='eten'&&location.hash!=='#eten/'+sub)history.replaceState(null,'','#eten/'+sub);
  $('#tabs').innerHTML=TABS.map(([k,t])=>`<a href="#${k}"${k===v?' aria-current="page"':''}>${t}</a>`).join('');
  const fid=document.activeElement?.id;$("#main").innerHTML=VIEWS[v]();if(fid)document.getElementById(fid)?.focus({preventScroll:true});mountCanvas();dock();save();if(v==='eten'&&sub==='ideeen')wantTips()}
 
@@ -1256,10 +1259,10 @@ function addPhotos(files){[...files].slice(0,12).forEach(file=>{const img=new Im
 
 let started=false;
 function start(data){
- if(!SB){let saved=data&&data.S;if(!saved){try{saved=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}}if(saved)S=Object.assign(DEF(),saved)}migrate();if(!started&&IDX===6)sub='prep';
+ if(!SB){let saved=data&&data.S;if(!saved){try{saved=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}}if(saved)S=Object.assign(DEF(),saved)}migrate();if(!started&&IDX===6&&!location.hash.includes('/'))sub='prep';if(!started)hashSub();
  try{PH=JSON.parse(localStorage.getItem(PKEY)||'[]')}catch(e){PH=[]}
  $('#today').textContent=nice(now)[0].toUpperCase()+nice(now).slice(1);
- render();idleArm();locUpdate();if(started)return;started=true;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')locUpdate()});addEventListener('hashchange',()=>{render();scrollTo(0,0)});
+ render();idleArm();locUpdate();if(started)return;started=true;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')locUpdate()});addEventListener('hashchange',()=>{hashSub();render();scrollTo(0,0)});
  const mid=new Date(now);mid.setHours(24,0,30,0);setTimeout(()=>location.reload(),mid-now)}
 if(SB)boot();else{$('#app').hidden=false;start({})}
 }

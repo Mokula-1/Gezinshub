@@ -51,6 +51,8 @@ function regel(r){
  s=s.replace(/^(?:een |1 |\d+ )?(?:flinke |kleine )?(?:snuf|snufje|handje|handjes|handvol|paar|scheut|scheutje|beetje|klontje|takjes?|blaadjes|enkele|wat|bordje|peper uit)(?:s)?\s+(?:vers gemalen\s+)?(?:(?:takjes?|blaadjes|druppels)\s+)?/i,'');
  s=s.replace(/^(\d+(?:[.,]\d+)?\s+(?:(?:gr|g|gram|kg|ml|dl|cl|l|liter|eetlepels?|theelepels?|el|tl)\.?\s+)?)?(?:(?:verse?|(?:fijn|grof)?gehakte|(?:fijn)?gesneden|gesnipperde?|geperste|grote|kleine?|middelgrote|flinke|rijpe)\s+)+/i,'$1');
  s=s.replace(/[\s.;:]+$/,'');
+ // Bleef er enkel een hoeveelheid over ("2 zakken"), dan stond de naam tussen haakjes of na een komma: "2 zakken (Bugles)".
+ if(/^[\d.,]+\s*(?:[a-z]+)?$/i.test(s)){const raw=tekst(r),x=(raw.match(/\(([^)]{2,60})\)/)||[])[1]||raw.split(/,\s*/).slice(1).join(' ');if(x&&/[a-z]{3}/i.test(x))s=(s+' '+x.replace(/^(?:bv\.?|bijv\.?|bijvoorbeeld|zoals)\s+/i,'')).replace(/\s+/g,' ').trim().replace(/[\s.;:]+$/,'')}
  // Water, peper en zout hoeven niet op de boodschappenlijst.
  if(/^(?:[\d.,]+\s*)?(?:(?:ml|dl|cl|l|liter|gr?|tl|el|eetlepels?|theelepels?)\s+)?(?:(?:ijskoud|lauw|warm|heet|kokend|koud|zwarte|zee|grof)\s*)*(?:water|zout|peper|(?:peper|zout) en (?:peper|zout))$/i.test(s))return'';
  return s.slice(0,90)}
