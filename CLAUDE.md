@@ -57,6 +57,7 @@ Uit de brainstorm van 17 december 2026:
 - Liefjesteller (idee van Saartje): hoeveel dagen Koen en Saartje al samen zijn, vanaf hun startdatum, altijd zichtbaar (bv. op het Overzicht en in de fotolijst), met mijlpalen (100, 500, 1000 dagen, verjaardag).
 - Afstand tussen Koen en Saartje (haalbaarheid eerst bekijken): geen live tracking. Enkel als iemand de app opent, één keer een ruwe locatie (afgerond op ongeveer 1 km, zonder gps-nauwkeurigheid) in de eigen databank, en de hub toont "ongeveer x km, bijgewerkt om …". Per gsm aan of uit te zetten. Een web-app kan op de achtergrond niets doorsturen, dus het is zo vers als de laatste keer dat de app open was.
 - Nieuwe naam voor de app: "Gezinshub" mag liefdevoller (brainstorm met Saartje).
+- Humeur delen (idee van Saartje, zoals in koppel-apps): Koen en Saartje tikken hoe ze zich voelen (blij, moe, gestrest, boos, verliefd…) en zien elkaars humeur op het Overzicht, met het uur erbij. Samen met de liefjesteller en het berichtje een eigen "liefjes"-hoekje.
 - Lief berichtje (idee van Saartje): een tekstballonnetje op het Overzicht waar Saartje een berichtje voor Koen achterlaat en omgekeerd; je ziet het als je de app opent.
 - "Ons fijne moment" koppelen aan de agenda.
 - "Ons fijne moment" wordt een herinneringsfeed: week per week terugkijken, en de momenten tonen op het Overzicht en in de fotolijst. (Eigen foto of stockfoto bij een moment zit er al in.)
