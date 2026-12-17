@@ -58,7 +58,8 @@ label.chk.done span{text-decoration:line-through;opacity:.6}
 .who.away .av{opacity:.4;filter:grayscale(1)}.who .hint{font-size:12px;margin-top:-4px}
 .cal{border-collapse:collapse;font-size:13px}.cal th,.cal td{padding:6px 3px;text-align:center;min-width:32px}.cal tbody th{text-align:left;padding-right:10px;font-weight:800}.cal thead th{font-weight:800;color:var(--soft)}.cal th.now{color:var(--pink)}.cal td.we{background:var(--pinkSoft)}
 .dot{display:inline-block;width:20px;height:20px;border-radius:50%;vertical-align:middle}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.card{position:relative}
+.sr{position:absolute;left:0;top:0;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .icons{display:flex;gap:8px;flex-wrap:wrap;border:0;padding:0;margin:0}
 .icons label{cursor:pointer}.icons input{position:absolute;opacity:0;width:1px;height:1px}
 .icons span{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:var(--bg);border:2px solid var(--line);color:var(--ink)}
@@ -346,7 +347,7 @@ function vWissel(){
  return `<div class="grid">
  <section class="card p">${countdown()}</section>
  <section class="card"><h2>Wie is wanneer bij ons?</h2>
- <div style="overflow-x:auto"><table class="cal"><thead><tr><th><span class="sr">Kind</span></th>${D14.map(ds=>{const x=parse(ds);return`<th${ds===TODAY?' class="now"':''}>${WK[(x.getDay()+6)%7]}<br>${x.getDate()}</th>`}).join('')}</tr></thead>
+ <div style="overflow-x:auto;position:relative"><table class="cal"><thead><tr><th><span class="sr">Kind</span></th>${D14.map(ds=>{const x=parse(ds);return`<th${ds===TODAY?' class="now"':''}>${WK[(x.getDay()+6)%7]}<br>${x.getDate()}</th>`}).join('')}</tr></thead>
  <tbody>${KIDS.map(k=>`<tr><th>${k.n}</th>${D14.map(ds=>{const h=here(k.n,ds);return`<td>${h?`<span class="dot" style="background:${k.c}"></span><span class="sr">bij ons</span>`:`<span class="sr">${awayAt(k.n)}</span>`}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>
  <label class="hint" for="mjmode">Regeling Millie en Jerom</label><select id="mjmode" data-mjmode><option value="weekend"${S.mjMode==='weekend'?' selected':''}>Om het andere weekend (vrijdag tot en met zondag)</option><option value="week"${S.mjMode==='week'?' selected':''}>Week om week, wissel op zondag</option></select>
  <p class="hint" style="margin:0">Bolletje = bij ons. Maybelle: maandag en dinsdag bij ons, woensdag en donderdag bij papa, en om het andere weekend van vrijdag tot en met zondag.</p>
