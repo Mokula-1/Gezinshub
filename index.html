@@ -422,6 +422,7 @@ function migrate(){
  if(!S.fixes.mj2026){S.fixes.mj2026=true;S.mjMode='weekend';S.mjWAnchor='2026-12-18';if(!S.weekFrom)S.weekFrom='2027-07-30'}
  // tweede keer: een te vroege overschakeldatum (bv. vandaag gekozen in de datumkiezer) zette Millie en Jerom al week om week
  if(!S.fixes.mj2026b){S.fixes.mj2026b=true;S.mjMode='weekend';S.mjWAnchor='2026-12-18';if(!S.weekFrom||S.weekFrom<'2027-07-01')S.weekFrom='2027-07-30'}
+ if(!S.fixes.mb2026){S.fixes.mb2026=true;S.mbAnchor='2026-12-18'}
  const old=S.checked||{};
  if(Array.isArray(S.menu)){const chk={};for(const k in old)if(old[k]&&!/^x\d+\|/.test(k))chk[k]=true;
   S.weeks[THIS]??={menu:S.menu.slice(0,5),x2:{},prep:{},chk,eaten:{}}}
@@ -449,7 +450,7 @@ function swapEvents(days=31){const ev=[];KIDS.forEach(({n:k})=>{let prev=here(k,
   else{const p=partOn(k,pd);const early=p&&p.lab.startsWith('tot ');ev.push({k,come:false,ds:early?pd:ds,at:early?p.lab.slice(4):''})}}
   prev=h}});return ev.sort((a,b)=>a.ds.localeCompare(b.ds)||(a.come===b.come?0:a.come?1:-1))}
 function swapPhrase(list){const out=[],grp=new Map();list.forEach(e=>{const key=(e.come?'c':e.k==='Maybelle'?'p':'m')+'|'+e.at;grp.set(key,[...(grp.get(key)||[]),e.k])});
- for(const[key,ks]of grp){const[t,at]=key.split('|'),pl=ks.length>1,when=at?` om ${at}`:'';
+ for(const[key,ks]of[...grp].sort((a,b)=>(a[0].split('|')[1]||'99').localeCompare(b[0].split('|')[1]||'99',undefined,{numeric:true}))){const[t,at]=key.split('|'),pl=ks.length>1,when=at?` om ${at}`:'';
   out.push(t==='c'?`${names(ks)} ${pl?'komen':'komt'}${when} naar huis`:`${names(ks)} ${pl?'gaan':'gaat'}${when} naar ${t==='p'?'papa':'mama'}`)}
  return out.join(', en ')}
 const dayTxt=ds=>{const d=parse(ds),n=dd(ds,TODAY);return n===0?'Vandaag':n===1?'Morgen':`Op ${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`};

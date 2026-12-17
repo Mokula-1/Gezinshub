@@ -35,7 +35,7 @@ Verblijf van de kinderen:
 - Maybelle: op haar weekend vrijdag om 15u (meteen na school) bij ons; elke zondag om 18u terug bij ons; ma–di bij ons; is ze dat weekend (vr–zo) bij ons, dan gaat ze woensdagochtend naar school en naar papa, anders blijft ze woensdag tot 18u; donderdag bij papa; om het andere weekend vr–zo bij ons.
 - Tabblad Wissels = dashboard (aftellen, maandkalender waarin je per dag kan aanpassen wie er is, komende uitzonderingen, meegeeflijst, overdrachtsnotitie). Alle regelingen, uitzonderingen en het account staan in het tabblad Instellingen.
 - Uitzonderingen (vakantie, ruil) gaan altijd voor.
-- `S.fixes` onthoudt eenmalige correcties van gegevens (zoals `mj2026`: regeling Millie en Jerom op 17 december 2026 teruggezet naar om het andere weekend vanaf 18 december, week om week vanaf 30 juli 2027).
+- `S.fixes` onthoudt eenmalige correcties van gegevens (zoals `mj2026`: regeling Millie en Jerom op 17 december 2026 teruggezet naar om het andere weekend vanaf 18 december, week om week vanaf 30 juli 2027; `mb2026`: weekend van Maybelle gelijkgezet zodat 18–20 december 2026 haar weekend bij ons is).
 
 ## Roadmap
 Werkwijze van Koen en Saartje: ideeën eerst op deze roadmap, dan blok per blok (tabblad per tabblad) inbouwen.
