@@ -46,12 +46,6 @@ Verblijf van de kinderen:
 ## Roadmap
 Werkwijze van Koen en Saartje: ideeën eerst op deze roadmap, dan blok per blok (tabblad per tabblad) inbouwen.
 
-Dringend (genoteerd 18 december 2026, snel aanpakken):
-- Boodschappenlijst op de gsm netjes uitlijnen: alles op één lijn (vinkje, naam, hoeveelheid, "voor …", prijs, zoeken); de zoekknop wordt gewoon een vergrootglasje zonder achtergrond. Nu is het een kakofonie.
-- "Niet vergeten mee te nemen": lettertype en layout herzien (boodschappentassen en diepvrieszak staan in een te groot, verkeerd lettertype).
-- Slimmere hoeveelheden: "1 eigeel" moet "eieren" worden (eieren koop je per doos); zo ook andere delen van een product (eiwit, sap van een citroen…) omzetten naar wat je echt koopt.
-- "2× zak" bij de ovenschotel met bugles komt nog terug, en de zoekknop zoekt dan naar vuilzakken: een naam die enkel een eenheid is nooit tonen of zoeken; het product uit het recept halen of duidelijk vragen.
-
 Uit de brainstorm van 17 december 2026:
 - Na de verhuis de weken van Millie en Jerom zo leggen dat ze samen met Maybelle zijn (wissel op zondag, dezelfde weekends als Maybelle). Agenda daarop afstemmen.
 - Werkagenda's van Koen en Saartje tonen op het Overzicht (Google Calendar), pas nadat Koen de agenda in Studio herwerkt heeft.
@@ -62,6 +56,8 @@ Uit de brainstorm van 17 december 2026:
 - Foto's van het gezin in de rondjes in plaats van letters: voorlopig niet, de kleurtjes werken goed (17 december 2026).
 - "Ons fijne moment" koppelen aan de agenda.
 - "Ons fijne moment" wordt een herinneringsfeed: week per week terugkijken, en de momenten tonen op het Overzicht en in de fotolijst. (Eigen foto of stockfoto bij een moment zit er al in.)
+
+Gedaan op 18 december 2026: boodschappenlijst netjes op één lijn (vinkje, naam + hoeveelheid, "voor …", prijs, vergrootglas zonder achtergrond; klassen `.glist`/`.gi`), nieuw blok "Niet vergeten mee te nemen", slimmere hoeveelheden in `groceries()` (`eiDeel`: eigeel/eiwit/ei → eieren per doosje van 6, per recept het maximum van geel en wit; `koop()`: citroensap/rasp → citroenen, teentjes → bol knoflook, takjes → bosje, snufje → zonder hoeveelheid), en een naam die enkel een eenheid is (`kaal()`, bv. "Zak") wordt nooit getoond of gezocht: de lijst vraagt "welk product?" en past het recept aan.
 
 Gedaan op 17 december 2026: nieuwe namen van de tabbladen (Boodschappen in Eten), foto's bij fijne momenten, huiswerk, ideeën in Samen, tabblad Uitjes, tabblad Ons huis met kastickets, Liefjes-kaart (dagen samen, humeur, afstand, berichtjes getypt of getekend, melding bij een nieuw berichtje), eigen foto's in de fotolijst, koelkast naar de fotolijst na 5 minuten.
 
