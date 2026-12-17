@@ -173,7 +173,7 @@ summary{gap:10px}summary small{display:block;color:var(--soft);font-weight:600;f
 @media (prefers-reduced-motion:reduce){.afst .beat{animation:none}}
 .lgrid .soft{background:var(--pinkSoft);color:var(--pinkInk)}
 .mrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.mrow .grow{flex:1 1 120px;min-width:0}.memo-e{font-size:28px;line-height:1}
-.moods{display:flex;flex-wrap:wrap;gap:6px}.moods button{min-height:44px;padding:0 10px;background:var(--bg);color:var(--ink);border:2px solid var(--line);font-weight:700}.moods button[aria-pressed=true]{border-color:var(--pink);background:var(--pinkSoft);color:var(--pinkInk)}
+.moods{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px}.moods button{min-height:60px;padding:6px 4px;background:var(--bg);color:var(--ink);border:2px solid var(--line);font-weight:700;font-size:12px;line-height:1.15;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:14px}.moods button>span{font-size:22px;line-height:1}.moods button[aria-pressed=true]{border-color:var(--pink);background:var(--pinkSoft);color:var(--pinkInk)}
 .bubble{position:relative;background:var(--pinkSoft);color:var(--ink);border-radius:18px 18px 18px 4px;padding:12px 14px;white-space:pre-wrap;overflow-wrap:break-word}.bubble img{display:block;width:100%;max-height:260px;object-fit:contain;border-radius:10px;background:#fff}
 .drbtn{display:block;width:100%;padding:0;min-height:0;background:#fff;border:0;border-radius:10px;overflow:hidden}
 .bubble.mine{border-radius:18px 18px 4px 18px;background:var(--bg);border:2px solid var(--line)}
@@ -945,13 +945,13 @@ function nextMilestone(){const st=S.couple?.start,n=daysTogether();if(n==null)re
  const toA=dd(ymd(a),TODAY),jr=a.getFullYear()-s0.getFullYear();
  if(toA===0&&jr>0)return`Vandaag ${jr} jaar samen! Gelukkige verjaardag, liefjes.`;
  return`Nog ${toA} ${toA===1?'dag':'dagen'} en dan zijn jullie ${jr} jaar samen`}
-const MOODS=[['blij','😊','Blij'],['verliefd','🥰','Verliefd'],['rustig','😌','Rustig'],['moe','😴','Moe'],['druk','🤯','Druk'],['gestrest','😬','Gestrest'],['verdrietig','😢','Verdrietig'],['boos','😠','Boos']];
+const MOODS=[['blij','😊','Blij'],['verliefd','🥰','Verliefd'],['knuffelig','🤗','Knuffelig'],['misje','🥺','Ik mis je'],['ondeugend','😏','Ondeugend'],['trots','🥹','Trots'],['energiek','🤩','Energiek'],['lacherig','😂','Lacherig'],['feestje','🥳','Feestje'],['rustig','😌','Rustig'],['lui','🛋️','Lui'],['moe','😴','Moe'],['verveeld','🥱','Verveeld'],['werkmodus','💻','Werkmodus'],['druk','🤯','Druk'],['gestrest','😬','Gestrest'],['zenuwachtig','😰','Zenuwachtig'],['hangry','🍔','Hangry'],['honger','😋','Honger'],['koud','🥶','Koud'],['ziekjes','🤒','Ziekjes'],['verdrietig','😢','Verdrietig'],['geirriteerd','😤','Geïrriteerd'],['boos','😠','Boos']];
 const tijd=iso=>{const d=new Date(iso);if(isNaN(d))return'';const hm=`${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`,n=dd(TODAY,ymd(d));return n===0?`vandaag om ${hm}`:n===1?`gisteren om ${hm}`:`${nice(d)} om ${hm}`};
 let moodOpen='',memo={open:false,mode:'typ',from:'',busy:false,err:''},strokes=[],penC='#1F1F1F';
 const PENS=[['#1F1F1F','Zwart'],['#C7286A','Roze'],['#7C3AED','Paars'],['#D62839','Rood'],['#2563EB','Blauw'],['#3FA37F','Groen']];
 function moodRow(n){const m=S.mood?.[n],mo=MOODS.find(x=>x[0]===m?.m),can=ik()===n;
  return`<div class="mrow"><span class="mini" style="background:${col(n)};color:${fg(n)}" aria-hidden="true">${n[0]}</span><span class="grow"><b>${n}</b><br><span class="hint">${mo?`${esc(mo[2])} · ${esc(tijd(m.at))}`:'Nog niets gedeeld'}</span></span>${mo?`<span class="memo-e" aria-hidden="true">${mo[1]}</span>`:''}${can?`<button type="button" class="soft" data-moodopen="${n}" aria-expanded="${moodOpen===n}">${moodOpen===n?'Klaar':'Hoe voel je je?'}</button>`:''}</div>
- ${can&&moodOpen===n?`<div class="moods" role="group" aria-label="Humeur van ${n}">${MOODS.map(([k,e,t])=>`<button type="button" data-mood="${n}|${k}" aria-pressed="${m?.m===k}"><span aria-hidden="true">${e}</span>&nbsp;${t}</button>`).join('')}</div>`:''}`}
+ ${can&&moodOpen===n?`<div class="moods" role="group" aria-label="Humeur van ${n}">${MOODS.map(([k,e,t])=>`<button type="button" data-mood="${n}|${k}" aria-pressed="${m?.m===k}"><span aria-hidden="true">${e}</span>${t}</button>`).join('')}</div>`:''}`}
 function memoView(x){const src=x.dr?fotoSrc(x.dr):'',me=ik();
  return`<div class="bubble${x.from===me?' mine':''}">${x.dr?(src?`<button type="button" class="drbtn" data-memozoom="${esc(x.id)}" aria-label="Tekening van ${esc(x.from)} groot bekijken"><img src="${esc(src)}" alt="Tekening van ${esc(x.from)}"></button>`:'<span class="hint">Tekening laden…</span>'):''}${x.t?`<div${x.dr?' style="margin-top:8px"':''}>${esc(x.t)}</div>`:''}</div><span class="hint">Van ${esc(x.from)} voor ${esc(x.to)} · ${esc(tijd(x.at))}</span>`}
 function memoComposer(){const from=ik();
