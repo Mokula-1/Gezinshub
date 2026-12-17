@@ -185,7 +185,7 @@ const num=x=>Math.max(0,Math.min(99,Number(x)||0));
 const STAR=on=>`<svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="${on?'#FFC94D':'none'}" stroke="#C99A12" stroke-width="1.6" stroke-linejoin="round"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3-4.6-4.4 6.3-.9z"/></svg>`;
 const MOON='<svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="#FFC94D"><path d="M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z"/></svg>';
 
-const DEF=()=>({mjMode:'weekend',mjWAnchor:ymd(addDays(now,(5-DOW+7)%7)),mjAnchor:ymd(addDays(now,-DOW)),mbAnchor:ymd(addDays(now,(5-DOW+7)%7)),exc:[],weeks:{},tips:{},stock:[],recipes:[],hidden:[],timers:{},prepStart:'14:00',store:'Albert Heijn',
+const DEF=()=>({mbWed:true,mbWedAnchor:ymd(addDays(now,(3-DOW+7)%7)),weekFrom:'',mjMode:'weekend',mjWAnchor:ymd(addDays(now,(5-DOW+7)%7)),mjAnchor:ymd(addDays(now,-DOW)),mbAnchor:ymd(addDays(now,(5-DOW+7)%7)),exc:[],weeks:{},tips:{},stock:[],recipes:[],hidden:[],timers:{},prepStart:'14:00',store:'Albert Heijn',
 order:{},bring:{},extra:[],
 events:[],
 hobbies:{Millie:[],Maybelle:[],Jerom:[]},
@@ -276,12 +276,16 @@ async function boot(){
  HH=data[0].households;$('#auth').hidden=true;$('#app').hidden=false;start({});await loadHub()}
 const DAYMS=864e5,dd=(a,b)=>Math.round((parse(a)-parse(b))/DAYMS),mod2=n=>((n%2)+2)%2;
 function ruleHere(k,ds){const d=parse(ds),w=d.getDay();
- if(k==='Maybelle'){if(w===1||w===2)return true;if(w===3||w===4)return false;return mod2(Math.floor(dd(ymd(addDays(d,-((w+2)%7))),S.mbAnchor)/7))===0}
- if(S.mjMode==='weekend'){if(w>=1&&w<=4)return false;return mod2(Math.floor(dd(ymd(addDays(d,-((w+2)%7))),S.mjWAnchor)/7))===0}
+ if(k==='Maybelle'){if(w===1||w===2)return true;if(w===4)return false;if(w===3)return !!(S.mbWed&&S.mbWedAnchor&&mod2(Math.floor(dd(ds,S.mbWedAnchor)/7))===0);return mod2(Math.floor(dd(ymd(addDays(d,-((w+2)%7))),S.mbAnchor)/7))===0}
+ if(S.mjMode==='weekend'&&!(S.weekFrom&&ds>=S.weekFrom)){if(w>=1&&w<=4)return false;return mod2(Math.floor(dd(ymd(addDays(d,-((w+2)%7))),S.mjWAnchor)/7))===0}
  return mod2(Math.floor(dd(ds,S.mjAnchor)/7))===0}
-function here(k,ds){let r=ruleHere(k,ds);S.exc.forEach(e=>{if(e.who.includes(k)&&ds>=e.from&&ds<=(e.to||e.from))r=e.here});return r}
-const kidsOn=ds=>KIDS.filter(k=>here(k.n,ds)).map(k=>k.n),countOn=ds=>2+kidsOn(ds).length;
+const excFor=(k,ds)=>{let r=null;(Array.isArray(S.exc)?S.exc:[]).forEach(e=>{if(Array.isArray(e.who)&&e.who.includes(k)&&ds>=e.from&&ds<=(e.to||e.from))r=e});return r};
+function here(k,ds){const e=excFor(k,ds);return e?!!e.here:ruleHere(k,ds)}
+// Maybelle om de week op woensdag bij ons tot 18u: wel thuis, niet mee-eten
+const untilOn=(k,ds)=>k==='Maybelle'&&parse(ds).getDay()===3&&!excFor(k,ds)&&ruleHere(k,ds)?'18u':'';
+const kidsOn=ds=>KIDS.filter(k=>here(k.n,ds)).map(k=>k.n),countOn=ds=>2+kidsOn(ds).filter(k=>!untilOn(k,ds)).length;
 const MON=addDays(now,-IDX),dateOf=i=>ymd(addDays(MON,i)),D14=Array.from({length:14},(_,n)=>ymd(addDays(now,n)));
+const WED=ymd(addDays(now,(3-DOW+7)%7));
 const FRI=ymd(DOW>=5||DOW===0?addDays(now,-((DOW+2)%7)):addDays(now,5-DOW));
 const awayAt=k=>k==='Maybelle'?'bij papa':'bij mama';
 const DAYS_ORDER=[1,2,3,4,5,6,0];
@@ -292,7 +296,7 @@ const hobLabel=h=>okWd(h.wd)?`elke ${DAYS[h.wd]}${h.t?' · '+timeTxt(h):''}`:'no
 function hobbyOn(ds){const w=parse(ds).getDay(),out=[];KIDS.forEach(k=>hobs(k.n).forEach(h=>{if(h.wd===w&&h.n&&here(k.n,ds))out.push({d:ds,t:h.t||'',t2:h.t2||'',who:k.n,w:h.n,hob:true})}));return out}
 const evRow=(e,del)=>`<li class="li"><time>${esc(e.t)}</time><span class="mini" style="background:${col(e.who)}" aria-hidden="true">${esc(String(e.who||'?')[0])}</span><span class="grow"><b>${esc(e.w)}</b> <span class="hint">${esc(e.who)}${e.hob?` · ${e.t2?'tot '+esc(e.t2)+' · ':''}elke week`:''}${e.away?` · ${awayAt(e.who)}`:''}</span></span>${e.hob?'<span class="hint" style="padding-right:12px" aria-label="Wekelijkse hobby">↻</span>':del?`<button class="icon" type="button" data-delev="${esc(e.id)}" aria-label="${esc(e.w)} verwijderen">×</button>`:''}</li>`;
 const names=a=>a.length>1?a.slice(0,-1).join(', ')+' en '+a[a.length-1]:a[0];
-function nextChange(){const cur=kidsOn(TODAY);for(let n=1;n<=31;n++){const ds=ymd(addDays(now,n)),s=kidsOn(ds);if(s.join()!==cur.join())return{n,ds,come:s.filter(k=>!cur.includes(k)),go:cur.filter(k=>!s.includes(k))}}return null}
+function nextChange(only){const pick=ds=>kidsOn(ds).filter(k=>!only||only.includes(k)),cur=pick(TODAY);for(let n=1;n<=31;n++){const ds=ymd(addDays(now,n)),s=pick(ds);if(s.join()!==cur.join())return{n,ds,come:s.filter(k=>!cur.includes(k)),go:cur.filter(k=>!s.includes(k))}}return null}
 function changeText(c){const b=[],gm=c.go.filter(k=>k!=='Maybelle'),gp=c.go.filter(k=>k==='Maybelle');
  if(c.come.length)b.push(`${names(c.come)} ${c.come.length>1?'komen':'komt'} naar huis`);
  if(gm.length)b.push(`${names(gm)} ${gm.length>1?'gaan':'gaat'} naar mama`);if(gp.length)b.push('Maybelle gaat naar papa');
@@ -382,10 +386,11 @@ const addExtra=n=>{const N=n[0].toUpperCase()+n.slice(1);S.extra.push({id:'x'+Da
 
 const TABS=[['thuis','Thuis'],['eten','Eten & prep'],['boodschappen','Boodschappen'],['agenda',"Agenda & hobby's"],['taken','Takenbord'],['wisseldag','Wissels'],['regels','Huisregels']];
 const view=()=>{const h=location.hash.slice(1);return TABS.some(t=>t[0]===h)?h:'thuis'};
-function famHTML(){const on=kidsOn(TODAY);return `<div class="fam">${ALL.map(p=>{const aw=KIDS.includes(p)&&!on.includes(p.n);return`<div class="who${aw?' away':''}"><span class="av" style="background:${p.c}">${p.n[0]}</span>${p.n}${aw?`<span class="hint">${awayAt(p.n)}</span>`:''}</div>`}).join('')}</div>`}
-function countdown(){const c=nextChange();
- if(!c)return`<div class="big">Geen wissels</div><p style="margin:0;font-weight:700">De komende maand blijft iedereen waar hij is.</p>`;
- return `<div class="big">Nog ${c.n} ${c.n===1?'nachtje':'nachtjes'}</div><div class="moons" aria-hidden="true">${MOON.repeat(Math.min(c.n,7))}</div><p style="margin:0;font-weight:700">Op ${DAYS[parse(c.ds).getDay()]}: ${changeText(c)}.</p>`}
+function famHTML(){const on=kidsOn(TODAY);return `<div class="fam">${ALL.map(p=>{const aw=KIDS.includes(p)&&!on.includes(p.n);return`<div class="who${aw?' away':''}"><span class="av" style="background:${p.c}">${p.n[0]}</span>${p.n}${aw?`<span class="hint">${awayAt(p.n)}</span>`:untilOn(p.n,TODAY)?'<span class="hint">tot 18u</span>':''}</div>`}).join('')}</div>`}
+function countdown(){const c=nextChange(['Millie','Jerom']),m=nextChange(['Maybelle']),mt=untilOn('Maybelle',TODAY);
+ const mLine=mt?'Maybelle is vandaag bij ons tot 18u.':m?`Maybelle: ${m.n===1?'morgen':'op '+DAYS[parse(m.ds).getDay()]} ${m.come.length?'komt ze naar huis':'gaat ze naar papa'}.`:'';
+ const top=c?`<div class="lab">Wissel Millie en Jerom</div><div class="big">Nog ${c.n} ${c.n===1?'nachtje':'nachtjes'}</div><div class="moons" aria-hidden="true">${MOON.repeat(Math.min(c.n,7))}</div><p style="margin:0;font-weight:700">Op ${DAYS[parse(c.ds).getDay()]}: ${changeText(c)}.</p>`:`<div class="big">Geen wissel</div><p style="margin:0;font-weight:700">Millie en Jerom: de komende maand verandert er niets.</p>`;
+ return top+(mLine?`<p style="margin:0" class="hint">${esc(mLine)}</p>`:'')}
 
 function vThuis(){
  const tn=meal(THIS,IDX),tm=IDX===6?meal(NEXT,0):meal(THIS,IDX+1),eaten=wk(THIS).eaten[IDX],evs=[...S.events.filter(e=>e.d===TODAY),...hobbyOn(TODAY)].sort((a,b)=>String(a.t).localeCompare(String(b.t)));
@@ -611,10 +616,12 @@ function vWissel(){
  <section class="card p">${countdown()}</section>
  <section class="card"><h2>Wie is wanneer bij ons?</h2>
  <div style="overflow-x:auto;position:relative"><table class="cal"><thead><tr><th><span class="sr">Kind</span></th>${D14.map(ds=>{const x=parse(ds);return`<th${ds===TODAY?' class="now"':''}>${WK[(x.getDay()+6)%7]}<br>${x.getDate()}</th>`}).join('')}</tr></thead>
- <tbody>${KIDS.map(k=>`<tr><th>${k.n}</th>${D14.map(ds=>{const h=here(k.n,ds);return`<td>${h?`<span class="dot" style="background:${k.c}"></span><span class="sr">bij ons</span>`:`<span class="sr">${awayAt(k.n)}</span>`}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>
+ <tbody>${KIDS.map(k=>`<tr><th>${k.n}</th>${D14.map(ds=>{const h=here(k.n,ds);const u=untilOn(k.n,ds);return`<td>${h?`<span class="dot" style="background:${u?`linear-gradient(90deg,${k.c} 50%,transparent 50%);border:2px solid ${k.c};box-sizing:border-box`:k.c}"></span><span class="sr">bij ons${u?' tot '+u:''}</span>`:`<span class="sr">${awayAt(k.n)}</span>`}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>
  <label class="hint" for="mjmode">Regeling Millie en Jerom</label><select id="mjmode" data-mjmode><option value="weekend"${S.mjMode==='weekend'?' selected':''}>Om het andere weekend (vrijdag tot en met zondag)</option><option value="week"${S.mjMode==='week'?' selected':''}>Week om week, wissel op zondag</option></select>
- <p class="hint" style="margin:0">Bolletje = bij ons. Maybelle: maandag en dinsdag bij ons, woensdag en donderdag bij papa, en om het andere weekend van vrijdag tot en met zondag.</p>
+ ${S.mjMode==='weekend'?`<label class="hint" for="weekfrom">Vanaf wanneer week om week? (verhuisdatum, wissel op zondag)</label><input type="date" id="weekfrom" data-weekfrom value="${esc(S.weekFrom||'')}">`:''}
+ <p class="hint" style="margin:0">Bolletje = bij ons, half bolletje = bij ons tot 18u. Maybelle: maandag en dinsdag bij ons, om de week ook woensdag tot 18u, donderdag bij papa, en om het andere weekend van vrijdag tot en met zondag.</p>
  ${S.mjMode==='week'?`<label class="chk"><input type="checkbox" data-mj${ruleHere('Millie',TODAY)?' checked':''}><span>Millie en Jerom zijn deze week bij ons</span></label>`:`<label class="chk"><input type="checkbox" data-mjw${ruleHere('Millie',FRI)?' checked':''}><span>Millie en Jerom zijn ${DOW>=5||DOW===0?'dit':'komend'} weekend bij ons</span></label>`}
+ <label class="chk"><input type="checkbox" data-mbwed${ruleHere('Maybelle',WED)?' checked':''}><span>Maybelle is ${DOW===3?'vandaag':DOW<3&&DOW>0?'deze':'volgende'} woensdag bij ons (tot 18u)</span></label>
  <label class="chk"><input type="checkbox" data-mb${ruleHere('Maybelle',FRI)?' checked':''}><span>Maybelle is ${DOW>=5||DOW===0?'dit':'komend'} weekend bij ons</span></label></section>
  <section class="card s"><h2>Uitzonderingen</h2><p class="hint" style="margin:0">Vakantie, een ruil, een extra weekend… Een uitzondering gaat voor op de gewone regeling.</p>
  ${S.exc.length?`<ul class="list">${S.exc.map((e,j)=>`<li class="li"><span class="grow"><b>${esc(names(e.who))}</b> ${e.here?'bij ons':'niet bij ons'}<br><span class="hint">${esc(nice(parse(e.from)))}${e.to&&e.to!==e.from?' tot en met '+esc(nice(parse(e.to))):''}</span></span><button class="icon" type="button" data-dele="${j}" aria-label="Uitzondering verwijderen">×</button></li>`).join('')}</ul>`:''}
@@ -726,7 +733,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
  if(d.draft)return;if(d.menu!=null){const w=wk();w.menu[+d.menu]=t.value;delete w.x2[d.menu];delete w.eaten[d.menu]}else if(d.x2!=null)wk().x2[d.x2]=t.checked;else if(d.pstart!=null){S.prepStart=t.value||'14:00';save();pendingRender=true;return}else if(d.prep!=null)wk().prep[d.prep]=t.checked;
  else if(d.g!=null){const x=groceries().find(y=>y.k===d.g);if(!x)return;if(x.extra)S.extra.find(e=>e.id===x.extra).done=t.checked;else if(t.checked)wk().chk[x.k]=x.q;else delete wk().chk[x.k]}else if(d.bring)S.bring[d.bring]=t.checked;
- else if(d.pack!=null)S.pack[+d.pack].done=t.checked;else if('mjmode' in d)S.mjMode=t.value==='week'?'week':'weekend';else if('mjw' in d)S.mjWAnchor=t.checked?FRI:ymd(addDays(parse(FRI),-7));else if('mj' in d)S.mjAnchor=ymd(addDays(now,-DOW-(t.checked?0:7)));else if('mb' in d)S.mbAnchor=t.checked?FRI:ymd(addDays(parse(FRI),-7));
+ else if(d.pack!=null)S.pack[+d.pack].done=t.checked;else if('mjmode' in d)S.mjMode=t.value==='week'?'week':'weekend';else if('weekfrom' in d)S.weekFrom=/^\d{4}-\d{2}-\d{2}$/.test(t.value)?t.value:'';else if('mbwed' in d){S.mbWed=true;S.mbWedAnchor=t.checked?WED:ymd(addDays(parse(WED),-7))}else if('mjw' in d)S.mjWAnchor=t.checked?FRI:ymd(addDays(parse(FRI),-7));else if('mj' in d)S.mjAnchor=ymd(addDays(now,-DOW-(t.checked?0:7)));else if('mb' in d)S.mbAnchor=t.checked?FRI:ymd(addDays(parse(FRI),-7));
  else if(t.id==='photo'){addPhotos(t.files);return}else return;render()});
 document.addEventListener('input',e=>{const t=e.target,k=t.dataset?.draft;if(t.id==='zoek'){idee.q=t.value;idee.max=12;loadNames();$('#hits').innerHTML=hits();return}if(t.id==='lnk'){idee.link=t.value;return}if(!k||!draft)return;draft[k]=t.type==='checkbox'?t.checked:t.value;if(k==='i'||k==='s')$('#ingprev').innerHTML=ingPreview()});
 document.addEventListener('submit',e=>{const f=e.target,k=f.dataset.form;if(!k)return;e.preventDefault();const val=id=>($('#'+CSS.escape(id))?.value||'').trim();
