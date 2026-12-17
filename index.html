@@ -488,14 +488,22 @@ async function loadTips(ronde){const m=plan;if(idee.busy)return;idee.busy=m;rend
  try{const{items}=await api(`week=${m}&ronde=${ronde%20}`);S.tips[m]={r:ronde%20,l:items.map(({id,n,url,img,s,a,w,i})=>({id,n,url,img,s,a,w,i}))};delete idee.fail[m]}catch(e){idee.fail[m]=foutTekst(e)}
  idee.busy='';safeRender()}
 function wantTips(){if(SB&&loaded&&!idee.busy&&!S.tips[plan]&&!idee.fail[plan])loadTips(0)}
-const NAMEN='gezinshub-namen';
+const NAMEN='gezinshub-namen2';
+const namenUit=l=>l.flatMap(b=>b.items.map(s=>{let n=s;try{n=decodeURIComponent(s)}catch(e){}n=plat(n);return{u:b.basis+s+'/',n,z:gelijk(n),b:b.naam}}));
 async function loadNames(){if(idee.names||idee.load)return;idee.load=true;
- try{const c=JSON.parse(localStorage.getItem(NAMEN)||'null');if(c&&Date.now()-c.t<2592e5)idee.names=c.l}catch(e){}
- if(!idee.names)try{const{items}=await api('lijst=1');idee.names=items.map(s=>{let n=s;try{n=decodeURIComponent(s)}catch(e){}return[s,plat(n)]});try{localStorage.setItem(NAMEN,JSON.stringify({t:Date.now(),l:idee.names}))}catch(e){}}catch(e){idee.nerr=foutTekst(e)}
+ try{const c=JSON.parse(localStorage.getItem(NAMEN)||'null');if(c&&Date.now()-c.t<2592e5)idee.names=namenUit(c.l)}catch(e){}
+ if(!idee.names)try{const{bronnen,deel}=await api('lijst=2');idee.names=namenUit(bronnen);if(!deel)try{localStorage.removeItem('gezinshub-namen');localStorage.setItem(NAMEN,JSON.stringify({t:Date.now(),l:bronnen}))}catch(e){}}catch(e){idee.nerr=foutTekst(e)}
  idee.load=false;const h=$('#hits');if(h)h.innerHTML=hits()}
 // Zoeken op woorden uit de naam. Vlaamse woorden vinden ook de Nederlandse naam.
 const plat=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
-const SYN={ajuin:'ui',ajuinen:'ui',uien:'ui',hesp:'ham',witloof:'witlof',patat:'aardappel',patatten:'aardappel',scampi:'garnalen',frietjes:'friet',eieren:'ei',prei:'prei',savooikool:'savooie',peekes:'wortel',kippenfilet:'kipfilet',croque:'tosti'};
+// Verschillende namen voor hetzelfde gerecht worden één woord, zowel in de zoekbalk als in de receptnaam.
+const gelijk=s=>s.replace(/\bvol+e? ?[ao]u? ?v[aeo]nt\b|\b[vf]ide+s?\b|videe|\bkoninginn?en? ?hapjes?\b|\bkippenpasteitjes?\b/g,'volauvent').replace(/\bstoverij\b|\bstoofkarbona\w+/g,'stoofvlees');
+// Een tikfout: zoek het woord dat er het best op lijkt.
+function afstand(a,b){if(Math.abs(a.length-b.length)>2)return 9;let v=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const w=[i];for(let j=1;j<=b.length;j++)w[j]=Math.min(v[j]+1,w[j-1]+1,v[j-1]+(a[i-1]!==b[j-1]));v=w}return v[b.length]}
+let woorden=null,woordenVan=null;
+function dichtbij(w){if(w.length<5)return w;if(woordenVan!==idee.names){woordenVan=idee.names;woorden={};idee.names.forEach(x=>x.z.split(' ').forEach(t=>{if(t.length>3)woorden[t]=(woorden[t]||0)+1}))}
+ let b=w,d=w.length>7?3:2,n=0;for(const t in woorden){const a=afstand(w,t);if(a<d||a===d&&b!==w&&woorden[t]>n){d=a;b=t;n=woorden[t]}}return b}
+const SYN={ajuin:'ui',ajuinen:'ui',uien:'ui',hesp:'ham',witloof:'witlof',patat:'aardappel',patatten:'aardappel',scampi:'garnalen',frietjes:'friet',eieren:'ei',prei:'prei',savooikool:'savooie',peekes:'wortel',kippenfilet:'kipfilet',croque:'tosti',stoemp:'stamppot',hutsepot:'hutspot',wortelen:'wortel',boontjes:'sperziebonen',pladijs:'schol',rijstpap:'rijstepap',boulet:'gehaktbal',boulets:'gehaktbal',boulette:'gehaktbal',boulettes:'gehaktbal'};
 const STOP=new Set('met en een de het van in op voor iets lekker lekkers zin ik wij we hebben heb of recept recepten eten graag wat'.split(' '));
 const past=(naam,t)=>t.length<3?naam.split(' ').includes(t):naam.split(' ').some(w=>w.startsWith(t))||t.length>3&&naam.includes(t);
 const stam=t=>t.length>5?t.replace(/(en|s)$/,''):t;
@@ -503,17 +511,19 @@ function zoekt(naam,ws){return ws.every(w=>past(naam,stam(w))||SYN[w]&&past(naam
 // Hapjes, sauzen en zoet komen onderaan: meestal zoeken jullie avondeten.
 const KLEIN=/spread|bonbon|hapje|tapas|borrel|blini|tartaar|dip\b|dressing|taart|cake|koek|muffin|toast|smoothie|ijs\b|brood|tompouce|boter\b|mousse|rolletjes|bakken|maken|jam\b|ingelegd|amuse|crostini|bruschetta/;
 function hits(){
- const ws=plat(idee.q).split(' ').filter(w=>w&&!STOP.has(w));if(!ws.length)return idee.q.trim()?'<p class="hint">Typ een gerecht of ingrediënt, zoals “zalm” of “kip curry”.</p>':'';
- const eigen=allR().filter(r=>zoekt(plat(r.n+' '+r.i.map(x=>x[0]).join(' ')),ws)),ids=new Set(S.recipes.map(r=>r.id)),web=(idee.names||[]).filter(([s,n])=>!ids.has('lr-'+s.toLowerCase())&&zoekt(n,ws)).sort((a,b)=>KLEIN.test(a[1])-KLEIN.test(b[1])||a[1].length-b[1].length);
+ let ws=gelijk(plat(idee.q)).split(' ').filter(w=>w&&!STOP.has(w));if(!ws.length)return idee.q.trim()?'<p class="hint">Typ een gerecht of ingrediënt, zoals “zalm” of “kip curry”.</p>':'';
+ const al=new Set(S.recipes.map(r=>r.url)),zoekAlles=()=>[allR().filter(r=>zoekt(gelijk(plat(r.n+' '+r.i.map(x=>x[0]).join(' '))),ws)),(idee.names||[]).filter(x=>!al.has(x.u)&&zoekt(x.z,ws)).sort((a,b)=>KLEIN.test(a.n)-KLEIN.test(b.n)||a.n.length-b.n.length)];
+ let[eigen,web]=zoekAlles(),anders='';
+ if(idee.names&&!eigen.length&&!web.length){const b=ws.map(w=>zoekt(w,[w])&&idee.names.some(x=>zoekt(x.z,[w]))?w:dichtbij(w));if(b.join()!==ws.join()){ws=b;[eigen,web]=zoekAlles();if(eigen.length||web.length)anders=b.join(' ').replace('volauvent','vol-au-vent')}}
  const naam=n=>{n=n.replace(/ recept(en)?$/,'');return n[0].toUpperCase()+n.slice(1)};
- return(eigen.length?`<div class="cat"><span>Van jullie</span></div><ul class="list">${eigen.map(r=>`<li><button type="button" class="hit" data-hit="${esc(r.id)}"><span>${esc(r.n)}<small>${(+r.a||0)+(+r.w||0)} min</small></span></button></li>`).join('')}</ul>`:'')
- +(idee.names?`<div class="cat"><span>Leuke Recepten</span><span>${web.length} gevonden</span></div><ul class="list">${web.slice(0,idee.max).map(([s,n])=>`<li><button type="button" class="hit" data-hit="web:${esc(s)}">${esc(naam(n))}</button></li>`).join('')||'<li class="hint">Niets gevonden. Probeer één woord, zoals een groente of soort vlees.</li>'}</ul>${web.length>idee.max?'<button type="button" class="ghost" data-act="morehits">Toon meer</button>':''}`
+ return(anders?`<p class="hint" style="margin:0">Niets gevonden voor “${esc(idee.q.trim())}”. Dit zijn de resultaten voor “${esc(anders)}”.</p>`:'')+(eigen.length?`<div class="cat"><span>Van jullie</span></div><ul class="list">${eigen.map(r=>`<li><button type="button" class="hit" data-hit="${esc(r.id)}"><span>${esc(r.n)}<small>${(+r.a||0)+(+r.w||0)} min</small></span></button></li>`).join('')}</ul>`:'')
+ +(idee.names?`<div class="cat"><span>Van het web</span><span>${web.length} gevonden</span></div><ul class="list">${web.slice(0,idee.max).map(x=>`<li><button type="button" class="hit" data-hit="web:${esc(x.u)}"><span>${esc(naam(x.n))}<small>${esc(x.b)}</small></span></button></li>`).join('')||'<li class="hint">Niets gevonden. Probeer één woord, zoals een groente of soort vlees.</li>'}</ul>${web.length>idee.max?'<button type="button" class="ghost" data-act="morehits">Toon meer</button>':''}`
  :`<p class="hint">${esc(idee.load?'Recepten laden…':idee.nerr||'')}</p>`)}
 const toTop=()=>scrollTo(0,0);
 async function openWeb(url){const job=++idee.job;idee.err='';idee.open=true;render();
  try{const{item}=await api('url='+encodeURIComponent(url));if(job!==idee.job)return;idee.r=rec(item.id)||tipRec(item);idee.s=item.s;idee.link=''}catch(e){if(job!==idee.job)return;idee.err=foutTekst(e)}
  idee.open=false;render();if(idee.r&&!idee.err)toTop()}
-function openHit(h){if(h.startsWith('web:'))openWeb(`https://www.leukerecepten.nl/recepten/${h.slice(4)}/`);else{idee.r=rec(h);idee.s=0;render();toTop()}}
+function openHit(h){if(h.startsWith('web:'))openWeb(h.slice(4));else{idee.r=rec(h);idee.s=0;render();toTop()}}
 function openLink(v){if(!v)return;idee.link=v;openWeb(v)}
 function keepIdee(){const r=idee.r;if(!rec(r.id))S.recipes.push(JSON.parse(JSON.stringify(r)))}
 function setUndoKeep(){const id=idee.r.id;setUndo('Bewaard bij jullie recepten.',()=>{S.recipes=S.recipes.filter(x=>x.id!==id)})}

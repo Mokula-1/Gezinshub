@@ -1,15 +1,16 @@
 // Recepten van het web, zonder AI en zonder kosten. Alleen voor ingelogde gezinsleden.
-//   ?lijst=1                  alle recepten van de bron (alleen de namen uit het webadres), om in te zoeken
+//   ?lijst=1                  alle recepten van Leuke Recepten (alleen de namen uit het webadres)
+//   ?lijst=2                  hetzelfde voor alle bronnen samen, om in te zoeken
 //   ?week=2026-12-14&ronde=0  acht hoofdgerechten voor die week, altijd dezelfde voor dezelfde week en ronde
 //   ?url=https://...          één recept ophalen
-// Bron: Leuke Recepten laat kopiëren voor eigen gebruik toe. Toon daarom altijd een link naar het recept, geen bereidingstekst.
+// Bronnen: Leuke Recepten laat kopiëren voor eigen gebruik toe. Kokerellen en Voedzaam & Snel verbieden het nergens (nagekeken op 17 december 2026). Toon daarom altijd een link naar het recept, geen bereidingstekst.
 const https=require('https'),net=require('net'),dns=require('dns'),zlib=require('zlib'),crypto=require('crypto');
 global.window=global.window||{};require('../config.js');
 const CFG=global.window.HUB_CONFIG;
 
 const BRON='https://www.leukerecepten.nl',KAART=/\/leu_recipe-sitemap\d*\.xml$/,RECEPT=/^https:\/\/www\.leukerecepten\.nl\/recepten\/([a-z0-9%-]+)\/?$/i;
 // Deze sites verbieden automatisch uitlezen in hun voorwaarden, of weigeren het.
-const NIET=['njam.tv','vrt.be','15gram.be','solo.be','24kitchen.nl','ah.be','ah.nl','colruyt.be'];
+const NIET=['lekkerensimpel.com','njam.tv','vrt.be','15gram.be','solo.be','24kitchen.nl','ah.be','ah.nl','colruyt.be'];
 class Fout extends Error{constructor(code,status){super(code);this.status=status}}
 
 const geheim=new net.BlockList();
@@ -26,7 +27,7 @@ function haal(adres,max=4e6,sprong=0){return new Promise((ok,nee)=>{
  if(NIET.some(n=>h===n||h.endsWith('.'+n)))return nee(new Fout('mag-niet',403));
  const rq=https.get(u,{lookup:zoek,headers:{'user-agent':'Gezinshub/1.0','accept':'text/html,application/xml','accept-encoding':'gzip'}},r=>{
   if([301,302,303,307,308].includes(r.statusCode)&&r.headers.location){r.resume();if(sprong>3)return nee(new Fout('bron',502));let v;try{v=new URL(r.headers.location,u).href}catch(e){return nee(new Fout('bron',502))}return haal(v,max,sprong+1).then(ok,nee)}
-  if(r.statusCode!==200){r.resume();return nee(new Fout([401,403,429,456].includes(r.statusCode)?'mag-niet':'bron',502))}
+  if(r.statusCode!==200){r.resume();return nee(new Fout(r.statusCode===429?'traag':[401,403,456].includes(r.statusCode)?'mag-niet':'bron',502))}
   const st=r.headers['content-encoding']==='gzip'?r.pipe(zlib.createGunzip()):r,b=[];let n=0;
   r.on('error',nee);st.on('error',nee);st.on('data',c=>{n+=c.length;if(n>max){rq.destroy();nee(new Fout('te-groot',502))}else b.push(c)});st.on('end',()=>ok({url:u.href,t:Buffer.concat(b).toString('utf8')}))});
  const klok=setTimeout(()=>rq.destroy(new Fout('traag',504)),9000);rq.on('close',()=>clearTimeout(klok));rq.on('error',nee)})}
@@ -46,7 +47,7 @@ function regel(r){
  if(GEREI.test(s))return'';
  s=s.replace(/^(?:ca\.?|circa|ongeveer|\+-|±)\s*/i,'').replace(/^\d+(?:[.,]\d+)?\s*(?:à|a|-|–|tot|of)\s*(?=\d)/i,'');
  s=s.replace(/^(\d+(?:[.,]\d+)?)(?=[a-z])/i,'$1 ').split(/,\s+(?=\D)|\s+(?:om te|naar smaak|of naar|bijv\.?|bv\.?)(?=\s|$)/i)[0];
- s=s.split(/\s+of\s*(?=\d)|\s+of\s+|\s+\+\s+/)[0].replace(/^(\d+(?:[.,]\d+)?\s+)eetl\b/i,'$1el');
+ s=s.split(/(?<=[a-z])\/(?=\d)|\s+of\s*(?=\d)|\s+of\s+|\s+\+\s+/)[0].replace(/^(\d+(?:[.,]\d+)?\s+)eetl\b/i,'$1el');
  s=s.replace(/^(?:een |1 |\d+ )?(?:flinke |kleine )?(?:snuf|snufje|handje|handjes|handvol|paar|scheut|scheutje|beetje|klontje|takjes?|blaadjes|enkele|wat|bordje|peper uit)(?:s)?\s+(?:vers gemalen\s+)?(?:(?:takjes?|blaadjes|druppels)\s+)?/i,'');
  s=s.replace(/^(\d+(?:[.,]\d+)?\s+(?:(?:gr|g|gram|kg|ml|dl|cl|l|liter|eetlepels?|theelepels?|el|tl)\.?\s+)?)?(?:(?:verse?|(?:fijn|grof)?gehakte|(?:fijn)?gesneden|gesnipperde?|geperste|grote|kleine?|middelgrote|flinke|rijpe)\s+)+/i,'$1');
  s=s.replace(/[\s.;:]+$/,'');
@@ -76,6 +77,20 @@ async function alle(){
  for(const k of kaarten)for(const m of (await haal(k,12e6)).t.matchAll(/<loc>\s*([^<\s]+)/g)){const r=m[1].match(RECEPT);if(r)uit.add(r[1])}
  if(!uit.size)throw new Fout('bron',502);namen=[...uit];namenOp=Date.now();return namen}
 
+// Extra bronnen om in te zoeken. Hun lijst bevat ook gewone artikels: die vallen er zo goed mogelijk uit.
+const EXTRA=[{naam:'Kokerellen',basis:'https://www.kokerellen.be/'},{naam:'Voedzaam & Snel',basis:'https://www.voedzaamensnel.nl/'}];
+const ARTIKEL=/^\d+x?-(?!minuten)|recepten|video|winactie|^win-|kookboek|e-?book|introductie|challenge|review|weekmenu|giveaway|nieuwsbrief|-tips|^tips/;
+const extraOp={};
+async function extra({naam,basis}){
+ const c=extraOp[naam];if(c&&Date.now()-c.t<432e5)return c.x;
+ const uit=new Set(),kaarten=[...(await haal(basis+'sitemap_index.xml')).t.matchAll(/<loc>\s*([^<\s]+)/g)].map(m=>m[1]).filter(u=>u.startsWith(basis)&&/\/post-sitemap\d*\.xml$/.test(u)).slice(0,6);
+ for(const k of await Promise.all(kaarten.map(k=>haal(k,12e6))))for(const m of k.t.matchAll(/<loc>\s*([^<\s]+)/g)){const s=m[1].startsWith(basis)?m[1].slice(basis.length).replace(/\/$/,''):'';if(/^[a-z0-9%-]+$/i.test(s)&&!ARTIKEL.test(s))uit.add(s)}
+ if(!uit.size)throw new Fout('bron',502);const x={naam,basis,items:[...uit]};extraOp[naam]={t:Date.now(),x};return x}
+// Valt één site uit, dan blijft zoeken in de andere werken; 'deel' zegt dat de lijst niet volledig is.
+async function bronnen(){
+ const l=await Promise.allSettled([alle().then(items=>({naam:'Leuke Recepten',basis:BRON+'/recepten/',items})),...EXTRA.map(extra)]),ok=l.filter(x=>x.status==='fulfilled').map(x=>x.value);
+ if(!ok.length)throw new Fout('bron',502);return{bronnen:ok,deel:ok.length<l.length}}
+
 const ZOET=/taart|cake|koek|muffin|brownie|ijs(?!berg)|dessert|toetje|pannenkoek|wafel|smoothie|cocktail|mocktail|chocola|bonbon|pudding|mousse|tiramisu|cheesecake|jam|limonade|thee|koffie|brood|bolletjes|dip|dressing|saus-maken|zelf-maken|hapje|tapas|borrel|granola|ontbijt|havermout|smeersel|kruidenmix|crumble|clafoutis|likeur|punch|sangria|koken|bakken$/;
 async function week(ma,ronde){
  const mnd=+ma.slice(5,7),winter=mnd<4||mnd>9,top=(await alle()).filter(s=>!ZOET.test(s)&&!(winter&&/bbq|barbecue|zomers|asperge/.test(s))&&!(mnd<11&&/kerst/.test(s)))
@@ -97,9 +112,10 @@ module.exports=async(req,res)=>{
   if(req.method!=='GET')return stuur(405,{fout:'methode'});
   if(!await lid(req))return stuur(401,{fout:'login'});
   const q=new URL(req.url,'http://x').searchParams;
+  if(q.get('lijst')==='2')return stuur(200,await bronnen());
   if(q.has('lijst'))return stuur(200,{items:await alle()});
   if(q.has('week')){const w=q.get('week'),r=Math.min(20,Math.max(0,parseInt(q.get('ronde'))||0));if(!/^\d{4}-\d\d-\d\d$/.test(w))return stuur(400,{fout:'week'});return stuur(200,{items:await week(w,r)})}
   if(q.has('url'))return stuur(200,{item:await recept(q.get('url'))});
   stuur(400,{fout:'vraag'});
  }catch(e){if(!(e instanceof Fout))console.error(e);stuur(e.status||502,{fout:e instanceof Fout?e.message:'bron'})}};
-module.exports.test={regel,recept,week,alle,haal,lid};
+module.exports.test={bronnen,regel,recept,week,alle,haal,lid};

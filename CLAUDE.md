@@ -19,7 +19,7 @@ De hub staat volledig apart van Koen's Studio-app (fotografie): eigen GitHub-rep
 - Zonder ingevulde config draait de app lokaal met localStorage (handig om te testen).
 - Wijzig je het schema: schrijf de SQL zo dat hij opnieuw uitgevoerd kan worden, en zeg Koen dat hij hem in de SQL Editor moet runnen.
 - `api/recepten.js` is een Vercel-functie zonder pakketten: ze haalt recepten op (lijst, acht voor de week, of één link) en antwoordt enkel aan ingelogde gezinsleden. Geen AI, geen kosten: Koen wil geen maandelijkse kosten in de app.
-- Receptenbron: alleen Leuke Recepten, want die laat kopiëren voor eigen gebruik toe. Njam, Dagelijkse Kost, 15gram, Solo en 24Kitchen verbieden automatisch uitlezen; Albert Heijn en Colruyt weigeren het. Lees eerst de voorwaarden voor je een site toevoegt, omzeil nooit een blokkering, en toon altijd de link in plaats van de bereidingstekst.
+- Receptenbronnen: Leuke Recepten (laat kopiëren voor eigen gebruik toe; ook de recepten van de week), en om in te zoeken Kokerellen en Voedzaam & Snel (verbieden het nergens; nagekeken op 17 december 2026). Lekker en Simpel verbiedt overnemen zonder toestemming, Chickslovefood verbiedt automatisch verzamelen voor hun club, Cookameal heeft geen leesbare receptgegevens. Njam, Dagelijkse Kost, 15gram, Solo en 24Kitchen verbieden automatisch uitlezen; Albert Heijn en Colruyt weigeren het. Lees eerst de voorwaarden voor je een site toevoegt, omzeil nooit een blokkering, en toon altijd de link in plaats van de bereidingstekst.
 - Vercel deployt automatisch bij elke push naar `main`.
 
 ## Design
