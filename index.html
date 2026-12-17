@@ -455,7 +455,8 @@ function swapPhrase(list){const out=[],grp=new Map();list.forEach(e=>{const key=
 const dayTxt=ds=>{const d=parse(ds),n=dd(ds,TODAY);return n===0?'Vandaag':n===1?'Morgen':`Op ${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`};
 function countdown(){const ev=swapEvents();if(!ev.length)return`<div class="lab">Wissel</div><div class="big">Geen wissel</div><p style="margin:0;font-weight:700">De komende maand blijft iedereen waar hij is.</p>`;
  const d1=ev[0].ds,first=ev.filter(e=>e.ds===d1),rest=ev.filter(e=>e.ds>d1),d2=rest[0]?.ds,n=dd(d1,TODAY);
- return`<div class="lab">Wissel</div><div class="big">${n===0?'Vandaag':`Nog ${n} ${n===1?'nachtje':'nachtjes'}`}</div>${n?`<div class="moons" aria-hidden="true">${MOON.repeat(Math.min(n,7))}</div>`:''}
+ const who=[...new Set(first.map(e=>e.k))].sort((x,y)=>KIDS.findIndex(k=>k.n===x)-KIDS.findIndex(k=>k.n===y));
+ return`<div class="row" style="gap:8px">${who.map(n=>`<span class="mini" style="background:${col(n)};color:${fg(n)};width:32px;height:32px;font-size:15px" aria-hidden="true">${n[0]}</span>`).join('')}<span style="font:600 20px Fredoka,sans-serif">${esc(names(who))}</span></div><div class="big">${n===0?'Vandaag':`Nog ${n} ${n===1?'nachtje':'nachtjes'}`}</div>${n?`<div class="moons" aria-hidden="true">${MOON.repeat(Math.min(n,7))}</div>`:''}
  <p style="margin:0;font-weight:700">${esc(n===0?swapPhrase(first):dayTxt(d1)+': '+swapPhrase(first))}.</p>${d2?`<p style="margin:0" class="hint">Daarna: ${esc(dayTxt(d2).toLowerCase())}, ${esc(swapPhrase(rest.filter(e=>e.ds===d2)))}.</p>`:''}`}
 
 function vThuis(){
