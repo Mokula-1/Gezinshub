@@ -26,17 +26,28 @@ De hub staat volledig apart van Koen's Studio-app (fotografie): eigen GitHub-rep
 Kleurrijk en roze (lievelingskleur van Saartje en Koen), speels maar eenvoudig. Fonts: Fredoka (titels) en Nunito (tekst). Licht of donker kies je met de knop bovenaan (per toestel bewaard in localStorage; standaard volgt de app het toestel). Grote knoppen (min. 44px) maar niet overdreven. Moet goed werken op de gsm (geen zijwaarts scrollen), op een laptop, en later op een Samsung Family Hub-koelkast (staand scherm, via de browser).
 
 ## Wat er al in zit
-Thuis (wie is er thuis, vanavond eten, aftellen naar de volgende wissel), Eten & prep (weekmenu voor deze en volgende week met porties per dag en "dubbel maken", prepdag met kloktijden en timers, voorraad van koelkast en diepvries, eigen recepten, Ideeën met zoekbalk, recepten van de week en een link plakken), Boodschappen (per afdeling, volgorde per winkel: Albert Heijn, Lidl, Aldi, Jumbo; meeneemlijstje met tassen en diepvrieszak), Agenda & hobby's, Takenbord met sterren, Wissels (regeling per kind, overzicht van twee weken, uitzonderingen, meegeeflijst, overdrachtsnotitie), Huisregels met prentjes, Fotolijst.
+Thuis (wie is er thuis, vanavond eten, aftellen naar de volgende wissel), Eten & prep (weekmenu voor deze en volgende week met porties per dag en "dubbel maken", prepdag met kloktijden en timers, voorraad van koelkast en diepvries, eigen recepten, Ideeën met zoekbalk, recepten van de week en een link plakken), Boodschappen (basisvoorraad zoals zout, peper en olie: tik op wat op is en het komt op de lijst; per afdeling, volgorde per winkel: Albert Heijn, Lidl, Aldi, Jumbo; meeneemlijstje met tassen en diepvrieszak), Agenda & hobby's (afspraken kunnen herhalen: elke week, om de 2 weken, elke maand, elk jaar), Samen (gezinsbord zonder punten of sterren: wie helpt mee, en "ons fijne moment" van de dag), Wissels (regeling per kind, overzicht van twee weken, uitzonderingen, meegeeflijst, overdrachtsnotitie), Huisregels met prentjes, Fotolijst.
 
 Foodprep in de gegevens: `weeks` (per maandag: menu, vinkjes, prepstappen), `stock`, `recipes` (eigen of aangepaste recepten, voor 5 personen), `hidden`, `timers`, `prepStart`, `tips` (per maandag: de acht voorgestelde recepten). Een recept met `live` kook je vers op de avond zelf en staat niet in het prepplan; `url` en `img` komen van de bron. De oude rijen `menu`, `prep` en `checked` worden één keer omgezet (`migrate`) en daarna niet meer gebruikt.
 
 Verblijf van de kinderen:
-- Millie en Jerom: nu om het andere weekend (vr–zo); na de verhuis week om week met wissel op zondag. Instelbaar in Wissels.
+- Millie en Jerom: nu om het andere weekend, vrijdag 17u tot zondag 17u (weekend van 18–20 december 2026 is bij Koen). Uiterlijk vanaf 30 juli 2027 week om week (co-ouderschap) met wissel op zondag. Instelbaar in Instellingen.
 - Maybelle: elke zondag om 18u terug bij ons; ma–di bij ons; is ze dat weekend (vr–zo) bij ons, dan gaat ze woensdagochtend naar school en naar papa, anders blijft ze woensdag tot 18u; donderdag bij papa; om het andere weekend vr–zo bij ons.
 - Tabblad Wissels = dashboard (aftellen, maandkalender waarin je per dag kan aanpassen wie er is, komende uitzonderingen, meegeeflijst, overdrachtsnotitie). Alle regelingen, uitzonderingen en het account staan in het tabblad Instellingen.
 - Uitzonderingen (vakantie, ruil) gaan altijd voor.
 
 ## Roadmap
+Werkwijze van Koen en Saartje: ideeën eerst op deze roadmap, dan blok per blok (tabblad per tabblad) inbouwen.
+
+Uit de brainstorm van 17 december 2026:
+- Na de verhuis de weken van Millie en Jerom zo leggen dat ze samen met Maybelle zijn (wissel op zondag, dezelfde weekends als Maybelle). Agenda daarop afstemmen.
+- Werkagenda's van Koen en Saartje tonen op Thuis (Google Calendar), pas nadat Koen de agenda in Studio herwerkt heeft.
+- Prijzen vergelijken tussen Albert Heijn, Lidl, Aldi en Jumbo, zodat de winkelkeuze iets doet.
+- Collect&Go (Colruyt): geen publieke API, dus geen automatisch mandje. Alternatief: lijst met Colruyt-productnamen en een prijsschatting op basis van vorige keren.
+- Huiswerk niet vergeten: voor Millie (9) en straks Maybelle (eerste leerjaar).
+- Kinderen kiezen zelf waarmee ze helpen op het gezinsbord; voor Jerom grote prentjes.
+
+Eerder gepland:
 1. Eerst: foodprep echt bruikbaar maken (weekmenu, prepplan, boodschappen) en een paar weken gebruiken.
 2. Recepten van de week en zoeken (gedaan, gratis via Leuke Recepten in plaats van AI). Later eventueel praten tegen de koelkast.
 3. Keto voor Koen: per gerecht een keto-variant (bv. zelfde saus op courgetti) en een apart blok "Koen keto" in de boodschappenlijst.
