@@ -165,6 +165,7 @@ summary{gap:10px}summary small{display:block;color:var(--soft);font-weight:600;f
 .chips{display:flex;flex-wrap:wrap;gap:6px}.chips .pill{min-height:28px;font-size:13px}
 .idea{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.idea .grow{flex:1 1 160px;font-weight:700}
 .soon{color:var(--pinkInk);font-weight:800}
+#ask{border:0;border-radius:24px;padding:22px;max-width:min(360px,calc(100vw - 32px));background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.25)}#ask::backdrop{background:rgba(40,10,25,.45)}
 .liefjes{grid-column:1/-1}.lbig{font:600 clamp(30px,6vw,44px)/1.05 Fredoka,sans-serif;color:var(--pinkInk)}
 .lgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:12px}.lgrid>div{background:var(--card);border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
 .afst{display:block;width:100%;max-width:340px;margin:0 auto;height:auto;overflow:visible}
@@ -205,6 +206,7 @@ summary{gap:10px}summary small{display:block;color:var(--soft);font-weight:600;f
 <div id="dock"></div>
 <div id="frame" hidden></div>
 <div id="zoom" hidden></div>
+<dialog id="ask" aria-labelledby="askt"><p id="askt" style="margin:0 0 14px;font-weight:800;font-size:18px"></p><div class="row"><button type="button" data-askyes>Ja, verwijderen</button><button type="button" class="ghost" data-askno>Nee</button></div></dialog>
 
 <script>
 {
@@ -252,7 +254,8 @@ const MOON='<svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" f
 
 // Uitjes om mee te starten: voor = gezin of wij (met z'n tweeën), waar = binnen, buiten of allebei, kost = 0 (gratis) tot 3 (€€€).
 const UIT0=[['u1','Naar de speeltuin','gezin','buiten',0],['u2','Zwemmen in het zwembad','gezin','binnen',1],['u3','Naar een dierenpark','gezin','buiten',3],['u4','Boswandeling met picknick','gezin','buiten',0],['u5','Pannenkoeken eten in een pannenkoekenhuis','gezin','binnen',2],['u6','Een museum voor kinderen','gezin','binnen',2],['u7','Fietstocht met een ijsje onderweg','gezin','buiten',1],['u8','Binnenspeeltuin','gezin','binnen',2],['u9','Naar de kinderboerderij','gezin','buiten',0],['u10','Samen naar de bibliotheek','gezin','binnen',0],
- ['u11',"Etentje met z'n tweeën",'wij','binnen',2],['u12','Wellness','wij','binnen',3],['u13','Concert of film','wij','binnen',2],['u14','Citytrip','wij','allebei',3]].map(([id,n,voor,waar,kost])=>({id,n,voor,waar,kost,link:'',done:''}));
+ ['u15','Bowlen','gezin','binnen',2],['u16','Trampolinepark','gezin','binnen',2],['u17','Klimhal voor kinderen','gezin','binnen',2],['u18','Naar de film','gezin','binnen',2],['u19','Schaatsen op de ijsbaan','gezin','binnen',2],['u20','Planetarium of sterrenwacht','gezin','binnen',2],['u21','Escape room voor kinderen','gezin','binnen',2],['u22','Speelbos of bosspeeltuin','gezin','buiten',0],['u23','Pretpark','gezin','buiten',3],['u24','Dagje strand en zee','gezin','buiten',2],['u25','Minigolf','gezin','buiten',1],['u26','Blotevoetenpad','gezin','buiten',1],['u27','Vlieger oplaten','gezin','buiten',0],['u28','Kampvuur met marshmallows','gezin','buiten',0],['u29','Kerstmarkt','gezin','buiten',1],['u30','Aardbeien of appels plukken','gezin','buiten',1],
+ ['u11',"Etentje met z'n tweeën",'wij','binnen',2],['u12','Wellness','wij','binnen',3],['u13','Concert of film','wij','binnen',2],['u14','Citytrip','wij','allebei',3],['u31','Wandeling bij zonsondergang','wij','buiten',0],['u32','Kookworkshop','wij','binnen',3],['u33','Brunchen','wij','binnen',2],['u34','Escape room','wij','binnen',2],['u35','Theater of comedy','wij','binnen',2],['u36','Weekendje weg','wij','allebei',3],['u37','Fietstocht met een terrasje','wij','buiten',1],['u38','Bowlingdate','wij','binnen',2]].map(([id,n,voor,waar,kost])=>({id,n,voor,waar,kost,link:'',done:''}));
 // Ons huis: wat we nog moeten kopen, per kamer. Na de aankoop: datum, winkel, bedrag, garantie en een foto van het kasticket.
 const KAMERS=['Keuken','Woonkamer','Wasplaats','Badkamer','Onze slaapkamer','Kamer Millie','Kamer Maybelle','Kamer Jerom','Gang','Tuin en garage','Andere'];
 const KIND_KAMER=['Bed','Matras','Bedbodem','Dekbed en kussen','Lakens','Kleerkast','Ladekast','Speelgoedkast','Opbergbakken','Boekenrekje','Nachtlampje','Verduisterende gordijnen','Vloerkleed','Wandrekjes'];
@@ -495,6 +498,7 @@ function migrate(){
  if(!Array.isArray(S.moments))S.moments=[];S.moments=S.moments.filter(m=>m&&typeof m==='object');S.moments.forEach((m,j)=>{if(!m.id)m.id='m'+String(m.d||'').replace(/-/g,'')+'-'+j});
  if(!Array.isArray(S.homework))S.homework=[];const hwOld=ymd(addDays(now,-30));S.homework=S.homework.filter(h=>h&&h.id&&(!h.done||h.done>=hwOld));
  if(!Array.isArray(S.uitjes))S.uitjes=[];
+ if(!S.fixes.uit2){S.fixes.uit2=true;UIT0.filter(u=>+u.id.slice(1)>=15&&!S.uitjes.some(x=>x.id===u.id)).forEach(u=>S.uitjes.push({...u}))}
  if(!S.couple||typeof S.couple!=='object')S.couple={start:''};if(!S.mood||typeof S.mood!=='object'||Array.isArray(S.mood))S.mood={};if(!Array.isArray(S.memos))S.memos=[];if(!S.who||typeof S.who!=='object'||Array.isArray(S.who))S.who={};if(!S.loc||typeof S.loc!=='object'||Array.isArray(S.loc))S.loc={};S.memos=S.memos.filter(x=>x&&x.id).slice(0,30);
  if(!Array.isArray(S.huis))S.huis=[];S.huis=S.huis.filter(x=>x&&typeof x==='object'&&x.id);
  const old=S.checked||{};
@@ -638,7 +642,7 @@ function vRecepten(){
  <p class="hint warn" role="alert" id="rerr" style="margin:0"></p>
  <div class="row"><button type="submit">Recept bewaren</button><button type="button" class="ghost" data-act="canceldraft">Annuleren</button></div></form>`;
  return `<section class="card"><div class="row" style="justify-content:space-between"><h2>Jullie recepten</h2></div><div class="row"><button type="button" data-sub="ideeen">Zoek nieuwe recepten</button><button type="button" class="ghost" data-act="newrecipe">Zelf een recept toevoegen</button></div>
- ${allR().map(r=>`<details class="rcp"><summary><span class="grow">${esc(r.n)}<small>${(+r.a||0)+(+r.w||0)} min${r.live?' · vers koken':r.fz?'':' · niet in de diepvries'}</small></span></summary><p class="hint">Voor 5 personen</p>${ingList({r,por:5,fresh:5})}${r.live?'':`<p><b>Prepdag:</b> ${esc(r.p||'Nog niets ingevuld.')}</p>`}${r.url?`<p>${bron(r.url)}</p>`:''}${r.v?`<p><b>Op de avond zelf:</b> ${esc(r.v)}</p>`:''}<div class="row"><button type="button" class="ghost" data-editr="${esc(r.id)}">Aanpassen</button><button type="button" class="ghost" data-delrec="${esc(r.id)}">Verwijderen</button></div></details>`).join('')}</section>`}
+ ${allR().map(r=>`<details class="rcp"><summary><span class="grow">${esc(r.n)}<small>${(+r.a||0)+(+r.w||0)} min${r.live?' · vers koken':r.fz?'':' · niet in de diepvries'}</small></span></summary><p class="hint">Voor 5 personen</p>${ingList({r,por:5,fresh:5})}${r.live?'':`<p><b>Prepdag:</b> ${esc(r.p||'Nog niets ingevuld.')}</p>`}${r.url?`<p>${bron(r.url)}</p>`:''}${r.v?`<p><b>Op de avond zelf:</b> ${esc(r.v)}</p>`:''}<div class="row"><button type="button" class="ghost" data-editr="${esc(r.id)}">Aanpassen</button><button type="button" class="ghost" data-delrec="${esc(r.id)}" aria-label="${esc(r.n)} verwijderen">Verwijderen</button></div></details>`).join('')}</section>`}
 
 // Ideeën: recepten van de week en zoeken, opgehaald via api/recepten.js. Geen AI, geen kosten.
 const idee={q:'',max:12,r:null,s:0,link:'',err:'',names:null,load:false,busy:'',fail:{},job:0};
@@ -856,14 +860,27 @@ function hwHome(){const open=hwList().filter(h=>!h.done).sort((a,b)=>String(a.du
 const KOST=['Gratis','€','€€','€€€'],WAAR={binnen:'Binnen',buiten:'Buiten',allebei:'Binnen en buiten'};
 let uitVoor='alle',uitRegen=false;
 const uitL=()=>Array.isArray(S.uitjes)?S.uitjes:[];
+let uitPlan='';
+const nextSat=()=>{const d=parse(TODAY);d.setDate(d.getDate()+((6-d.getDay()+7)%7));return ymd(d)};
+// Gepland = er staat een afspraak in de agenda (S.events) die bij dit uitje hoort.
+const uitEv=u=>u.plan&&(Array.isArray(S.events)?S.events:[]).find(e=>e.id===u.plan.ev);
+function planForm(u){const e=uitEv(u);return`<form class="buy" data-form="uitplan" data-id="${esc(u.id)}">
+ <label class="hint">Wanneer<input type="date" id="upd" min="${TODAY}" value="${esc(e?.d||nextSat())}"></label>
+ <label class="hint">Hoe laat (mag leeg)<input type="time" id="upt" value="${esc(e?.t||'')}"></label>
+ <div class="row" style="grid-column:1/-1"><button type="submit">${e?'Verzetten':'In de agenda zetten'}</button><button type="button" class="ghost" data-act="uitplancancel">Annuleren</button></div></form>`}
+const chipsU=u=>`<div class="chips"><span class="pill">${u.voor==='wij'?"Met z'n tweeën":'Met het gezin'}</span><span class="pill">${esc(WAAR[u.waar]||'Buiten')}</span><span class="pill">${esc(KOST[u.kost]??'€')}</span></div>`;
 function uitCard(u,j){const bg=['y','m','l','p','s'][j%5];
- return`<section class="card ${bg}"><h3>${esc(u.n)}</h3><div class="chips"><span class="pill">${u.voor==='wij'?"Met z'n tweeën":'Met het gezin'}</span><span class="pill">${esc(WAAR[u.waar]||'Buiten')}</span><span class="pill">${esc(KOST[u.kost]??'€')}</span></div>
- <div class="row" style="margin-top:auto">${safe(u.link)?`<a class="btn ghost" href="${esc(u.link)}" target="_blank" rel="noopener noreferrer">Meer info</a>`:''}<button type="button" data-uitdone="${esc(u.id)}">Gedaan!</button><button class="icon" type="button" data-deluit="${esc(u.id)}" aria-label="${esc(u.n)} verwijderen">×</button></div></section>`}
-function vUitjes(){const L=uitL(),todo=L.filter(u=>!u.done&&(uitVoor==='alle'||u.voor===uitVoor)&&(!uitRegen||u.waar!=='buiten')),done=L.filter(u=>u.done).sort((a,b)=>String(b.done).localeCompare(String(a.done)));
+ return`<section class="card ${bg}"><h3>${esc(u.n)}</h3>${chipsU(u)}
+ <div class="row" style="margin-top:auto">${uitPlan===u.id?'':`<button type="button" data-uitplan="${esc(u.id)}">Plannen</button>`}${safe(u.link)?`<a class="btn ghost" href="${esc(u.link)}" target="_blank" rel="noopener noreferrer">Meer info</a>`:''}<button type="button" class="linkish" data-uitdone="${esc(u.id)}">Al gedaan</button><button class="icon" type="button" data-deluit="${esc(u.id)}" aria-label="${esc(u.n)} verwijderen" style="margin-left:auto">×</button>${uitPlan===u.id?planForm(u):''}</div></section>`}
+function geplandRow(u){const e=uitEv(u),voorbij=e.d<=TODAY;
+ return`<div class="koop"><span class="grow"><b>${esc(u.n)}</b><br><span class="hint${dd(e.d,TODAY)<=1?' soon':''}">${e.d===TODAY?'Vandaag':dd(e.d,TODAY)===1?'Morgen':esc(nice(parse(e.d)))}${e.t?' om '+esc(e.t):''}</span></span>
+ ${uitPlan===u.id?'':`${voorbij?`<button type="button" data-uitdone="${esc(u.id)}">Gedaan! Foto erbij</button>`:''}<button type="button" class="soft" data-uitplan="${esc(u.id)}">Verzetten</button><button type="button" class="ghost" data-uitunplan="${esc(u.id)}">Niet meer</button>`}${uitPlan===u.id?planForm(u):''}</div>`}
+function vUitjes(){const L=uitL(),gepland=L.filter(u=>!u.done&&uitEv(u)).sort((a,b)=>(uitEv(a).d+uitEv(a).t).localeCompare(uitEv(b).d+uitEv(b).t)),todo=L.filter(u=>!u.done&&!uitEv(u)&&(uitVoor==='alle'||u.voor===uitVoor)&&(!uitRegen||u.waar!=='buiten')),done=L.filter(u=>u.done).sort((a,b)=>String(b.done).localeCompare(String(a.done)));
  return`<div class="grid">
- <section class="card s" style="grid-column:1/-1"><h2>Uitjes</h2><p style="margin:0">Ideeën om eruit te trekken: vooral met het hele gezin, soms met z'n tweeën.</p>
+ <section class="card s" style="grid-column:1/-1"><h2>Uitjes</h2><p style="margin:0">Ideeën om eruit te trekken: vooral met het hele gezin, soms met z'n tweeën. Tik op <b>Plannen</b> en het komt in de agenda.</p>
  <div class="stores" role="group" aria-label="Voor wie">${[['alle','Alles'],['gezin','Met het gezin'],['wij',"Met z'n tweeën"]].map(([k,t])=>`<button type="button" data-uitvoor="${k}" aria-pressed="${uitVoor===k}">${t}</button>`).join('')}</div>
  <label class="chk"><input type="checkbox" data-regen${uitRegen?' checked':''}><span>Iets voor een regendag (binnen)</span></label></section>
+ ${gepland.length?`<section class="card y" style="grid-column:1/-1"><h2>Gepland</h2><div style="display:flex;flex-direction:column;gap:8px">${gepland.map(geplandRow).join('')}</div><p class="hint" style="margin:0">Geplande uitjes staan ook in de agenda.</p></section>`:''}
  ${todo.map(uitCard).join('')||'<section class="card"><p style="margin:0">Hier staat niets meer. Voeg hieronder een nieuw idee toe.</p></section>'}
  <section class="card" style="grid-column:1/-1"><h2>Nieuw idee</h2><form data-form="uit" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px">
  <label class="hint">Wat<input id="uitn" placeholder="bv. Naar de zoo"></label>
@@ -1126,7 +1143,16 @@ function talk(t){const s=t.trim().toLowerCase();let m;
 const donker=matchMedia('(prefers-color-scheme:dark)');
 function thema(){const t=document.documentElement.dataset.theme||(donker.matches?'dark':'light');document.querySelectorAll('[data-thema]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.thema===t))}
 donker.addEventListener('change',thema);thema();
+// Verwijderen vraagt altijd eerst: "Wil je … echt verwijderen?"
+let askBtn=null;
+function askDel(b){const lab=(b.getAttribute('aria-label')||'').replace(/\s*(verwijderen|weghalen|uit de voorraad halen|van de lijst halen)$/i,'').trim(),dlg=$('#ask');askBtn=b;
+ $('#askt').textContent=lab&&!/^(dit|deze)\b/i.test(lab)?`“${lab}” verwijderen?`:'Wil je dit echt verwijderen?';
+ if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','');dlg.querySelector('[data-askno]').focus()}
+$('#ask').addEventListener('click',e=>{const dlg=$('#ask');if(e.target.closest('[data-askyes]')){e.stopPropagation();dlg.close?dlg.close():dlg.removeAttribute('open');const b=askBtn;askBtn=null;if(b&&b.isConnected){b.dataset.ok='1';b.click()}}
+ else if(e.target.closest('[data-askno]')||e.target===dlg){e.stopPropagation();dlg.close?dlg.close():dlg.removeAttribute('open');const b=askBtn;askBtn=null;b?.focus()}});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(!d.ok&&(Object.keys(d).some(k=>/^del[a-z]/.test(k))||d.nofoto)&&!b.closest('#ask')){e.preventDefault();askDel(b);return}
+ if(d.ok)delete d.ok;
  if(d.cal){calOff+=+d.cal;render();return}
  if(d.file){document.getElementById(d.file)?.click();return}
  if(d.stock){const m=momOf(d.stock);if(!m)return;pick={id:m.id,q:zoekterm(m.t),res:null,busy:false,err:''};fotoErr=null;render();stockZoek();return}
@@ -1159,7 +1185,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(d.idea){if(!S.board.some(b=>b.t===d.idea))S.board.push({id:'b'+Date.now(),t:d.idea,who:[],done:false});render();return}
  if(d.delhw){S.homework=hwList().filter(h=>h.id!==d.delhw);render();return}
  if(d.uitvoor){uitVoor=d.uitvoor;render();return}
- if(d.uitdone){const u=uitL().find(x=>x.id===d.uitdone);if(!u)return;const m={id:'m'+Date.now(),d:TODAY,t:u.n,uit:u.id};if(!Array.isArray(S.moments))S.moments=[];S.moments.unshift(m);u.done=TODAY;u.mid=m.id;
+ if(d.uitplan){uitPlan=uitPlan===d.uitplan?'':d.uitplan;render();$('#upd')?.focus();return}
+ if(d.act==='uitplancancel'){uitPlan='';render();return}
+ if(d.uitunplan){const u=uitL().find(x=>x.id===d.uitunplan);if(!u)return;const a=JSON.stringify([S.events,S.uitjes]);if(u.plan)S.events=S.events.filter(e=>e.id!==u.plan.ev);delete u.plan;setUndo(`${u.n} staat niet meer gepland.`,()=>{[S.events,S.uitjes]=JSON.parse(a)});render();return}
+ if(d.uitdone){const u=uitL().find(x=>x.id===d.uitdone);if(!u)return;delete u.plan;uitPlan='';const m={id:'m'+Date.now(),d:TODAY,t:u.n,uit:u.id};if(!Array.isArray(S.moments))S.moments=[];S.moments.unshift(m);u.done=TODAY;u.mid=m.id;
   setUndo('Gedaan! Voeg er gerust een foto aan toe.',()=>{u.done='';delete u.mid;S.moments=S.moments.filter(x=>x.id!==m.id)});render();return}
  if(d.uitagain){const u=uitL().find(x=>x.id===d.uitagain);if(u){u.done='';delete u.mid}render();return}
  if(d.deluit){const a=JSON.stringify(S.uitjes),u=uitL().find(x=>x.id===d.deluit);if(!u)return;S.uitjes=uitL().filter(x=>x.id!==d.deluit);setUndo(`${u.n} verwijderd.`,()=>{S.uitjes=JSON.parse(a)});render();return}
@@ -1255,6 +1284,8 @@ document.addEventListener('submit',e=>{const f=e.target,k=f.dataset.form;if(!k)r
  else if(k==='ev'){const w=val('evw');if(!w)return;{const r=val('evrep');S.events.push({id:Date.now(),d:val('evd')||TODAY,t:val('evt')||'',who:val('evwho'),w,rep:REP[r]&&r?r:''})}}
  else if(k==='hob'){const kid=f.dataset.kid,v=val('hob-'+kid);if(!v)return;const wd=+val('hobd-'+kid);if(!S.hobbies||typeof S.hobbies!=='object')S.hobbies={};if(!Array.isArray(S.hobbies[kid]))S.hobbies[kid]=[];S.hobbies[kid].push({n:v,wd:okWd(wd)?wd:3,t:val('hobt-'+kid),t2:val('hobt2-'+kid)})}
  else if(k==='hw'){const v=val('hwt'),who=val('hww');if(!v||!hwKids().some(x=>x.n===who))return;if(!Array.isArray(S.homework))S.homework=[];S.homework.push({id:'h'+Date.now(),who,t:v,due:/^\d{4}-\d{2}-\d{2}$/.test(val('hwd'))?val('hwd'):'',done:''})}
+ else if(k==='uitplan'){const u=uitL().find(x=>x.id===f.dataset.id),dv=val('upd');if(!u||!/^\d{4}-\d{2}-\d{2}$/.test(dv))return;const t=/^\d{2}:\d{2}$/.test(val('upt'))?val('upt'):'';if(!Array.isArray(S.events))S.events=[];const old=uitEv(u);
+  if(old){old.d=dv;old.t=t}else{const id=Date.now();S.events.push({id,d:dv,t,who:u.voor==='wij'?'Koen':'Iedereen',w:(u.voor==='wij'?'Met z\'n tweeën: ':'Uitje: ')+u.n,rep:''});u.plan={ev:id}}uitPlan=''}
  else if(k==='uit'){const v=val('uitn');if(!v)return;if(!Array.isArray(S.uitjes))S.uitjes=[];const l=val('uitl');S.uitjes.push({id:'u'+Date.now(),n:v,voor:val('uitv')==='wij'?'wij':'gezin',waar:WAAR[val('uitw')]?val('uitw'):'buiten',kost:Math.max(0,Math.min(3,+val('uitk')||0)),link:safe(l),done:''})}
  else if(k==='couple'){const v=val('cstart');if(!/^\d{4}-\d{2}-\d{2}$/.test(v)||v>TODAY)return;S.couple={start:v}}
  else if(k==='huis'){const v=val('hn');if(!v)return;if(!Array.isArray(S.huis))S.huis=[];const km=KAMERS.includes(val('hk'))?val('hk'):'Andere';S.huis.push({id:'a'+newId(),n:v[0].toUpperCase()+v.slice(1),kamer:km,budget:bedragVan(val('hb')),link:safe(val('hl')),gekocht:''});suggKamer=km}
