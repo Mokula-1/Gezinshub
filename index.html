@@ -611,6 +611,10 @@ function vPrep(){
  <div class="grid2"><div class="tub" style="background:var(--mint)"><b>${bak(sum(LOC.koelkast))}</b>naar de koelkast</div><div class="tub" style="background:var(--card)"><b>${bak(sum(LOC.diepvries))}</b>naar de diepvries</div></div>
  <button class="soft" data-act="resetprep" type="button" style="align-self:flex-start">Vinkjes wissen</button></section>`}
 
+// Basisvoorraad staat bij Voorraad; wat op is, komt nog altijd meteen op de boodschappenlijst.
+const basicsHTML=()=>`<section class="card"><h2>Basisvoorraad</h2><p class="hint" style="margin:0">Tik op wat op is of bijna op is: het komt meteen op de boodschappenlijst. Afgevinkt in de winkel en weggehaald? Dan staat het hier weer als in huis.</p>
+ <div class="basics">${(Array.isArray(S.basics)?S.basics:[]).map((b,j)=>{const low=basicLow(b.n);return`<span class="bas${low?' low':''}"><button type="button" data-basic="${j}" aria-pressed="${low}">${esc(b.n)}<small>${low?'op de lijst':'in huis'}</small></button><button class="icon" type="button" data-delb="${j}" aria-label="${esc(b.n)} niet meer bijhouden">×</button></span>`}).join('')}</div>
+ <form class="row" data-form="basic"><input id="basicn" aria-label="Nieuwe basis bijhouden" placeholder="bv. Azijn"><button type="submit">Bijhouden</button></form></section>`;
 function vStock(){
  const part=(loc,t)=>{const l=S.stock.filter(s=>s.loc===loc).sort((a,b)=>a.use.localeCompare(b.use));
   return`<div><div class="cat"><span>${t}</span><span>${porties(l.reduce((a,s)=>a+s.por,0))}</span></div><ul class="list">${l.map(s=>{const late=s.use<TODAY,soon=!late&&s.for&&s.use<s.for;return`<li class="li stk"><span class="grow"><b>${esc(s.n)}</b><br><span class="hint${late||soon?' warn':''}">${s.for?`Voor ${nice(parse(s.for))}`:'Reserve'} · ${late?'over datum sinds':'op tegen'} ${short(parse(s.use))}${soon?'. Vries dit beter in.':''}</span></span>
@@ -618,7 +622,7 @@ function vStock(){
   ${loc===LOC.diepvries?`<button class="soft" type="button" data-thaw="${esc(s.id)}">Ontdooien</button>`:late?'':`<button class="soft" type="button" data-freeze="${esc(s.id)}">Invriezen</button>`}<button class="icon" type="button" data-dels="${esc(s.id)}" aria-label="${esc(s.n)} uit de voorraad halen">×</button></li>`}).join('')||'<li class="hint">Nog niets.</li>'}</ul></div>`};
  return `<section class="card m"><h2>Voorraad</h2>${part(LOC.koelkast,'Koelkast')}${part(LOC.diepvries,'Diepvries')}
  <form class="row" data-form="stock"><label for="stn" class="hint" style="flex-basis:100%">Iets anders in de voorraad zetten</label><input id="stn" autocomplete="off" placeholder="bv. Tomatensoep"><input id="stp" type="number" min="1" max="40" value="4" aria-label="Aantal porties" style="flex:0 1 90px"><select id="stl" aria-label="Waar" style="flex:0 1 140px"><option value="diepvries">Diepvries</option><option value="koelkast">Koelkast</option></select><button type="submit">Toevoegen</button></form>
- <p class="hint" style="margin:0">We rekenen 3 dagen in de koelkast, 3 maanden in de diepvries en na het ontdooien nog 1 dag.</p></section>`}
+ <p class="hint" style="margin:0">We rekenen 3 dagen in de koelkast, 3 maanden in de diepvries en na het ontdooien nog 1 dag.</p></section>`+basicsHTML()}
 
 const ingPreview=()=>{const l=parseIng(draft.i,Math.max(1,+draft.s||5));return l.length?`<li class="hint">Omgerekend naar 5 personen:</li>`+l.map(x=>`<li><b>${esc(x[0])}</b> ${fmt(scaleQ(x[1],x[2]),x[2])} <span class="hint">${esc(x[3])}${x[4]?' · vers op de dag':''}</span></li>`).join(''):'<li class="hint">Hier zie je wat de hub ervan maakt.</li>'};
 function vRecepten(){
@@ -731,9 +735,7 @@ function vBood(){
  <div class="items">${its.map(x=>`<label class="chk${x.done?' done':''}"><input type="checkbox" data-g="${esc(x.k)}"${x.done?' checked':''}><span>${esc(x.n)} ${x.q?`<span class="q">${fmt(x.q,x.u)}</span>`:''}${x.voor?.length?`<br><small class="hint">voor ${esc(names(x.voor.map(v=>v.toLowerCase())))}</small>`:''}</span>${x.extra?`<button class="icon" type="button" data-delx="${x.extra}" aria-label="${esc(x.n)} van de lijst halen">×</button>`:''}</label>`).join('')}</div></div>`}).join('')}
  <form class="row" data-form="item"><label for="item" class="hint" style="flex-basis:100%">Iets extra op de lijst</label><input id="item" autocomplete="off" placeholder="bv. bananen"><button type="submit">Toevoegen</button></form>
  <div class="row"><button class="soft" data-act="copylist" type="button">Kopieer wat nog te halen is</button><button class="soft" data-act="clearchk" type="button">Alles weer afvinkbaar</button>${S.extra.some(e=>e.done)?'<button class="soft" data-act="cleanx" type="button">Afgevinkte extra’s weghalen</button>':''}<span class="hint" role="status" id="listcopied"></span><span class="hint">De afdelingen zet je met het pijltje in de volgorde van jouw ${esc(S.store)}.</span></div></section>
- <section class="card"><h2>Basisvoorraad</h2><p class="hint" style="margin:0">Tik op wat op is of bijna op is: het komt meteen op de boodschappenlijst. Afgevinkt in de winkel en weggehaald? Dan staat het hier weer als in huis.</p>
- <div class="basics">${(Array.isArray(S.basics)?S.basics:[]).map((b,j)=>{const low=basicLow(b.n);return`<span class="bas${low?' low':''}"><button type="button" data-basic="${j}" aria-pressed="${low}">${esc(b.n)}<small>${low?'op de lijst':'in huis'}</small></button><button class="icon" type="button" data-delb="${j}" aria-label="${esc(b.n)} niet meer bijhouden">×</button></span>`}).join('')}</div>
- <form class="row" data-form="basic"><input id="basicn" aria-label="Nieuwe basis bijhouden" placeholder="bv. Azijn"><button type="submit">Bijhouden</button></form></section></div>`}
+</div>`}
 
 function vAgenda(){
  const up=[...S.events.filter(e=>!e.rep&&e.d>=TODAY&&e.d>D60[41]),...D60.flatMap(evOn),...D14.flatMap(hobbyOn)].sort((a,b)=>(a.d+a.t).localeCompare(b.d+b.t)),days=[...new Set(up.map(e=>e.d))];
