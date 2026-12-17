@@ -284,6 +284,13 @@ const kidsOn=ds=>KIDS.filter(k=>here(k.n,ds)).map(k=>k.n),countOn=ds=>2+kidsOn(d
 const MON=addDays(now,-IDX),dateOf=i=>ymd(addDays(MON,i)),D14=Array.from({length:14},(_,n)=>ymd(addDays(now,n)));
 const FRI=ymd(DOW>=5||DOW===0?addDays(now,-((DOW+2)%7)):addDays(now,5-DOW));
 const awayAt=k=>k==='Maybelle'?'bij papa':'bij mama';
+const DAYS_ORDER=[1,2,3,4,5,6,0];
+const hobs=k=>(Array.isArray(S.hobbies?.[k])?S.hobbies[k]:[]).map(h=>typeof h==='string'?{n:h}:(h&&typeof h==='object'?h:{n:String(h)}));
+const okWd=w=>Number.isInteger(w)&&w>=0&&w<=6;
+const timeTxt=h=>h.t?(h.t2?`${h.t}–${h.t2}`:h.t):'';
+const hobLabel=h=>okWd(h.wd)?`elke ${DAYS[h.wd]}${h.t?' · '+timeTxt(h):''}`:'nog geen vaste dag';
+function hobbyOn(ds){const w=parse(ds).getDay(),out=[];KIDS.forEach(k=>hobs(k.n).forEach(h=>{if(h.wd===w&&h.n&&here(k.n,ds))out.push({d:ds,t:h.t||'',t2:h.t2||'',who:k.n,w:h.n,hob:true})}));return out}
+const evRow=(e,del)=>`<li class="li"><time>${esc(e.t)}</time><span class="mini" style="background:${col(e.who)}" aria-hidden="true">${esc(String(e.who||'?')[0])}</span><span class="grow"><b>${esc(e.w)}</b> <span class="hint">${esc(e.who)}${e.hob?` · ${e.t2?'tot '+esc(e.t2)+' · ':''}elke week`:''}${e.away?` · ${awayAt(e.who)}`:''}</span></span>${e.hob?'<span class="hint" style="padding-right:12px" aria-label="Wekelijkse hobby">↻</span>':del?`<button class="icon" type="button" data-delev="${esc(e.id)}" aria-label="${esc(e.w)} verwijderen">×</button>`:''}</li>`;
 const names=a=>a.length>1?a.slice(0,-1).join(', ')+' en '+a[a.length-1]:a[0];
 function nextChange(){const cur=kidsOn(TODAY);for(let n=1;n<=31;n++){const ds=ymd(addDays(now,n)),s=kidsOn(ds);if(s.join()!==cur.join())return{n,ds,come:s.filter(k=>!cur.includes(k)),go:cur.filter(k=>!s.includes(k))}}return null}
 function changeText(c){const b=[],gm=c.go.filter(k=>k!=='Maybelle'),gp=c.go.filter(k=>k==='Maybelle');
@@ -381,7 +388,7 @@ function countdown(){const c=nextChange();
  return `<div class="big">Nog ${c.n} ${c.n===1?'nachtje':'nachtjes'}</div><div class="moons" aria-hidden="true">${MOON.repeat(Math.min(c.n,7))}</div><p style="margin:0;font-weight:700">Op ${DAYS[parse(c.ds).getDay()]}: ${changeText(c)}.</p>`}
 
 function vThuis(){
- const tn=meal(THIS,IDX),tm=IDX===6?meal(NEXT,0):meal(THIS,IDX+1),eaten=wk(THIS).eaten[IDX],evs=S.events.filter(e=>e.d===TODAY).sort((a,b)=>a.t.localeCompare(b.t));
+ const tn=meal(THIS,IDX),tm=IDX===6?meal(NEXT,0):meal(THIS,IDX+1),eaten=wk(THIS).eaten[IDX],evs=[...S.events.filter(e=>e.d===TODAY),...hobbyOn(TODAY)].sort((a,b)=>String(a.t).localeCompare(String(b.t)));
  const g=groceries(),open=g.filter(x=>!x.done).length,openC=S.chores.filter(c=>!c.done).length;
  const thaw=tm?.loc===LOC.diepvries?`<section class="card s"><div class="lab">Niet vergeten vanavond</div><h3>Haal de ${esc(tm.n.toLowerCase())} uit de diepvries voor morgen.</h3>${tm.st?`<button type="button" data-thaw="${esc(tm.st.id)}" style="align-self:flex-start">Ligt in de koelkast</button>`:''}</section>`:'';
  const how=tn?.r?.live&&!eaten?`Vers koken · ${(+tn.r.a||0)+(+tn.r.w||0)} min`:eaten?'Opgegeten. Dat was lekker!':IDX===5?'Vrije avond':IDX===6?'Prepdag: vanavond eten we de restjes':!tn?'Kies een gerecht in het weekmenu':tn.loc?`Uit de ${tn.loc}${tn.r?.v?' · '+tn.r.v:''}`:'';
@@ -393,7 +400,7 @@ function vThuis(){
  <div class="row" style="margin-top:auto">${tn&&IDX<5&&!eaten?`<button type="button" data-act="eat">Opgegeten</button>`:''}${tn?.r?.url?`<a class="btn" href="${esc(safe(tn.r.url))}" target="_blank" rel="noopener noreferrer">Bereiding</a>`:''}<a class="btn" href="#eten">${IDX===6?'Naar de prepdag':'Naar het weekmenu'}</a></div></section>
  <section class="card p">${countdown()}<a class="btn" href="#wisseldag" style="align-self:flex-start">Wisseldag voorbereiden</a></section>
  ${thaw}
- <section class="card m"><h2>Vandaag</h2>${evs.length?`<ul class="list">${evs.map(e=>`<li class="li"><time>${esc(e.t)}</time><span class="grow"><b>${esc(e.w)}</b><br><span class="hint">${esc(e.who)}</span></span></li>`).join('')}</ul>`:'<p>Niks gepland. Rustige dag!</p>'}<a class="btn" href="#agenda" style="align-self:flex-start">Agenda</a></section>
+ <section class="card m"><h2>Vandaag</h2>${evs.length?`<ul class="list">${evs.map(e=>evRow(e,false)).join('')}</ul>`:'<p>Niks gepland. Rustige dag!</p>'}<a class="btn" href="#agenda" style="align-self:flex-start">Agenda</a></section>
  <section class="card y"><h2>Boodschappen</h2><p style="margin:0;font-weight:700">${open} dingen nog te halen${g.some(x=>x.cat===F&&!x.done)?' · diepvries erbij, neem de diepvrieszak mee!':''}</p><a class="btn" href="#boodschappen" style="align-self:flex-start">Naar de lijst</a></section>
  <section class="card l"><h2>Takenbord</h2><p style="margin:0;font-weight:700">${openC?openC+' taakjes nog open':'Alles gedaan, goed bezig!'}</p><a class="btn" href="#taken" style="align-self:flex-start">Naar de taken</a></section>
  <section class="card"><h2>Praat met de hub</h2><form class="talk" data-form="talk"><label for="talk" class="hint" style="flex-basis:100%">Typ bijvoorbeeld “melk op de lijst”, “nieuw weekmenu” of “wat eten we?”</label><input id="talk" autocomplete="off" placeholder="Zeg het maar…"><button type="submit">Zeg het</button></form>
@@ -572,17 +579,24 @@ function vBood(){
  <div class="row"><button class="soft" data-act="copylist" type="button">Kopieer wat nog te halen is</button><button class="soft" data-act="clearchk" type="button">Alles weer afvinkbaar</button>${S.extra.some(e=>e.done)?'<button class="soft" data-act="cleanx" type="button">Afgevinkte extra’s weghalen</button>':''}<span class="hint" role="status" id="listcopied"></span><span class="hint">De afdelingen zet je met het pijltje in de volgorde van jouw ${esc(S.store)}.</span></div></section></div>`}
 
 function vAgenda(){
- const up=S.events.filter(e=>e.d>=TODAY).sort((a,b)=>(a.d+a.t).localeCompare(b.d+b.t)),days=[...new Set(up.map(e=>e.d))];
+ const up=[...S.events.filter(e=>e.d>=TODAY),...D14.flatMap(hobbyOn)].sort((a,b)=>(a.d+a.t).localeCompare(b.d+b.t)),days=[...new Set(up.map(e=>e.d))];
  return `<div class="grid">
  <section class="card m"><h2>Agenda</h2>
- ${days.length?days.map(d=>`<div><div class="cat"><span>${d===TODAY?'Vandaag':nice(parse(d))}</span></div><ul class="list">${up.filter(e=>e.d===d).map(e=>`<li class="li"><time>${esc(e.t)}</time><span class="mini" style="background:${col(e.who)}" aria-hidden="true">${esc(e.who[0])}</span><span class="grow"><b>${esc(e.w)}</b> <span class="hint">${esc(e.who)}</span></span><button class="icon" type="button" data-delev="${esc(e.id)}" aria-label="${esc(e.w)} verwijderen">×</button></li>`).join('')}</ul></div>`).join(''):'<p>Nog niets gepland.</p>'}
+ ${days.length?days.map(d=>`<div><div class="cat"><span>${d===TODAY?'Vandaag':nice(parse(d))}</span></div><ul class="list">${up.filter(e=>e.d===d).map(e=>evRow(e,true)).join('')}</ul></div>`).join(''):'<p>Nog niets gepland.</p>'}
+ <p class="hint" style="margin:0">↻ = wekelijkse hobby. Die pas je aan bij de hobby's.</p>
  <form data-form="ev" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px">
  <label class="hint">Dag<input type="date" id="evd" value="${TODAY}"></label><label class="hint">Uur<input type="time" id="evt" value="16:00"></label>
  <label class="hint">Wie<select id="evwho">${['Iedereen',...ALL.map(p=>p.n)].map(n=>`<option>${n}</option>`).join('')}</select></label>
  <label class="hint">Wat<input id="evw" placeholder="bv. Verjaardagsfeestje"></label><button type="submit" style="align-self:end">Toevoegen</button></form></section>
  <section class="card"><h2>Hobby's van de kinderen</h2>${KIDS.map(k=>`<div><div class="row"><span class="mini" style="background:${k.c}" aria-hidden="true">${k.n[0]}</span><h3>${k.n}</h3></div>
- <ul class="list" style="margin-block:8px">${(S.hobbies[k.n]||[]).map((h,j)=>`<li class="li"><span class="grow">${esc(h)}</span><button class="icon" type="button" data-delh="${k.n}|${j}" aria-label="${esc(h)} verwijderen">×</button></li>`).join('')||'<li class="hint">Nog geen hobby ingevuld.</li>'}</ul>
- <form class="row" data-form="hob" data-kid="${k.n}"><input id="hob-${k.n}" aria-label="Nieuwe hobby voor ${k.n}" placeholder="bv. Voetbal · zaterdag 10u"><button type="submit">+</button></form></div>`).join('')}</section></div>`}
+ <ul class="list" style="margin-block:8px">${hobs(k.n).map((h,j)=>`<li class="li"><span class="grow"><b>${esc(h.n)}</b><br><span class="hint">${esc(hobLabel(h))}</span></span><button class="icon" type="button" data-delh="${k.n}|${j}" aria-label="${esc(h.n)} verwijderen">×</button></li>`).join('')||'<li class="hint">Nog geen hobby ingevuld.</li>'}</ul>
+ <form data-form="hob" data-kid="${k.n}" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px">
+ <label class="hint">Wat<input id="hob-${k.n}" placeholder="bv. Ballet"></label>
+ <label class="hint">Elke<select id="hobd-${k.n}">${DAYS_ORDER.map(w=>`<option value="${w}"${w===3?' selected':''}>${DAYS[w]}</option>`).join('')}</select></label>
+ <label class="hint">Van<input type="time" id="hobt-${k.n}" value="15:45"></label>
+ <label class="hint">Tot<input type="time" id="hobt2-${k.n}"></label>
+ <button type="submit" style="align-self:end">Hobby toevoegen</button></form></div>`).join('')}
+ <p class="hint" style="margin:0">Hobby's komen vanzelf in de agenda en op het Thuis-scherm, maar alleen op de dagen dat het kind bij ons is.</p></section></div>`}
 
 function vTaken(){
  return `<div class="grid">
@@ -701,7 +715,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(d.up){const o=order().slice(),i=+d.up;[o[i-1],o[i]]=[o[i],o[i-1]];S.order[S.store]=o}
  else if(d.delx)S.extra=S.extra.filter(x=>x.id!==d.delx);
  else if(d.delev)S.events=S.events.filter(x=>x.id!=d.delev);
- else if(d.delh){const[k,j]=d.delh.split('|');S.hobbies[k].splice(+j,1)}
+ else if(d.delh){const[k,j]=d.delh.split('|');if(Array.isArray(S.hobbies?.[k]))S.hobbies[k].splice(+j,1)}
  else if(d.chore){const c=S.chores[+d.chore];c.done=!c.done;if(KIDS.some(k=>k.n===c.who))S.stars[c.who]=Math.max(0,(S.stars[c.who]||0)+(c.done?1:-1))}
  else if(d.delc)S.chores.splice(+d.delc,1);else if(d.delp)S.pack.splice(+d.delp,1);
  else if(d.deln)S.notes.splice(+d.deln,1);else if(d.delr)S.rules.splice(+d.delr,1);
@@ -723,7 +737,7 @@ document.addEventListener('submit',e=>{const f=e.target,k=f.dataset.form;if(!k)r
  else if(k==='recipe'){const i=parseIng(draft.i,Math.max(1,+draft.s||5)),n=draft.n.trim();if(!n||!i.length){$('#rerr').textContent=n?'Vul minstens één ingrediënt in.':'Geef het recept een naam.';return}
   const r={id:draft.id||'r'+Date.now(),n,a:Math.max(1,Math.round(+draft.a)||1),w:Math.max(0,Math.round(+draft.w)||0),i,p:draft.p.trim(),v:draft.v.trim(),fz:draft.fz};if(draft.live)r.live=true;if(draft.url)r.url=draft.url;if(draft.img)r.img=draft.img;S.recipes=S.recipes.filter(x=>x.id!==r.id).concat(r);draft=null}
  else if(k==='ev'){const w=val('evw');if(!w)return;S.events.push({id:Date.now(),d:val('evd')||TODAY,t:val('evt')||'',who:val('evwho'),w})}
- else if(k==='hob'){const v=val('hob-'+f.dataset.kid);if(!v)return;(S.hobbies[f.dataset.kid]??=[]).push(v)}
+ else if(k==='hob'){const kid=f.dataset.kid,v=val('hob-'+kid);if(!v)return;const wd=+val('hobd-'+kid);if(!S.hobbies||typeof S.hobbies!=='object')S.hobbies={};if(!Array.isArray(S.hobbies[kid]))S.hobbies[kid]=[];S.hobbies[kid].push({n:v,wd:okWd(wd)?wd:3,t:val('hobt-'+kid),t2:val('hobt2-'+kid)})}
  else if(k==='chore'){const v=val('chtask');if(!v)return;S.chores.push({who:val('chwho'),task:v,done:false})}
  else if(k==='pack'){const v=val('pack-'+f.dataset.kid);if(!v)return;S.pack.push({who:f.dataset.kid,it:v,done:false})}
  else if(k==='note'){const v=val('note');if(!v)return;S.notes.unshift({d:ymd(new Date()),t:v})}
