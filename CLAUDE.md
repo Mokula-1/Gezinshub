@@ -15,7 +15,7 @@ De hub staat volledig apart van Koen's Studio-app (fotografie): eigen GitHub-rep
 - Statische site, geen bouwstap: `index.html` (alles: opmaak, stijl, script), `config.js` (Supabase URL + publishable key, mag publiek), `icon.svg` (logo: roze badge met "18" en vijf stipjes).
 - Supabase via `@supabase/supabase-js` (UMD van jsDelivr, vaste versie). Login met e-mail en wachtwoord.
 - Databank: `supabase/schema.sql`. Tabellen `households` (met `invite_code`), `household_members`, `hub_docs` (één rij per onderdeel: `key` + `value` jsonb). RLS: alleen leden van een gezin lezen/schrijven hun gezin. `create_household` en `join_household` zijn RPC's. Realtime staat aan op `hub_docs`.
-- De app houdt één staat-object `S` bij; elke sleutel van `DEF()` is een rij in `hub_docs`. Wijzigingen gaan per sleutel naar Supabase (`push`), en live updates komen binnen via een realtime-kanaal.
+- De app houdt één staat-object `S` bij; elke sleutel van `DEF()` is een rij in `hub_docs`. Wijzigingen gaan per sleutel naar Supabase (`push`), en live updates komen binnen via een realtime-kanaal. `merge3` voegt gelijktijdige wijzigingen samen: geef items in lijsten daarom een vaste `id`. Er wordt pas opgeslagen als `loaded` waar is, anders overschrijven de beginwaarden de echte gegevens.
 - Zonder ingevulde config draait de app lokaal met localStorage (handig om te testen).
 - Wijzig je het schema: schrijf de SQL zo dat hij opnieuw uitgevoerd kan worden, en zeg Koen dat hij hem in de SQL Editor moet runnen.
 - Vercel deployt automatisch bij elke push naar `main`.
@@ -24,7 +24,9 @@ De hub staat volledig apart van Koen's Studio-app (fotografie): eigen GitHub-rep
 Kleurrijk en roze (lievelingskleur van Saartje en Koen), speels maar eenvoudig. Fonts: Fredoka (titels) en Nunito (tekst). Grote knoppen (min. 44px) maar niet overdreven. Moet goed werken op de gsm (geen zijwaarts scrollen), op een laptop, en later op een Samsung Family Hub-koelkast (staand scherm, via de browser).
 
 ## Wat er al in zit
-Thuis (wie is er thuis, vanavond eten, aftellen naar de volgende wissel), Eten & prep (weekmenu met porties per dag, prepplan voor zondag, recepten), Boodschappen (per afdeling, volgorde per winkel: Albert Heijn, Lidl, Aldi, Jumbo; meeneemlijstje met tassen en diepvrieszak), Agenda & hobby's, Takenbord met sterren, Wissels (regeling per kind, overzicht van twee weken, uitzonderingen, meegeeflijst, overdrachtsnotitie), Huisregels met prentjes, Fotolijst.
+Thuis (wie is er thuis, vanavond eten, aftellen naar de volgende wissel), Eten & prep (weekmenu voor deze en volgende week met porties per dag en "dubbel maken", prepdag met kloktijden en timers, voorraad van koelkast en diepvries, eigen recepten), Boodschappen (per afdeling, volgorde per winkel: Albert Heijn, Lidl, Aldi, Jumbo; meeneemlijstje met tassen en diepvrieszak), Agenda & hobby's, Takenbord met sterren, Wissels (regeling per kind, overzicht van twee weken, uitzonderingen, meegeeflijst, overdrachtsnotitie), Huisregels met prentjes, Fotolijst.
+
+Foodprep in de gegevens: `weeks` (per maandag: menu, vinkjes, prepstappen), `stock`, `recipes` (eigen of aangepaste recepten, voor 5 personen), `hidden`, `timers`, `prepStart`. De oude rijen `menu`, `prep` en `checked` worden één keer omgezet (`migrate`) en daarna niet meer gebruikt.
 
 Verblijf van de kinderen:
 - Millie en Jerom: nu om het andere weekend (vr–zo); na de verhuis week om week met wissel op zondag. Instelbaar in Wissels.
