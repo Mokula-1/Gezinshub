@@ -18,15 +18,17 @@ De hub staat volledig apart van Koen's Studio-app (fotografie): eigen GitHub-rep
 - De app houdt één staat-object `S` bij; elke sleutel van `DEF()` is een rij in `hub_docs`. Wijzigingen gaan per sleutel naar Supabase (`push`), en live updates komen binnen via een realtime-kanaal. `merge3` voegt gelijktijdige wijzigingen samen: geef items in lijsten daarom een vaste `id`. Er wordt pas opgeslagen als `loaded` waar is, anders overschrijven de beginwaarden de echte gegevens.
 - Zonder ingevulde config draait de app lokaal met localStorage (handig om te testen).
 - Wijzig je het schema: schrijf de SQL zo dat hij opnieuw uitgevoerd kan worden, en zeg Koen dat hij hem in de SQL Editor moet runnen.
+- `api/recepten.js` is een Vercel-functie zonder pakketten: ze haalt recepten op (lijst, acht voor de week, of één link) en antwoordt enkel aan ingelogde gezinsleden. Geen AI, geen kosten: Koen wil geen maandelijkse kosten in de app.
+- Receptenbron: alleen Leuke Recepten, want die laat kopiëren voor eigen gebruik toe. Njam, Dagelijkse Kost, 15gram, Solo en 24Kitchen verbieden automatisch uitlezen; Albert Heijn en Colruyt weigeren het. Lees eerst de voorwaarden voor je een site toevoegt, omzeil nooit een blokkering, en toon altijd de link in plaats van de bereidingstekst.
 - Vercel deployt automatisch bij elke push naar `main`.
 
 ## Design
 Kleurrijk en roze (lievelingskleur van Saartje en Koen), speels maar eenvoudig. Fonts: Fredoka (titels) en Nunito (tekst). Grote knoppen (min. 44px) maar niet overdreven. Moet goed werken op de gsm (geen zijwaarts scrollen), op een laptop, en later op een Samsung Family Hub-koelkast (staand scherm, via de browser).
 
 ## Wat er al in zit
-Thuis (wie is er thuis, vanavond eten, aftellen naar de volgende wissel), Eten & prep (weekmenu voor deze en volgende week met porties per dag en "dubbel maken", prepdag met kloktijden en timers, voorraad van koelkast en diepvries, eigen recepten), Boodschappen (per afdeling, volgorde per winkel: Albert Heijn, Lidl, Aldi, Jumbo; meeneemlijstje met tassen en diepvrieszak), Agenda & hobby's, Takenbord met sterren, Wissels (regeling per kind, overzicht van twee weken, uitzonderingen, meegeeflijst, overdrachtsnotitie), Huisregels met prentjes, Fotolijst.
+Thuis (wie is er thuis, vanavond eten, aftellen naar de volgende wissel), Eten & prep (weekmenu voor deze en volgende week met porties per dag en "dubbel maken", prepdag met kloktijden en timers, voorraad van koelkast en diepvries, eigen recepten, Ideeën met zoekbalk, recepten van de week en een link plakken), Boodschappen (per afdeling, volgorde per winkel: Albert Heijn, Lidl, Aldi, Jumbo; meeneemlijstje met tassen en diepvrieszak), Agenda & hobby's, Takenbord met sterren, Wissels (regeling per kind, overzicht van twee weken, uitzonderingen, meegeeflijst, overdrachtsnotitie), Huisregels met prentjes, Fotolijst.
 
-Foodprep in de gegevens: `weeks` (per maandag: menu, vinkjes, prepstappen), `stock`, `recipes` (eigen of aangepaste recepten, voor 5 personen), `hidden`, `timers`, `prepStart`. De oude rijen `menu`, `prep` en `checked` worden één keer omgezet (`migrate`) en daarna niet meer gebruikt.
+Foodprep in de gegevens: `weeks` (per maandag: menu, vinkjes, prepstappen), `stock`, `recipes` (eigen of aangepaste recepten, voor 5 personen), `hidden`, `timers`, `prepStart`, `tips` (per maandag: de acht voorgestelde recepten). Een recept met `live` kook je vers op de avond zelf en staat niet in het prepplan; `url` en `img` komen van de bron. De oude rijen `menu`, `prep` en `checked` worden één keer omgezet (`migrate`) en daarna niet meer gebruikt.
 
 Verblijf van de kinderen:
 - Millie en Jerom: nu om het andere weekend (vr–zo); na de verhuis week om week met wissel op zondag. Instelbaar in Wissels.
@@ -35,7 +37,7 @@ Verblijf van de kinderen:
 
 ## Roadmap
 1. Eerst: foodprep echt bruikbaar maken (weekmenu, prepplan, boodschappen) en een paar weken gebruiken.
-2. Weekmenu door AI laten maken (Claude API, klein bedrag per week); later ook praten tegen de koelkast.
+2. Recepten van de week en zoeken (gedaan, gratis via Leuke Recepten in plaats van AI). Later eventueel praten tegen de koelkast.
 3. Keto voor Koen: per gerecht een keto-variant (bv. zelfde saus op courgetti) en een apart blok "Koen keto" in de boodschappenlijst.
 4. Foto bij elke maaltijd in het "vanavond"-vak (stockfoto's), en stockfoto's in de fotolijst.
 5. Koppeling met Studio (alleen lezen): shoots in de gezinsagenda, waarschuwing bij een shoot op een kinderweekend of wisseldag, bewerkingsdeadlines als "drukke week", snelle diepvriesmaaltijd op shootdagen.

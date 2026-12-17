@@ -4,7 +4,7 @@ De gezinsapp van Koen en Saartje: wie er thuis is, weekmenu en prepplan, boodsch
 
 **Volledig apart van Studio.** Eigen GitHub-repo, eigen Supabase-project, eigen Vercel-project. Niets hier raakt de Studio-app. Later leest de hub alleen een paar dingen uit Studio (shoots, deadlines), nooit andersom.
 
-Het is een gewone website zonder bouwstap: `index.html`, `config.js` en `icon.svg`.
+Het is een gewone website zonder bouwstap: `index.html`, `config.js` en `icon.svg`, plus één kleine Vercel-functie (`api/recepten.js`) die recepten ophaalt.
 
 ## Eenmalig instellen
 
@@ -29,4 +29,4 @@ Tip: op de gsm via "Zet op beginscherm" krijg je het roze icoontje als app.
 ## Wat nog niet gedeeld wordt
 
 - Foto's in de fotolijst blijven op het toestel waar je ze toevoegt.
-- De knop "nieuw weekmenu" kiest uit vaste prepgerechten; echte AI komt later.
+- De knop "nieuw weekmenu" kiest uit jullie eigen recepten. Nieuwe recepten vind je bij Ideeën.
