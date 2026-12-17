@@ -158,6 +158,12 @@ summary{gap:10px}summary small{display:block;color:var(--soft);font-weight:600;f
 .chips{display:flex;flex-wrap:wrap;gap:6px}.chips .pill{min-height:28px;font-size:13px}
 .idea{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.idea .grow{flex:1 1 160px;font-weight:700}
 .soon{color:var(--pinkInk);font-weight:800}
+.koop{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--card);border-radius:16px;padding:8px 10px}.koop .grow{flex:1 1 100px;min-width:0;overflow-wrap:anywhere}
+.koop .soft,.sugg .soft{background:var(--pinkSoft);color:var(--pinkInk)}
+.buy{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;flex-basis:100%;border-top:2px dashed var(--line);padding-top:10px}
+.ticket{display:block;width:72px;height:72px;flex:none;border-radius:12px;overflow:hidden;background:var(--pinkSoft);padding:0;min-height:0;border:0}.ticket img{width:100%;height:100%;object-fit:cover;display:block}
+.sugg{display:flex;flex-wrap:wrap;gap:8px}
+#zoom{position:fixed;inset:0;z-index:30;background:rgba(20,10,16,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px}#zoom img{max-width:100%;max-height:calc(100% - 70px);object-fit:contain;border-radius:8px;background:#fff}
 .mom .soft,.idea .soft{background:var(--pinkSoft);color:var(--pinkInk)}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
@@ -177,6 +183,7 @@ summary{gap:10px}summary small{display:block;color:var(--soft);font-weight:600;f
 </div>
 <div id="dock"></div>
 <div id="frame" hidden></div>
+<div id="zoom" hidden></div>
 
 <script>
 {
@@ -225,6 +232,11 @@ const MOON='<svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" f
 // Uitjes om mee te starten: voor = gezin of wij (met z'n tweeën), waar = binnen, buiten of allebei, kost = 0 (gratis) tot 3 (€€€).
 const UIT0=[['u1','Naar de speeltuin','gezin','buiten',0],['u2','Zwemmen in het zwembad','gezin','binnen',1],['u3','Naar een dierenpark','gezin','buiten',3],['u4','Boswandeling met picknick','gezin','buiten',0],['u5','Pannenkoeken eten in een pannenkoekenhuis','gezin','binnen',2],['u6','Een museum voor kinderen','gezin','binnen',2],['u7','Fietstocht met een ijsje onderweg','gezin','buiten',1],['u8','Binnenspeeltuin','gezin','binnen',2],['u9','Naar de kinderboerderij','gezin','buiten',0],['u10','Samen naar de bibliotheek','gezin','binnen',0],
  ['u11',"Etentje met z'n tweeën",'wij','binnen',2],['u12','Wellness','wij','binnen',3],['u13','Concert of film','wij','binnen',2],['u14','Citytrip','wij','allebei',3]].map(([id,n,voor,waar,kost])=>({id,n,voor,waar,kost,link:'',done:''}));
+// Ons huis: wat we nog moeten kopen, per kamer. Na de aankoop: datum, winkel, bedrag, garantie en een foto van het kasticket.
+const KAMERS=['Keuken','Woonkamer','Wasplaats','Badkamer','Onze slaapkamer','Kamer Millie','Kamer Maybelle','Kamer Jerom','Gang','Tuin en garage','Andere'];
+const KIND_KAMER=['Bed','Matras','Kleerkast','Bureau','Speelgoedkast','Nachtlampje','Gordijnen'];
+const SUGG={Keuken:['Koelkast','Diepvriezer','Vaatwasser','Oven','Microgolfoven','Kookplaat','Dampkap','Airfryer','Koffiemachine','Waterkoker','Eettafel','Stoelen'],Woonkamer:['Zetel','Salontafel','Tv','Tv-meubel','Kast','Vloerkleed','Lampen','Gordijnen'],Wasplaats:['Wasmachine','Droogkast','Stofzuiger','Strijkijzer','Strijkplank','Droogrek','Wasmand'],Badkamer:['Handdoeken','Badmat','Spiegelkast','Wasmand','Weegschaal'],'Onze slaapkamer':['Bed','Matras','Kleerkast','Nachtkastjes','Dekbed en kussens','Gordijnen'],'Kamer Millie':KIND_KAMER,'Kamer Maybelle':KIND_KAMER,'Kamer Jerom':KIND_KAMER,Gang:['Kapstok','Schoenenkast','Spiegel','Deurmat'],'Tuin en garage':['Tuinset','Barbecue','Grasmaaier','Speeltoestel','Fietsenrek'],Andere:[]};
+const HUIS0=[['a1','Wasmachine','Wasplaats'],['a2','Droogkast','Wasplaats'],['a3','Koelkast','Keuken'],['a4','Bed','Onze slaapkamer'],['a5','Zetel','Woonkamer']].map(([id,n,kamer])=>({id,n,kamer,budget:'',link:'',gekocht:''}));
 const DEF=()=>({fixes:{},weekFrom:'',mjMode:'weekend',mjWAnchor:ymd(addDays(now,(5-DOW+7)%7)),mjAnchor:ymd(addDays(now,-DOW)),mbAnchor:ymd(addDays(now,(5-DOW+7)%7)),exc:[],weeks:{},tips:{},stock:[],recipes:[],hidden:[],timers:{},prepStart:'14:00',store:'Albert Heijn',
 order:{},bring:{},extra:[],
 events:[],
@@ -235,6 +247,7 @@ board:[{id:'b1',t:'Tafel dekken',who:[],done:false},{id:'b2',t:'Speelgoed opruim
 moments:[],
 homework:[],
 uitjes:UIT0.map(u=>({...u})),
+huis:HUIS0.map(x=>({...x})),
 basics:[{n:'Zout',cat:D},{n:'Peper',cat:D},{n:'Olijfolie',cat:D},{n:'Bakolie',cat:D},{n:'Boter',cat:Z},{n:'Bloem',cat:D},{n:'Suiker',cat:D},{n:'Bouillonblokjes',cat:D},{n:'Ketchup',cat:D},{n:'Mayonaise',cat:D},{n:'Afwasmiddel',cat:'Overig'},{n:'Wc-papier',cat:'Overig'}],
 pack:[],
 notes:[],
@@ -443,6 +456,7 @@ function migrate(){
  if(!Array.isArray(S.moments))S.moments=[];S.moments=S.moments.filter(m=>m&&typeof m==='object');S.moments.forEach((m,j)=>{if(!m.id)m.id='m'+String(m.d||'').replace(/-/g,'')+'-'+j});
  if(!Array.isArray(S.homework))S.homework=[];const hwOld=ymd(addDays(now,-30));S.homework=S.homework.filter(h=>h&&h.id&&(!h.done||h.done>=hwOld));
  if(!Array.isArray(S.uitjes))S.uitjes=[];
+ if(!Array.isArray(S.huis))S.huis=[];S.huis=S.huis.filter(x=>x&&typeof x==='object'&&x.id);
  const old=S.checked||{};
  if(Array.isArray(S.menu)){const chk={};for(const k in old)if(old[k]&&!/^x\d+\|/.test(k))chk[k]=true;
   S.weeks[THIS]??={menu:S.menu.slice(0,5),x2:{},prep:{},chk,eaten:{}}}
@@ -452,7 +466,7 @@ function migrate(){
 const basicLow=n=>S.extra.some(e=>e.basic&&e.n===n&&!e.done);
 const addExtra=n=>{const N=n[0].toUpperCase()+n.slice(1);S.extra.push({id:'x'+Date.now(),n:N,cat:guessCat(N)});return N};
 
-const TABS=[['thuis','Overzicht'],['eten','Eten'],['agenda',"Agenda & hobby's"],['wisseldag','Wissels'],['taken','Samen'],['uitjes','Uitjes'],['regels','Afspraken'],['instellingen','Instellingen']];
+const TABS=[['thuis','Overzicht'],['eten','Eten'],['agenda',"Agenda & hobby's"],['wisseldag','Wissels'],['taken','Samen'],['uitjes','Uitjes'],['huis','Ons huis'],['regels','Afspraken'],['instellingen','Instellingen']];
 // Boodschappen zit nu in Eten: een oude link of bladwijzer naar #boodschappen opent daar.
 const view=()=>{let h=location.hash.slice(1);if(h==='boodschappen'){sub='boodschappen';history.replaceState(null,'','#eten');h='eten'}return TABS.some(t=>t[0]===h)?h:'thuis'};
 function famHTML(){const on=kidsOn(TODAY);return `<div class="fam">${ALL.map(p=>{const aw=KIDS.includes(p)&&!on.includes(p.n);return`<div class="who${aw?' away':''}"><span class="av" style="background:${p.c};color:${p.t}">${p.n[0]}</span>${p.n}${aw?`<span class="hint">${awayAt(p.n)}</span>`:untilOn(p.n,TODAY)?'<span class="hint">tot 18u</span>':''}</div>`}).join('')}</div>`}
@@ -725,7 +739,7 @@ const shrink=(file,max=1600)=>new Promise((ok,no)=>{const img=new Image(),url=UR
  img.onload=()=>{const s=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);c.toBlob(b=>b?ok(b):no(new Error('foto')),'image/jpeg',.82)};
  img.onerror=()=>{URL.revokeObjectURL(url);no(new Error('foto'))};img.src=url});
 const newId=()=>crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2);
-async function uploadFoto(file){const b=await shrink(file),id=newId();
+async function uploadFoto(file,max=1600){const b=await shrink(file,max),id=newId();
  if(!SB){const u=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)}),p='lokaal/'+id+'.jpg';let m={};try{m=JSON.parse(localStorage.getItem(LKEY)||'{}')}catch(e){}m[p]=u;try{localStorage.setItem(LKEY,JSON.stringify(m))}catch(e){}FOTO[p]={u,t:Infinity};return{k:'own',path:p}}
  const p=HH.id+'/'+id+'.jpg',{error}=await SB.storage.from('fotos').upload(p,b,{contentType:'image/jpeg',upsert:false});if(error)throw error;return{k:'own',path:p}}
 function dropFoto(ph){if(!ph||ph.k!=='own'||typeof ph.path!=='string')return;delete FOTO[ph.path];
@@ -813,6 +827,58 @@ function vUitjes(){const L=uitL(),todo=L.filter(u=>!u.done&&(uitVoor==='alle'||u
  ${done.length?`<section class="card" style="grid-column:1/-1"><h2>Al gedaan</h2><p class="hint" style="margin:0">Voeg een foto toe: hij komt ook bij jullie fijne momenten in Samen.</p><div class="moms">${done.map(u=>{const m=momOf(u.mid);return`<div>${m?momHTML(m):`<div class="mom"><b>${esc(u.n)}</b><span class="hint">${esc(nice(parse(u.done)))}</span></div>`}<button type="button" class="ghost" data-uitagain="${esc(u.id)}" style="margin-top:6px">Nog eens doen</button></div>`}).join('')}</div></section>`:''}
  </div>`}
 
+// ---------- Ons huis ----------
+let huisKamer='alle',buyId='',buyFile=null,buyBusy=false,buyErr='',suggKamer='Keuken';
+const huisL=()=>Array.isArray(S.huis)?S.huis:[];
+const euro=n=>(+n||0).toLocaleString('nl-BE',{style:'currency',currency:'EUR'});
+const bedragVan=v=>{const n=parseFloat(String(v||'').replace(/[^\d,.-]/g,'').replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.'));return isFinite(n)&&n>=0?Math.round(n*100)/100:''};
+const tot=(ds,jaren)=>{if(!ds||!(+jaren>0))return'';const d=parse(ds);d.setFullYear(d.getFullYear()+ +jaren);return ymd(d)};
+const datumJ=ds=>{const d=parse(ds);return`${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`};
+function garTxt(x){if(!x.garantieTot)return'Geen garantie ingevuld';const n=dd(x.garantieTot,TODAY);if(n<0)return`Garantie verlopen op ${datumJ(x.garantieTot)}`;const m=Math.floor(n/30.4);return`Garantie tot ${datumJ(x.garantieTot)}${n<=60?` · nog ${n} ${n===1?'dag':'dagen'}`:m<24?` · nog ${m} maanden`:''}`}
+function openZoom(src){const z=$('#zoom');if(!src)return;z.innerHTML=`<img src="${esc(src)}" alt="Kasticket"><button type="button" data-zoomclose>Sluiten</button>`;z.hidden=false;z.querySelector('button').focus()}
+function closeZoom(){const z=$('#zoom');z.hidden=true;z.innerHTML=''}
+$('#zoom').addEventListener('click',e=>{if(e.target.closest('[data-zoomclose]')||e.target.id==='zoom')closeZoom()});
+function buyForm(x){const g=x.gekocht?Math.round(dd(x.garantieTot||x.gekocht,x.gekocht)/365.25):2;
+ return`<form class="buy" data-form="buy" data-id="${esc(x.id)}">
+ <label class="hint">Gekocht op<input type="date" id="kd" value="${esc(x.gekocht||TODAY)}"></label>
+ <label class="hint">Winkel<input id="kw" value="${esc(x.winkel||'')}" placeholder="bv. Coolblue"></label>
+ <label class="hint">Bedrag (€)<input id="kb" inputmode="decimal" value="${x.bedrag!==''&&x.bedrag!=null?esc(String(x.bedrag).replace('.',',')):''}" placeholder="bv. 549"></label>
+ <label class="hint">Garantie<select id="kg">${[0,1,2,3,5,10].map(j=>`<option value="${j}"${j===g?' selected':''}>${j?j+' jaar':'Geen'}</option>`).join('')}</select></label>
+ <div style="grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button type="button" class="soft" data-file="kf">${x.ticket?'Ander kasticket':'Foto van het kasticket'}</button><input type="file" accept="image/*" id="kf" data-buyfile hidden aria-label="Foto van het kasticket"><span class="hint" role="status">${buyFile?esc(buyFile.name||'Foto gekozen'):x.ticket?'Kasticket staat erbij':'Mag ook later'}</span></div>
+ ${buyErr?`<p class="hint warn" role="alert" style="margin:0;grid-column:1/-1">${esc(buyErr)}</p>`:''}
+ <div class="row" style="grid-column:1/-1"><button type="submit"${buyBusy?' disabled':''}>${buyBusy?'Bewaren…':'Bewaren'}</button><button type="button" class="ghost" data-act="buycancel">Annuleren</button></div></form>`}
+function koopRow(x){return`<div class="koop"><span class="grow"><b>${esc(x.n)}</b>${x.budget!==''&&x.budget!=null?`<br><span class="hint">Budget ± ${esc(euro(x.budget))}</span>`:''}${safe(x.link)?`<br><a href="${esc(x.link)}" target="_blank" rel="noopener noreferrer" style="color:var(--pinkInk);font-weight:800">Link</a>`:''}</span>
+ ${buyId===x.id?'':`<button type="button" data-buy="${esc(x.id)}">Gekocht!</button>`}<button class="icon" type="button" data-delhuis="${esc(x.id)}" aria-label="${esc(x.n)} verwijderen">×</button>${buyId===x.id?buyForm(x):''}</div>`}
+function hebRow(x){const src=fotoSrc(x.ticket),n=x.garantieTot?dd(x.garantieTot,TODAY):null;
+ return`<div class="koop">${x.ticket?`<button type="button" class="ticket" data-zoom="${esc(x.id)}" aria-label="Kasticket van ${esc(x.n)} bekijken">${src?`<img src="${esc(src)}" alt="">`:''}</button>`:''}
+ <span class="grow"><b>${esc(x.n)}</b><br><span class="hint">${esc(datumJ(x.gekocht))}${x.winkel?' · '+esc(x.winkel):''}${x.bedrag!==''&&x.bedrag!=null?' · '+esc(euro(x.bedrag)):''}</span><br><span class="hint${n!=null&&n>=0&&n<=60?' soon':''}">${esc(garTxt(x))}</span></span>
+ ${buyId===x.id?'':`<button type="button" class="soft" data-buy="${esc(x.id)}">${x.ticket?'Aanpassen':'Kasticket toevoegen'}</button>`}${buyId===x.id?buyForm(x):''}</div>`}
+function vHuis(){const L=huisL(),todo=L.filter(x=>!x.gekocht),heb=L.filter(x=>x.gekocht).sort((a,b)=>String(b.gekocht).localeCompare(String(a.gekocht)));
+ const kamers=KAMERS.filter(k=>L.some(x=>x.kamer===k)),sel=x=>huisKamer==='alle'||x.kamer===huisKamer,uit=heb.reduce((t,x)=>t+(+x.bedrag||0),0),budget=todo.reduce((t,x)=>t+(+x.budget||0),0);
+ const per=(list,row)=>KAMERS.map(k=>{const its=list.filter(x=>x.kamer===k&&sel(x));return its.length?`<div><div class="cat"><span>${esc(k)}</span></div><div class="list" style="display:flex;flex-direction:column;gap:8px">${its.map(row).join('')}</div></div>`:''}).join('');
+ const sug=(SUGG[suggKamer]||[]).filter(n=>!L.some(x=>x.kamer===suggKamer&&x.n.toLowerCase()===n.toLowerCase()));
+ return`<div class="grid" style="grid-template-columns:minmax(0,1fr)">
+ <section class="card s"><h2>Ons huis</h2><p style="margin:0">Alles wat we nog nodig hebben voor de Heuvelstraat, per kamer. Gekocht? Tik op <b>Gekocht!</b> en voeg een foto van het kasticket toe: dan vind je het altijd terug, met de garantie erbij.</p>
+ <div class="chips"><span class="pill">${todo.length} te kopen</span><span class="pill">${heb.length} gekocht</span>${uit?`<span class="pill">${esc(euro(uit))} uitgegeven</span>`:''}${budget?`<span class="pill">± ${esc(euro(budget))} nog te gaan</span>`:''}</div>
+ ${kamers.length>1?`<div class="stores" role="group" aria-label="Kamer">${[['alle','Alle kamers'],...kamers.map(k=>[k,k])].map(([k,t])=>`<button type="button" data-hkamer="${esc(k)}" aria-pressed="${huisKamer===k}">${esc(t)}</button>`).join('')}</div>`:''}</section>
+ <section class="card y"><h2>Nog te kopen</h2>${per(todo,koopRow)||'<p style="margin:0">Niets meer op de lijst. Knap!</p>'}
+ <form data-form="huis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px">
+ <label class="hint">Wat<input id="hn" placeholder="bv. Vaatwasser"></label>
+ <label class="hint">Kamer<select id="hk">${KAMERS.map(k=>`<option${k===(huisKamer==='alle'?suggKamer:huisKamer)?' selected':''}>${esc(k)}</option>`).join('')}</select></label>
+ <label class="hint">Budget (€, mag leeg)<input id="hb" inputmode="decimal" placeholder="bv. 500"></label>
+ <label class="hint">Link (mag leeg)<input id="hl" type="url" inputmode="url" placeholder="https://…"></label>
+ <button type="submit" style="align-self:end">Op de lijst</button></form></section>
+ <section class="card m"><h2>Ideeën per kamer</h2><label class="hint" for="sk">Kamer</label><select id="sk" data-suggkamer>${KAMERS.filter(k=>SUGG[k]?.length).map(k=>`<option${k===suggKamer?' selected':''}>${esc(k)}</option>`).join('')}</select>
+ <div class="sugg">${sug.map(n=>`<button type="button" class="soft" data-sugg="${esc(n)}">+ ${esc(n)}</button>`).join('')||'<p class="hint" style="margin:0">Alles van deze kamer staat al op de lijst.</p>'}</div></section>
+ <section class="card"><h2>In ons huis</h2>${heb.length?per(heb,hebRow):'<p style="margin:0">Nog niets gekocht. Wat je koopt, komt hier, met het kasticket en de garantie.</p>'}</section></div>`}
+async function saveBuy(f){const x=huisL().find(y=>y.id===f.dataset.id);if(!x||buyBusy)return;const v=id=>($('#'+id)?.value||'').trim();
+ const d=/^\d{4}-\d{2}-\d{2}$/.test(v('kd'))?v('kd'):TODAY,jaren=+v('kg')||0,win=v('kw').slice(0,80),bed=bedragVan(v('kb')),file=buyFile;
+ buyErr='';
+ if(file){buyBusy=true;render();try{const ph=await uploadFoto(file,2000);const y=huisL().find(z=>z.id===x.id);if(y){if(y.ticket)dropFoto(y.ticket);y.ticket=ph}else dropFoto(ph)}
+  catch(e){buyErr=e?.message==='foto'?'Die foto kon ik niet openen. Probeer een andere (jpg of png).':/bucket|not found|row-level|policy|unauthorized|403|404/i.test(String(e?.message||e?.statusCode||''))?"Foto's bewaren lukt nog niet: voer eerst de nieuwe SQL uit in Supabase.":'Het kasticket bewaren lukte niet. Controleer de verbinding en probeer opnieuw.'}}
+ const y=huisL().find(z=>z.id===x.id);if(y){y.gekocht=d;y.winkel=win;y.bedrag=bed;y.garantieTot=tot(d,jaren)}
+ buyBusy=false;buyFile=null;if(!buyErr)buyId='';render()}
+
 let calOff=0,calSel=TODAY;
 function dayDots(ds){return KIDS.map(k=>{if(!here(k.n,ds))return'';const p=partOn(k.n,ds);return`<i class="cd${p?' half':''}" style="--c:${k.c}"></i>`}).join('')}
 function monthHTML(){
@@ -868,7 +934,7 @@ function vRegels(){
  <label for="rulet" class="hint">Wat spreken we af?</label><input id="rulet" placeholder="bv. Lief zijn voor elkaar">
  <button type="submit" style="align-self:flex-start">Afspraak toevoegen</button></form></section>`}
 
-const VIEWS={instellingen:vInst,thuis:vThuis,eten:vEten,agenda:vAgenda,taken:vTaken,uitjes:vUitjes,wisseldag:vWissel,regels:vRegels};
+const VIEWS={instellingen:vInst,thuis:vThuis,eten:vEten,agenda:vAgenda,taken:vTaken,uitjes:vUitjes,huis:vHuis,wisseldag:vWissel,regels:vRegels};
 function render(){
  const v=view();
  $('#tabs').innerHTML=TABS.map(([k,t])=>`<a href="#${k}"${k===v?' aria-current="page"':''}>${t}</a>`).join('');
@@ -910,6 +976,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(d.nofoto){const m=momOf(d.nofoto);if(!m)return;dropFoto(m.ph);delete m.ph;render();return}
  if(d.delmom){const a=JSON.stringify(S.moments);S.moments=S.moments.filter(m=>m.id!==d.delmom);if(pick?.id===d.delmom)pick=null;setUndo('Moment verwijderd.',()=>{S.moments=JSON.parse(a)});render();return}
  if(d.act==='gohw'){location.hash='agenda';setTimeout(()=>{const el=$('#huiswerk');if(el){el.scrollIntoView({block:'start'});$('#hwt')?.focus({preventScroll:true})}},60);return}
+ if(d.buy){buyId=d.buy;buyFile=null;buyErr='';render();return}
+ if(d.act==='buycancel'){buyId='';buyFile=null;buyErr='';render();return}
+ if(d.hkamer){huisKamer=d.hkamer;buyId='';render();return}
+ if(d.sugg){if(!Array.isArray(S.huis))S.huis=[];S.huis.push({id:'a'+newId(),n:d.sugg,kamer:suggKamer,budget:'',link:'',gekocht:''});render();return}
+ if(d.zoom){const x=huisL().find(y=>y.id===d.zoom);openZoom(x&&fotoSrc(x.ticket));return}
+ if(d.delhuis){const a=JSON.stringify(S.huis),x=huisL().find(y=>y.id===d.delhuis);if(!x)return;S.huis=huisL().filter(y=>y.id!==d.delhuis);if(buyId===d.delhuis)buyId='';setUndo(`${x.n} van de lijst gehaald.`,()=>{S.huis=JSON.parse(a)});render();return}
  if(d.icat){ideaCat=d.icat;ideaSeed=0;render();return}
  if(d.act==='moreideas'){ideaSeed++;render();return}
  if(d.idea){if(!S.board.some(b=>b.t===d.idea))S.board.push({id:'b'+Date.now(),t:d.idea,who:[],done:false});render();return}
@@ -987,10 +1059,13 @@ document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
  else if(d.foto){const f=t.files?.[0];t.value='';setFoto(d.foto,f);return}
  else if(d.hw){const h=hwList().find(x=>x.id===d.hw);if(!h)return;h.done=t.checked?TODAY:''}
  else if('regen' in d)uitRegen=t.checked;
+ else if('buyfile' in d){buyFile=t.files?.[0]||null;buyErr='';const sp=t.nextElementSibling;if(sp)sp.textContent=buyFile?(buyFile.name||'Foto gekozen'):'Mag ook later';return}
+ else if('suggkamer' in d)suggKamer=KAMERS.includes(t.value)?t.value:'Keuken';
  else return;render()});
 document.addEventListener('input',e=>{const t=e.target,k=t.dataset?.draft;if(t.id==='zoek'){idee.q=t.value;idee.max=12;loadNames();$('#hits').innerHTML=hits();return}if(t.id==='lnk'){idee.link=t.value;return}if(!k||!draft)return;draft[k]=t.type==='checkbox'?t.checked:t.value;if(k==='i'||k==='s')$('#ingprev').innerHTML=ingPreview()});
 document.addEventListener('submit',e=>{const f=e.target,k=f.dataset.form;if(!k)return;e.preventDefault();const val=id=>($('#'+CSS.escape(id))?.value||'').trim();
  if(k==='zoek'){$('#zoek').blur();return}
+ if(k==='buy'){saveBuy(f);return}
  if(k==='stock'){if(pick){pick.q=val('stockq');pick.res=null;stockZoek()}return}if(k==='link'){openLink(val('lnk'));return}
  if(k==='talk'){const v=val('talk');if(!v)return;talkReply=talk(v)}
  else if(k==='item'){const v=val('item');if(!v)return;addExtra(v)}
@@ -1004,6 +1079,7 @@ document.addEventListener('submit',e=>{const f=e.target,k=f.dataset.form;if(!k)r
  else if(k==='hob'){const kid=f.dataset.kid,v=val('hob-'+kid);if(!v)return;const wd=+val('hobd-'+kid);if(!S.hobbies||typeof S.hobbies!=='object')S.hobbies={};if(!Array.isArray(S.hobbies[kid]))S.hobbies[kid]=[];S.hobbies[kid].push({n:v,wd:okWd(wd)?wd:3,t:val('hobt-'+kid),t2:val('hobt2-'+kid)})}
  else if(k==='hw'){const v=val('hwt'),who=val('hww');if(!v||!hwKids().some(x=>x.n===who))return;if(!Array.isArray(S.homework))S.homework=[];S.homework.push({id:'h'+Date.now(),who,t:v,due:/^\d{4}-\d{2}-\d{2}$/.test(val('hwd'))?val('hwd'):'',done:''})}
  else if(k==='uit'){const v=val('uitn');if(!v)return;if(!Array.isArray(S.uitjes))S.uitjes=[];const l=val('uitl');S.uitjes.push({id:'u'+Date.now(),n:v,voor:val('uitv')==='wij'?'wij':'gezin',waar:WAAR[val('uitw')]?val('uitw'):'buiten',kost:Math.max(0,Math.min(3,+val('uitk')||0)),link:safe(l),done:''})}
+ else if(k==='huis'){const v=val('hn');if(!v)return;if(!Array.isArray(S.huis))S.huis=[];const km=KAMERS.includes(val('hk'))?val('hk'):'Andere';S.huis.push({id:'a'+newId(),n:v[0].toUpperCase()+v.slice(1),kamer:km,budget:bedragVan(val('hb')),link:safe(val('hl')),gekocht:''});suggKamer=km}
  else if(k==='chore'){const v=val('chtask');if(!v)return;S.chores.push({who:val('chwho'),task:v,done:false})}
  else if(k==='pack'){const v=val('pack-'+f.dataset.kid);if(!v)return;S.pack.push({who:f.dataset.kid,it:v,done:false})}
  else if(k==='note'){const v=val('note');if(!v)return;S.notes.unshift({d:ymd(new Date()),t:v})}
@@ -1029,7 +1105,7 @@ function openFrame(){const f=$('#frame');f.hidden=false;drawFrame();f.querySelec
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)slideT=setInterval(()=>{slideI++;drawFrame()},8000)}
 function closeFrame(){$('#frame').hidden=true;clearInterval(slideT)}
 $('#frame').addEventListener('click',e=>{const b=e.target.closest('[data-fr]');if(!b)return;if(b.dataset.fr==='close')closeFrame();else{slideI++;drawFrame()}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#frame').hidden)closeFrame()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#zoom').hidden){closeZoom();return}if(e.key==='Escape'&&!$('#frame').hidden)closeFrame()});
 function addPhotos(files){[...files].slice(0,12).forEach(file=>{const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{const s=Math.min(1,1400/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);PH.push(c.toDataURL('image/jpeg',.72));URL.revokeObjectURL(url);try{localStorage.setItem(PKEY,JSON.stringify(PH.slice(-8)))}catch(e){}slideI=PH.length-1;drawFrame()};img.src=url})}
 
 let started=false;
