@@ -1012,7 +1012,7 @@ function locUpdate(force){const me=ik();if(!me||isFridge()||!deelAan()||!navigat
 function km(a,b){const r=x=>x*Math.PI/180,d=Math.sin(r(b.la-a.la)/2)**2+Math.cos(r(a.la))*Math.cos(r(b.la))*Math.sin(r(b.lo-a.lo)/2)**2;return 12742*Math.asin(Math.sqrt(d))}
 // Meldingen (web push): per gsm aan te zetten in Instellingen. Alleen in de geïnstalleerde app met Supabase.
 const pushKan=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window&&!!SB&&!!CFG.vapidPublicKey;
-let pushOn=false,pushErr='';
+let pushOn=false,pushErr='',pushTest='';
 const u8=b=>{const s=atob(b.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((b.length+3)%4));return Uint8Array.from(s,ch=>ch.charCodeAt(0))};
 async function pushState(){if(!pushKan())return;try{const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();pushOn=!!sub&&Notification.permission==='granted';safeRender()}catch(e){}}
 async function pushAan(){pushErr='';try{if(await Notification.requestPermission()!=='granted'){pushErr='Meldingen zijn geweigerd. Zet ze aan bij de site-instellingen van je browser.';pushOn=false;render();return}
@@ -1020,6 +1020,10 @@ async function pushAan(){pushErr='';try{if(await Notification.requestPermission(
  const j=sub.toJSON(),{error}=await SB.from('push_subs').upsert({endpoint:j.endpoint,household_id:HH.id,p256dh:j.keys.p256dh,auth:j.keys.auth,user_id:ME.id},{onConflict:'endpoint'});if(error)throw error;pushOn=true}
  catch(e){pushOn=false;pushErr=/push_subs|relation|schema cache|PGRST/i.test(String(e?.message||e?.code||''))?'Meldingen werken pas als Koen de nieuwe SQL uitvoert in Supabase.':'Meldingen aanzetten lukte niet. Is de hub als app geïnstalleerd?'}render()}
 async function pushUit(){try{const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();if(sub){await SB.from('push_subs').delete().eq('endpoint',sub.endpoint);await sub.unsubscribe()}}catch(e){}pushOn=false;pushErr='';render()}
+async function testMelding(){pushTest='Testmelding versturen…';render();try{const {data}=await SB.auth.getSession(),t=data?.session?.access_token;
+ const r=await fetch('/api/push',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+t},body:JSON.stringify({zelf:true,titel:'Testmelding 🎉',tekst:'Als je dit ziet, werken de meldingen op deze gsm.',url:'/#instellingen'})}),j=await r.json().catch(()=>({}));
+ pushTest=r.status===503?'De geheime sleutel staat nog niet in Vercel (VAPID_PRIVATE_KEY), of de hub is nog niet opnieuw gedeployed.':r.status===401?'Log opnieuw in en probeer het nog eens.':!r.ok?'Versturen lukte niet. Voer de nieuwe SQL uit in Supabase en probeer opnieuw.':j.verstuurd?'Verstuurd! Je krijgt zo een melding.':j.adressen?'De pushdienst weigerde de melding. Zet meldingen uit en weer aan, en probeer opnieuw.':'Geen gsm gevonden om naartoe te sturen. Zet meldingen uit en weer aan.'}
+ catch(e){pushTest='Versturen lukte niet. Controleer de verbinding.'}render()}
 // Een melding sturen naar de ander (of alle andere gezinsleden). url = de plek in de app, bv. '/#thuis/liefjes'. Ook bruikbaar voor latere meldingen.
 async function meld(to,titel,tekst,url){if(!SB)return;try{const {data}=await SB.auth.getSession(),t=data?.session?.access_token;if(!t)return;
  await fetch('/api/push',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+t},body:JSON.stringify({to,titel,tekst,url,tag:'memo'})})}catch(e){}}
@@ -1108,7 +1112,7 @@ function vInst(){
  <label class="hint" for="iksel">Wie ben jij${SB&&ME?` (${esc(ME.email||'')})`:''}?</label><select id="iksel" data-iksel><option value=""${ik()?'':' selected'}>Nog niet gekozen</option><option${ik()==='Koen'?' selected':''}>Koen</option><option${ik()==='Saartje'?' selected':''}>Saartje</option></select>
  <label class="chk"><input type="checkbox" data-fridge${isFridge()?' checked':''}><span>Dit toestel is de koelkast</span></label>
  ${ik()&&!isFridge()?`<label class="chk"><input type="checkbox" data-deel${deelAan()?' checked':''}><span>Deel mijn afstand met ${ander(ik())}</span></label><p class="hint" style="margin:0">Ruw, op ongeveer 1 km, en alleen bijgewerkt als je de app opent. Het kost geen batterij. Zet je het uit, dan verdwijnt je locatie meteen.</p>`:''}
- ${pushKan()?`<label class="chk"><input type="checkbox" data-push${pushOn?' checked':''}><span>Meldingen op dit toestel (bv. een nieuw berichtje)</span></label>${pushErr?`<p class="hint warn" role="alert" style="margin:0">${esc(pushErr)}</p>`:''}`:SB?'<p class="hint" style="margin:0">Meldingen krijgen? Installeer de hub als app op je gsm en open hem van daaruit.</p>':''}
+ ${pushKan()?`<label class="chk"><input type="checkbox" data-push${pushOn?' checked':''}><span>Meldingen op dit toestel (bv. een nieuw berichtje)</span></label>${pushOn?`<button type="button" class="soft" data-act="pushtest" style="align-self:flex-start">Stuur een testmelding</button>${pushTest?`<p class="hint" role="status" style="margin:0">${esc(pushTest)}</p>`:''}`:''}${pushErr?`<p class="hint warn" role="alert" style="margin:0">${esc(pushErr)}</p>`:''}`:SB?'<p class="hint" style="margin:0">Meldingen krijgen? Installeer de hub als app op je gsm en open hem van daaruit.</p>':''}
  <p class="hint" style="margin:0">Je humeur en je berichtjes gaan altijd van wie er ingelogd is. Op de koelkast gaat na 5 minuten zonder aanraking de fotolijst aan, en deelt hij nooit een locatie.</p>
  <label class="hint" for="couplestart">Samen sinds</label><input type="date" id="couplestart" data-couplestart max="${TODAY}" value="${esc(S.couple?.start||'')}"></section>
  <section class="card"><h2>Millie en Jerom</h2>
@@ -1200,6 +1204,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(d.act==='locoff'){try{localStorage.removeItem(AKEY)}catch(e){}const me=ik();if(me&&S.loc)delete S.loc[me];locErr='';render();return}
  if(d.moodopen){moodOpen=moodOpen===d.moodopen?'':d.moodopen;render();return}
  if(d.mood){const[n,k]=d.mood.split('|');if(!['Koen','Saartje'].includes(n)||!MOODS.some(x=>x[0]===k))return;if(!S.mood||typeof S.mood!=='object')S.mood={};S.mood[n]={m:k,at:new Date().toISOString()};moodOpen='';render();return}
+ if(d.act==='pushtest'){testMelding();return}
  if(d.act==='memoopen'){memo={open:true,mode:'typ',from:'',busy:false,err:''};strokes=[];render();$('#memot')?.focus();return}
  if(d.act==='memocancel'){memo={open:false,mode:'typ',from:'',busy:false,err:''};strokes=[];render();if(pendingRender)safeRender();return}
  if(d.memomode){const keep=$('#memot')?.value||'';memo.mode=d.memomode==='teken'?'teken':'typ';memo.err='';render();const el=$('#memot');if(el&&keep)el.value=keep;return}

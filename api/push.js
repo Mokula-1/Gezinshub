@@ -1,5 +1,5 @@
 // Meldingen sturen naar de andere gezinsleden (web push). Zonder pakketten en zonder kosten.
-//   POST /api/push  {to:'Saartje', titel:'…', tekst:'…', url:'/#thuis/liefjes'}  met de login van het gezinslid (Bearer).
+//   POST /api/push  {to:'Saartje', titel:'…', tekst:'…', url:'/#thuis/liefjes'}   ({zelf:true} = testmelding naar je eigen gsm)  met de login van het gezinslid (Bearer).
 // De melding gaat naar de gsm's van wie "to" is (S.who in hub_docs), of naar alle andere gezinsleden als dat niet bekend is.
 // De geheime VAPID-sleutel staat alleen in Vercel als VAPID_PRIVATE_KEY, nooit in de code. De publieke helft staat in config.js.
 const crypto=require('crypto');
@@ -46,10 +46,11 @@ module.exports=async(req,res)=>{
   const titel=String(b.titel||'Gezinshub').slice(0,60),tekst=String(b.tekst||'').slice(0,160),url=/^\/#[a-z0-9/_-]{0,40}$/i.test(b.url||'')?b.url:'/',to=b.to==='Koen'||b.to==='Saartje'?b.to:'';
   const ik=await sb('/auth/v1/user',token);const lid=await sb(`/rest/v1/household_members?select=household_id&user_id=eq.${encodeURIComponent(ik.id)}&limit=1`,token);if(!lid?.length)return stuur(403,{fout:'geen-gezin'});
   const hh=lid[0].household_id;
-  let subs=await sb('/rest/v1/rpc/push_targets',token,{method:'POST',body:JSON.stringify({hh})});
-  if(to){const who=(await sb(`/rest/v1/hub_docs?select=value&household_id=eq.${hh}&key=eq.who`,token))?.[0]?.value||{};const ids=Object.keys(who).filter(k=>who[k]===to);if(ids.length)subs=subs.filter(s=>ids.includes(s.user_id))}
+  // Testmelding: naar je eigen gsm('s). Zelf lezen mag (RLS: eigen rijen).
+  let subs=b.zelf===true?await sb('/rest/v1/push_subs?select=endpoint,p256dh,auth,user_id',token):await sb('/rest/v1/rpc/push_targets',token,{method:'POST',body:JSON.stringify({hh})});
+  if(to&&b.zelf!==true){const who=(await sb(`/rest/v1/hub_docs?select=value&household_id=eq.${hh}&key=eq.who`,token))?.[0]?.value||{};const ids=Object.keys(who).filter(k=>who[k]===to);if(ids.length)subs=subs.filter(s=>ids.includes(s.user_id))}
   const inhoud=JSON.stringify({titel,tekst,url,tag:b.tag?String(b.tag).slice(0,30):undefined});
   let n=0;for(const s of subs.slice(0,10)){try{const st=await stuurNaar(s,inhoud,pub,priv);if(st===404||st===410)await sb('/rest/v1/rpc/push_forget',token,{method:'POST',body:JSON.stringify({ep:s.endpoint})}).catch(()=>{});else if(st>=200&&st<300)n++}catch(e){}}
-  return stuur(200,{verstuurd:n})}
+  return stuur(200,{verstuurd:n,adressen:subs.length})}
  catch(e){return stuur(e.code===401?401:500,{fout:e.code===401?'login':'fout'})}};
 module.exports.test={versleutel,vapid};
