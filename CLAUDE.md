@@ -49,6 +49,8 @@ Uit de brainstorm van 17 december 2026:
 - Prijzen vergelijken tussen Albert Heijn, Lidl, Aldi en Jumbo, zodat de winkelkeuze iets doet.
 - Collect&Go (Colruyt): geen publieke API, dus geen automatisch mandje. Alternatief: lijst met Colruyt-productnamen en een prijsschatting op basis van vorige keren.
 - Kinderen kiezen zelf waarmee ze helpen op het gezinsbord; voor Jerom grote prentjes.
+- Weekmenu: duidelijkere uitleg in de app (wat "dubbel maken" betekent: die dag dubbel koken op de prepdag, de tweede helft gaat als reserve in de diepvries; de boodschappen tellen dat mee). Tikken op een dag moet meer tonen dan nu.
+- Weekmenu: de actieve dag (vandaag) een andere kleur geven, zodat het roze labeltje "x personen thuis" beter opvalt. Nu hebben ze dezelfde kleur.
 - Ons huis, later: kastickets als pdf (de opslag neemt nu enkel jpg; pdf vraagt een aanpassing in schema.sql), en een melding als een garantie bijna afloopt.
 - Foto's van het gezin in de rondjes in plaats van letters: voorlopig niet, de kleurtjes werken goed (17 december 2026).
 - "Ons fijne moment" koppelen aan de agenda.
