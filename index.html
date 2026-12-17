@@ -76,7 +76,7 @@ label.chk.done span{text-decoration:line-through;opacity:.6}
 .bas .icon{width:36px;min-height:36px}
 .helpers{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .helper{width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;background:var(--bg);color:var(--ink);border:2px dashed var(--line);font:600 16px Fredoka,sans-serif}
-.helper.on{background:var(--c);border:2px solid var(--c);color:#3A1F2B}
+.helper.on{background:var(--c);border:2px solid var(--c);color:var(--t,#3A1F2B)}
 .li.board{flex-wrap:wrap;padding:10px}.li.board .grow{flex:1 1 230px}.li.board.done b{text-decoration:line-through;opacity:.6}
 .dayedit{display:flex;flex-direction:column;gap:8px;border-top:2px solid var(--line);padding-top:12px}
 .dayedit .li{flex-wrap:wrap}
@@ -175,9 +175,9 @@ const parse=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
 const now=new Date(),TODAY=ymd(now),DOW=now.getDay(),IDX=(DOW+6)%7;
 const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const nice=d=>`${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`;
-const ADULTS=[{n:'Koen',c:'#FF8FB4'},{n:'Saartje',c:'#FFC94D'}];
-const KIDS=[{n:'Millie',c:'#8EE0C4'},{n:'Maybelle',c:'#C3B6FF'},{n:'Jerom',c:'#FFB38A'}];
-const ALL=[...ADULTS,...KIDS],col=n=>(ALL.find(p=>p.n===n)||{c:'#ddd'}).c;
+const ADULTS=[{n:'Koen',c:'#1F1F1F',t:'#FFFFFF'},{n:'Saartje',c:'#FF8FB4',t:'#3A1F2B'}];
+const KIDS=[{n:'Millie',c:'#7C3AED',t:'#FFFFFF'},{n:'Maybelle',c:'#D62839',t:'#FFFFFF'},{n:'Jerom',c:'#2563EB',t:'#FFFFFF'}];
+const ALL=[...ADULTS,...KIDS],col=n=>(ALL.find(p=>p.n===n)||{c:'#ddd'}).c,fg=n=>(ALL.find(p=>p.n===n)||{t:'#3A1F2B'}).t;
 const CATS=['Groenten & fruit','Brood','Vlees & vis','Zuivel & eieren','Droog & conserven','Overig','Diepvries'];
 const G='Groenten & fruit',B='Brood',V='Vlees & vis',Z='Zuivel & eieren',D='Droog & conserven',F='Diepvries';
 // Per recept: a = minuten werk, w = minuten sudderen of oven, p = op prepdag, v = op de avond zelf. Hoeveelheden voor 5; vijfde veld 1 = pas vers op de dag zelf.
@@ -329,7 +329,7 @@ const okWd=w=>Number.isInteger(w)&&w>=0&&w<=6;
 const timeTxt=h=>h.t?(h.t2?`${h.t}–${h.t2}`:h.t):'';
 const hobLabel=h=>okWd(h.wd)?`elke ${DAYS[h.wd]}${h.t?' · '+timeTxt(h):''}`:'nog geen vaste dag';
 function hobbyOn(ds){const w=parse(ds).getDay(),out=[];KIDS.forEach(k=>hobs(k.n).forEach(h=>{if(h.wd===w&&h.n&&here(k.n,ds))out.push({d:ds,t:h.t||'',t2:h.t2||'',who:k.n,w:h.n,hob:true})}));return out}
-const evRow=(e,del)=>`<li class="li"><time>${esc(e.t)}</time><span class="mini" style="background:${col(e.who)}" aria-hidden="true">${esc(String(e.who||'?')[0])}</span><span class="grow"><b>${esc(e.w)}</b> <span class="hint">${esc(e.who)}${e.hob?` · ${e.t2?'tot '+esc(e.t2)+' · ':''}elke week`:''}${e.series?' · '+esc(REP[e.rep].toLowerCase()):''}${e.away?` · ${awayAt(e.who)}`:''}</span></span>${e.hob?'<span class="hint" style="padding-right:12px" aria-label="Wekelijkse hobby">↻</span>':del?`<button class="icon" type="button" data-delev="${esc(e.id)}" aria-label="${esc(e.w)} verwijderen${e.series?' (alle keren)':''}">×</button>`:''}</li>`;
+const evRow=(e,del)=>`<li class="li"><time>${esc(e.t)}</time><span class="mini" style="background:${col(e.who)};color:${fg(e.who)}" aria-hidden="true">${esc(String(e.who||'?')[0])}</span><span class="grow"><b>${esc(e.w)}</b> <span class="hint">${esc(e.who)}${e.hob?` · ${e.t2?'tot '+esc(e.t2)+' · ':''}elke week`:''}${e.series?' · '+esc(REP[e.rep].toLowerCase()):''}${e.away?` · ${awayAt(e.who)}`:''}</span></span>${e.hob?'<span class="hint" style="padding-right:12px" aria-label="Wekelijkse hobby">↻</span>':del?`<button class="icon" type="button" data-delev="${esc(e.id)}" aria-label="${esc(e.w)} verwijderen${e.series?' (alle keren)':''}">×</button>`:''}</li>`;
 const names=a=>a.length>1?a.slice(0,-1).join(', ')+' en '+a[a.length-1]:a[0];
 function nextChange(only){const pick=ds=>kidsOn(ds).filter(k=>!only||only.includes(k)),cur=pick(TODAY);for(let n=1;n<=31;n++){const ds=ymd(addDays(now,n)),s=pick(ds);if(s.join()!==cur.join())return{n,ds,come:s.filter(k=>!cur.includes(k)),go:cur.filter(k=>!s.includes(k))}}return null}
 function changeText(c){const b=[],gm=c.go.filter(k=>k!=='Maybelle'),gp=c.go.filter(k=>k==='Maybelle');
@@ -422,7 +422,7 @@ const addExtra=n=>{const N=n[0].toUpperCase()+n.slice(1);S.extra.push({id:'x'+Da
 
 const TABS=[['thuis','Thuis'],['eten','Eten & prep'],['boodschappen','Boodschappen'],['agenda',"Agenda & hobby's"],['taken','Samen'],['wisseldag','Wissels'],['regels','Huisregels'],['instellingen','Instellingen']];
 const view=()=>{const h=location.hash.slice(1);return TABS.some(t=>t[0]===h)?h:'thuis'};
-function famHTML(){const on=kidsOn(TODAY);return `<div class="fam">${ALL.map(p=>{const aw=KIDS.includes(p)&&!on.includes(p.n);return`<div class="who${aw?' away':''}"><span class="av" style="background:${p.c}">${p.n[0]}</span>${p.n}${aw?`<span class="hint">${awayAt(p.n)}</span>`:untilOn(p.n,TODAY)?'<span class="hint">tot 18u</span>':''}</div>`}).join('')}</div>`}
+function famHTML(){const on=kidsOn(TODAY);return `<div class="fam">${ALL.map(p=>{const aw=KIDS.includes(p)&&!on.includes(p.n);return`<div class="who${aw?' away':''}"><span class="av" style="background:${p.c};color:${p.t}">${p.n[0]}</span>${p.n}${aw?`<span class="hint">${awayAt(p.n)}</span>`:untilOn(p.n,TODAY)?'<span class="hint">tot 18u</span>':''}</div>`}).join('')}</div>`}
 function cdMJ(){const c=nextChange(['Millie','Jerom']);
  return c?`<div class="lab">Wissel Millie en Jerom</div><div class="big">Nog ${c.n} ${c.n===1?'nachtje':'nachtjes'}</div><div class="moons" aria-hidden="true">${MOON.repeat(Math.min(c.n,7))}</div><p style="margin:0;font-weight:700">Op ${DAYS[parse(c.ds).getDay()]} ${parse(c.ds).getDate()} ${MONTHS[parse(c.ds).getMonth()]}: ${changeText(c)}.</p>`:`<div class="lab">Wissel Millie en Jerom</div><div class="big">Geen wissel</div><p style="margin:0;font-weight:700">De komende maand verandert er niets.</p>`}
 function cdMB(){const c=nextChange(['Maybelle']),p=partOn('Maybelle',TODAY),hereNow=here('Maybelle',TODAY);
@@ -636,7 +636,7 @@ function vAgenda(){
  <label class="hint">Dag<input type="date" id="evd" value="${TODAY}"></label><label class="hint">Uur<input type="time" id="evt" value="16:00"></label>
  <label class="hint">Wie<select id="evwho">${['Iedereen',...ALL.map(p=>p.n)].map(n=>`<option>${n}</option>`).join('')}</select></label>
  <label class="hint">Wat<input id="evw" placeholder="bv. Verjaardag oma"></label><label class="hint">Herhalen<select id="evrep">${Object.entries(REP).map(([k,t])=>`<option value="${k}">${t}</option>`).join('')}</select></label><button type="submit" style="align-self:end">Toevoegen</button></form></section>
- <section class="card"><h2>Hobby's van de kinderen</h2>${KIDS.map(k=>`<div><div class="row"><span class="mini" style="background:${k.c}" aria-hidden="true">${k.n[0]}</span><h3>${k.n}</h3></div>
+ <section class="card"><h2>Hobby's van de kinderen</h2>${KIDS.map(k=>`<div><div class="row"><span class="mini" style="background:${k.c};color:${k.t}" aria-hidden="true">${k.n[0]}</span><h3>${k.n}</h3></div>
  <ul class="list" style="margin-block:8px">${hobs(k.n).map((h,j)=>`<li class="li"><span class="grow"><b>${esc(h.n)}</b><br><span class="hint">${esc(hobLabel(h))}</span></span><button class="icon" type="button" data-delh="${k.n}|${j}" aria-label="${esc(h.n)} verwijderen">×</button></li>`).join('')||'<li class="hint">Nog geen hobby ingevuld.</li>'}</ul>
  <form data-form="hob" data-kid="${k.n}" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px">
  <label class="hint">Wat<input id="hob-${k.n}" placeholder="bv. Ballet"></label>
@@ -652,7 +652,7 @@ function vTaken(){
  return `<div class="grid">
  <section class="card l"><div class="row" style="justify-content:space-between"><h2>Vandaag doen we samen</h2><button class="soft" data-act="newday" type="button">Nieuwe dag</button></div>
  <p class="hint" style="margin:0">Geen punten, geen wedstrijd. Tik op wie meehelpt; het gaat om het samen doen.</p>
- <ul class="list">${S.board.map((b,j)=>`<li class="li board${b.done?' done':''}"><span class="grow"><b>${esc(b.t)}</b><span class="helpers">${ALL.map(p=>{const on=Array.isArray(b.who)&&b.who.includes(p.n);return`<button type="button" class="helper${on?' on':''}" data-help="${j}|${p.n}" aria-pressed="${on}" aria-label="${p.n} helpt mee" style="--c:${p.c}">${p.n[0]}</button>`}).join('')}</span></span>
+ <ul class="list">${S.board.map((b,j)=>`<li class="li board${b.done?' done':''}"><span class="grow"><b>${esc(b.t)}</b><span class="helpers">${ALL.map(p=>{const on=Array.isArray(b.who)&&b.who.includes(p.n);return`<button type="button" class="helper${on?' on':''}" data-help="${j}|${p.n}" aria-pressed="${on}" aria-label="${p.n} helpt mee" style="--c:${p.c};--t:${p.t}">${p.n[0]}</button>`}).join('')}</span></span>
  <button type="button" class="${b.done?'':'ghost'}" data-bdone="${j}" aria-pressed="${!!b.done}" style="min-height:40px;padding:0 12px">${b.done?'Gedaan':'Klaar?'}</button><button class="icon" type="button" data-delbd="${j}" aria-label="${esc(b.t)} verwijderen">×</button></li>`).join('')||'<li class="hint">Nog niets voor vandaag.</li>'}</ul>
  <form class="row" data-form="board"><input id="boardt" aria-label="Iets om samen te doen" placeholder="bv. Samen pannenkoeken bakken"><button type="submit">Toevoegen</button></form></section>
  <section class="card y"><h2>Ons fijne moment</h2><p class="hint" style="margin:0">Eén zinnetje per dag: wat was vandaag fijn samen?</p>
@@ -669,7 +669,7 @@ function monthHTML(){
  <div class="row" style="gap:14px">${KIDS.map(k=>`<span class="hint" style="display:inline-flex;align-items:center;gap:6px"><i class="cd" style="--c:${k.c}"></i>${k.n}</span>`).join('')}<span class="hint" style="display:inline-flex;align-items:center;gap:6px"><i class="cd half" style="--c:var(--soft)"></i>deel van de dag</span></div>`}
 function dayEditor(ds){const d=parse(ds);
  return`<div class="dayedit"><h3>${nice(d)[0].toUpperCase()+nice(d).slice(1)}</h3>${KIDS.map(k=>{const h=here(k.n,ds),p=partOn(k.n,ds),e=excFor(k.n,ds);
-  return`<div class="li"><span class="mini" style="background:${k.c}" aria-hidden="true">${k.n[0]}</span><span class="grow"><b>${k.n}</b><br><span class="hint">${h?'bij ons'+(p?' '+p.lab:''):awayAt(k.n)}${e?' · aangepast':''}</span></span>${e?`<button class="soft" type="button" data-dayreset="${k.n}" style="min-height:40px;padding:0 12px">Gewone regeling</button>`:''}<button type="button" data-daytoggle="${k.n}" style="min-height:40px;padding:0 12px"${h?' class="ghost"':''}>${h?'Niet bij ons':'Bij ons'}</button></div>`}).join('')}
+  return`<div class="li"><span class="mini" style="background:${k.c};color:${k.t}" aria-hidden="true">${k.n[0]}</span><span class="grow"><b>${k.n}</b><br><span class="hint">${h?'bij ons'+(p?' '+p.lab:''):awayAt(k.n)}${e?' · aangepast':''}</span></span>${e?`<button class="soft" type="button" data-dayreset="${k.n}" style="min-height:40px;padding:0 12px">Gewone regeling</button>`:''}<button type="button" data-daytoggle="${k.n}" style="min-height:40px;padding:0 12px"${h?' class="ghost"':''}>${h?'Niet bij ons':'Bij ons'}</button></div>`}).join('')}
  <p class="hint" style="margin:0">Tik op een dag in de kalender om die aan te passen. Een aanpassing geldt alleen voor die dag; voor langere periodes gebruik je Uitzonderingen in Instellingen.</p></div>`}
 function vWissel(){
  const up=(Array.isArray(S.exc)?S.exc:[]).filter(e=>(e.to||e.from)>=TODAY).sort((a,b)=>a.from.localeCompare(b.from));
@@ -678,7 +678,7 @@ function vWissel(){
  <section class="card l">${cdMB()}</section>
  <section class="card" style="grid-column:1/-1">${monthHTML()}${dayEditor(calSel)}</section>
  ${up.length?`<section class="card s"><h2>Komende uitzonderingen</h2><ul class="list">${up.slice(0,6).map(e=>`<li class="li"><span class="grow"><b>${esc(names(e.who))}</b> ${e.here?'bij ons':'niet bij ons'}<br><span class="hint">${esc(nice(parse(e.from)))}${e.to&&e.to!==e.from?' tot en met '+esc(nice(parse(e.to))):''}</span></span></li>`).join('')}</ul><a class="btn" href="#instellingen" style="align-self:flex-start">Aanpassen</a></section>`:''}
- <section class="card"><h2>Mee te geven</h2>${KIDS.map(k=>{const its=S.pack.map((p,j)=>[p,j]).filter(([p])=>p.who===k.n);return`<div><div class="row"><span class="mini" style="background:${k.c}" aria-hidden="true">${k.n[0]}</span><h3>${k.n}</h3></div>
+ <section class="card"><h2>Mee te geven</h2>${KIDS.map(k=>{const its=S.pack.map((p,j)=>[p,j]).filter(([p])=>p.who===k.n);return`<div><div class="row"><span class="mini" style="background:${k.c};color:${k.t}" aria-hidden="true">${k.n[0]}</span><h3>${k.n}</h3></div>
  ${its.map(([p,j])=>`<label class="chk${p.done?' done':''}"><input type="checkbox" data-pack="${j}"${p.done?' checked':''}><span>${esc(p.it)}</span><button class="icon" type="button" data-delp="${j}" aria-label="${esc(p.it)} verwijderen">×</button></label>`).join('')||'<p class="hint">Niets op de lijst.</p>'}
  <form class="row" data-form="pack" data-kid="${k.n}"><input id="pack-${k.n}" aria-label="Iets meegeven voor ${k.n}" placeholder="bv. Zwemzak"><button type="submit">+</button></form></div>`}).join('')}
  <button class="soft" data-act="unpack" type="button" style="align-self:flex-start">Alles weer afvinkbaar</button></section>
