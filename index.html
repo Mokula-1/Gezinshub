@@ -241,8 +241,16 @@ const UIT0=[['u1','Naar de speeltuin','gezin','buiten',0],['u2','Zwemmen in het 
  ['u11',"Etentje met z'n tweeën",'wij','binnen',2],['u12','Wellness','wij','binnen',3],['u13','Concert of film','wij','binnen',2],['u14','Citytrip','wij','allebei',3]].map(([id,n,voor,waar,kost])=>({id,n,voor,waar,kost,link:'',done:''}));
 // Ons huis: wat we nog moeten kopen, per kamer. Na de aankoop: datum, winkel, bedrag, garantie en een foto van het kasticket.
 const KAMERS=['Keuken','Woonkamer','Wasplaats','Badkamer','Onze slaapkamer','Kamer Millie','Kamer Maybelle','Kamer Jerom','Gang','Tuin en garage','Andere'];
-const KIND_KAMER=['Bed','Matras','Kleerkast','Bureau','Speelgoedkast','Nachtlampje','Gordijnen'];
-const SUGG={Keuken:['Koelkast','Diepvriezer','Vaatwasser','Oven','Microgolfoven','Kookplaat','Dampkap','Airfryer','Koffiemachine','Waterkoker','Eettafel','Stoelen'],Woonkamer:['Zetel','Salontafel','Tv','Tv-meubel','Kast','Vloerkleed','Lampen','Gordijnen'],Wasplaats:['Wasmachine','Droogkast','Stofzuiger','Strijkijzer','Strijkplank','Droogrek','Wasmand'],Badkamer:['Handdoeken','Badmat','Spiegelkast','Wasmand','Weegschaal'],'Onze slaapkamer':['Bed','Matras','Kleerkast','Nachtkastjes','Dekbed en kussens','Gordijnen'],'Kamer Millie':KIND_KAMER,'Kamer Maybelle':KIND_KAMER,'Kamer Jerom':KIND_KAMER,Gang:['Kapstok','Schoenenkast','Spiegel','Deurmat'],'Tuin en garage':['Tuinset','Barbecue','Grasmaaier','Speeltoestel','Fietsenrek'],Andere:[]};
+const KIND_KAMER=['Bed','Matras','Bedbodem','Dekbed en kussen','Lakens','Kleerkast','Ladekast','Speelgoedkast','Opbergbakken','Boekenrekje','Nachtlampje','Verduisterende gordijnen','Vloerkleed','Wandrekjes'];
+const SUGG={Keuken:['Koelkast','Diepvriezer','Vaatwasser','Oven','Microgolfoven','Kookplaat','Dampkap','Airfryer','Koffiemachine','Waterkoker','Broodrooster','Blender','Staafmixer','Keukenrobot','Rijstkoker','Potten en pannen','Messenset','Snijplanken','Servies','Bestek','Glazen','Bewaardozen voor de prep','Diepvriesdozen','Afwasrek','Keukenhanddoeken','Vuilbakken om te sorteren','Eettafel','Stoelen','Stoelverhoger voor Jerom'],
+ Woonkamer:['Zetel','Salontafel','Tv','Tv-meubel','Soundbar','Boekenkast','Kast','Vloerkleed','Lampen','Staanlamp','Philips Hue-lampen','Gordijnen','Rolgordijnen','Plaids en kussens','Speelgoedkast','Speelhoek','Fotolijsten','Planten'],
+ Wasplaats:['Wasmachine','Droogkast','Stofzuiger','Robotstofzuiger','Steelstofzuiger','Dweil en emmer','Strijkijzer','Strijkplank','Droogrek','Wasmanden','Kast voor poetsgerief','Rekken'],
+ Badkamer:['Handdoeken','Badjassen','Badmat','Spiegelkast','Wasmand','Douchegordijn','Opstapje voor de kinderen','Haardroger','Elektrische tandenborstels','Badspeelgoed','Opbergmandjes','Weegschaal'],
+ 'Onze slaapkamer':['Bed','Matras','Bedbodem','Dekbed en kussens','Lakens','Kleerkast','Ladekast','Nachtkastjes','Leeslampjes','Verduisterende gordijnen','Spiegel','Vloerkleed'],
+ 'Kamer Millie':[...KIND_KAMER,'Bureau','Bureaustoel','Bureaulamp'],'Kamer Maybelle':[...KIND_KAMER,'Bureautje','Verkleedkoffer'],'Kamer Jerom':[...KIND_KAMER,'Bedhekje','Speelmat'],
+ Gang:['Kapstok','Schoenenkast','Bankje om schoenen aan te doen','Spiegel','Deurmat','Sleutelkastje','Paraplubak','Lampen'],
+ 'Tuin en garage':['Tuinset','Parasol','Barbecue','Grasmaaier','Heggenschaar','Tuinslang','Speeltoestel','Zandbak','Trampoline','Fietsenrek','Opbergkast','Werkbank','Tuinverlichting','Compostbak'],
+ Andere:['Rookmelders','Brandblusser','Branddeken','EHBO-kit','Ladder','Gereedschapskist','Boormachine','Verlengkabels','Lampen en peertjes','Verhuisdozen','Deurbel met camera']};
 const HUIS0=[['a1','Wasmachine','Wasplaats'],['a2','Droogkast','Wasplaats'],['a3','Koelkast','Keuken'],['a4','Bed','Onze slaapkamer'],['a5','Zetel','Woonkamer']].map(([id,n,kamer])=>({id,n,kamer,budget:'',link:'',gekocht:''}));
 const DEF=()=>({fixes:{},weekFrom:'',mjMode:'weekend',mjWAnchor:ymd(addDays(now,(5-DOW+7)%7)),mjAnchor:ymd(addDays(now,-DOW)),mbAnchor:ymd(addDays(now,(5-DOW+7)%7)),exc:[],weeks:{},tips:{},stock:[],recipes:[],hidden:[],timers:{},prepStart:'14:00',store:'Albert Heijn',
 order:{},bring:{},extra:[],
@@ -993,7 +1001,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(d.act==='gohw'){location.hash='agenda';setTimeout(()=>{const el=$('#huiswerk');if(el){el.scrollIntoView({block:'start'});$('#hwt')?.focus({preventScroll:true})}},60);return}
  if(d.buy){buyId=d.buy;buyFile=null;buyErr='';render();return}
  if(d.act==='buycancel'){buyId='';buyFile=null;buyErr='';render();return}
- if(d.hkamer){huisKamer=d.hkamer;buyId='';render();return}
+ if(d.hkamer){huisKamer=d.hkamer;if(SUGG[d.hkamer]?.length)suggKamer=d.hkamer;buyId='';render();return}
  if(d.sugg){if(!Array.isArray(S.huis))S.huis=[];S.huis.push({id:'a'+newId(),n:d.sugg,kamer:suggKamer,budget:'',link:'',gekocht:''});render();return}
  if(d.zoom){const x=huisL().find(y=>y.id===d.zoom);openZoom(x&&fotoSrc(x.ticket));return}
  if(d.delhuis){const a=JSON.stringify(S.huis),x=huisL().find(y=>y.id===d.delhuis);if(!x)return;S.huis=huisL().filter(y=>y.id!==d.delhuis);if(buyId===d.delhuis)buyId='';setUndo(`${x.n} van de lijst gehaald.`,()=>{S.huis=JSON.parse(a)});render();return}
