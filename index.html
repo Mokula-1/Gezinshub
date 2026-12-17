@@ -168,8 +168,8 @@ summary{gap:10px}summary small{display:block;color:var(--soft);font-weight:600;f
 .liefjes{grid-column:1/-1}.lbig{font:600 clamp(30px,6vw,44px)/1.05 Fredoka,sans-serif;color:var(--pinkInk)}
 .lgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:12px}.lgrid>div{background:var(--card);border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
 .afst{display:block;width:100%;max-width:340px;margin:0 auto;height:auto;overflow:visible}
-.afst .beat{transform-box:fill-box;transform-origin:center;animation:beat 1.4s ease-in-out infinite}
-@keyframes beat{0%,100%{scale:1}15%{scale:1.18}30%{scale:1}45%{scale:1.12}}
+.afst .beat{transform-box:fill-box;transform-origin:50% 100%;animation:beat 1.4s ease-in-out infinite}
+@keyframes beat{0%,100%{transform:translateY(0) scale(1)}15%{transform:translateY(-2px) scale(1.16)}30%{transform:translateY(0) scale(1)}45%{transform:translateY(-1px) scale(1.1)}}
 @media (prefers-reduced-motion:reduce){.afst .beat{animation:none}}
 .lgrid .soft{background:var(--pinkSoft);color:var(--pinkInk)}
 .mrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.mrow .grow{flex:1 1 120px;min-width:0}.memo-e{font-size:28px;line-height:1}
@@ -972,19 +972,19 @@ function liefjesHTML(){const n=daysTogether(),me=ik(),L=Array.isArray(S.memos)?S
  <div><h3>Berichtjes</h3>${last?memoView(last):'<p class="hint" style="margin:0">Nog geen berichtje. Laat er eentje achter!</p>'}${mine&&mine!==last?`<details><summary class="hint" style="cursor:pointer">Jouw laatste voor ${esc(mine.to)}</summary>${memoView(mine)}</details>`:''}
  ${memo.open?memoComposer():me?`<button type="button" data-act="memoopen" style="align-self:flex-start">Berichtje achterlaten</button>`:''}</div>
  </div></section>`}
-// Afstand: geen live tracking. Alleen als de app opengaat (en hooguit om de 10 minuten) vraagt de gsm één ruwe locatie,
+// Afstand: geen live tracking. Bij elk openen of vernieuwen van de app (en als je terugkomt, hooguit om de 2 minuten) vraagt de gsm één ruwe locatie,
 // zonder gps-nauwkeurigheid, afgerond op ongeveer 1 km. Per gsm aan of uit; nooit op de koelkast.
 const AKEY='gezinshub-afstand';let locBusy=false,locErr='';
 const deelAan=()=>{try{return localStorage.getItem(AKEY)==='aan'}catch(e){return false}};
-function locUpdate(force){const me=ik();if(!me||isFridge()||!deelAan()||!navigator.geolocation||locBusy)return;const cur=S.loc?.[me];if(!force&&cur&&Date.now()-Date.parse(cur.at)<10*60000)return;locBusy=true;
+function locUpdate(force){const me=ik();if(!me||isFridge()||!deelAan()||!navigator.geolocation||locBusy)return;const cur=S.loc?.[me];if(!force&&cur&&Date.now()-Date.parse(cur.at)<2*60000)return;locBusy=true;
  navigator.geolocation.getCurrentPosition(p=>{locBusy=false;locErr='';if(!S.loc||typeof S.loc!=='object')S.loc={};S.loc[me]={la:Math.round(p.coords.latitude*100)/100,lo:Math.round(p.coords.longitude*100)/100,at:new Date().toISOString()};safeRender()},
-  e=>{locBusy=false;locErr=e&&e.code===1?'Je gsm geeft de hub geen locatie. Sta het toe bij de site-instellingen van je browser.':'Je locatie lukte nu niet. Probeer het straks nog eens.';safeRender()},{enableHighAccuracy:false,maximumAge:10*60000,timeout:20000})}
+  e=>{locBusy=false;locErr=e&&e.code===1?'Je gsm geeft de hub geen locatie. Sta het toe bij de site-instellingen van je browser.':'Je locatie lukte nu niet. Probeer het straks nog eens.';safeRender()},{enableHighAccuracy:false,maximumAge:force?0:2*60000,timeout:20000})}
 function km(a,b){const r=x=>x*Math.PI/180,d=Math.sin(r(b.la-a.la)/2)**2+Math.cos(r(a.la))*Math.cos(r(b.la))*Math.sin(r(b.lo-a.lo)/2)**2;return 12742*Math.asin(Math.sqrt(d))}
 // Afstand als prentje: twee rondjes met een stippellijn. Hoe verder, hoe verder uit elkaar (logaritmisch, tot ± 300 km). Samen: een kloppend hartje.
 function afstandHTML(){const k=S.loc?.Koen,sa=S.loc?.Saartje,me=ik(),ok=x=>x&&isFinite(x.la)&&isFinite(x.lo),both=ok(k)&&ok(sa),d=both?km(k,sa):null,samen=both&&d<1.5;
  const gap=samen?36:both?70+Math.min(1,Math.log10(d+1)/Math.log10(301))*150:150,x1=150-gap/2,x2=150+gap/2;
  const dot=(x,n,on)=>`<g opacity="${on?1:.35}"><circle cx="${x}" cy="78" r="22" fill="${col(n)}" stroke="var(--card)" stroke-width="4"/><text x="${x}" y="85" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="20" font-weight="600" fill="${fg(n)}">${n[0]}</text></g>`;
- const heart=(x,y,sc,cls)=>`<path class="${cls}" transform="translate(${x} ${y}) scale(${sc})" d="M0 6 C-2 -2 -14 -2 -14 7 C-14 14 -6 19 0 24 C6 19 14 14 14 7 C14 -2 2 -2 0 6Z" fill="#FF4F8B"/>`;
+ const heart=(x,y,sc,cls)=>`<g transform="translate(${x} ${y}) scale(${sc})"><path class="${cls}" d="M0 6 C-2 -2 -14 -2 -14 7 C-14 14 -6 19 0 24 C6 19 14 14 14 7 C14 -2 2 -2 0 6Z" fill="#FF4F8B"/></g>`;
  const lab=samen?'Samen':both?`± ${d<10?d.toFixed(1).replace('.',','):Math.round(d)} km`:'';
  const svg=`<svg viewBox="0 0 300 120" class="afst" role="img" aria-label="${samen?'Koen en Saartje zijn samen':both?`Koen en Saartje zijn ongeveer ${esc(lab.replace('± ',''))} van elkaar`:'Afstand nog niet bekend'}">
   ${samen?heart(150,14,1.6,'beat'):`<path d="M${x1} 78 Q150 ${both?20:40} ${x2} 78" fill="none" stroke="#FF8FB4" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/>${both?heart(150,36,.7,''):''}`}
@@ -1274,7 +1274,7 @@ function start(data){
  if(!SB){let saved=data&&data.S;if(!saved){try{saved=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}}if(saved)S=Object.assign(DEF(),saved)}migrate();if(!started&&IDX===6&&!location.hash.includes('/'))sub='prep';if(!started)hashSub();
  try{PH=JSON.parse(localStorage.getItem(PKEY)||'[]')}catch(e){PH=[]}
  $('#today').textContent=nice(now)[0].toUpperCase()+nice(now).slice(1);
- render();idleArm();locUpdate();if(started)return;started=true;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')locUpdate()});addEventListener('hashchange',()=>{hashSub();render();scrollTo(0,0)});
+ render();idleArm();locUpdate(true);if(started)return;started=true;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')locUpdate()});addEventListener('hashchange',()=>{hashSub();render();scrollTo(0,0)});
  const mid=new Date(now);mid.setHours(24,0,30,0);setTimeout(()=>location.reload(),mid-now)}
 if(SB)boot();else{$('#app').hidden=false;start({})}
 }
