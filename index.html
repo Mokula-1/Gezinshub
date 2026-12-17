@@ -867,7 +867,7 @@ function vHuis(){const L=huisL(),todo=L.filter(x=>!x.gekocht),heb=L.filter(x=>x.
  <label class="hint">Kamer<select id="hk">${KAMERS.map(k=>`<option${k===(huisKamer==='alle'?suggKamer:huisKamer)?' selected':''}>${esc(k)}</option>`).join('')}</select></label>
  <label class="hint">Budget (€, mag leeg)<input id="hb" inputmode="decimal" placeholder="bv. 500"></label>
  <label class="hint">Link (mag leeg)<input id="hl" type="url" inputmode="url" placeholder="https://…"></label>
- <button type="submit" style="align-self:end">Op de lijst</button></form></section>
+ <button type="submit" style="align-self:end">Toevoegen aan de lijst</button></form></section>
  <section class="card m"><h2>Ideeën per kamer</h2><label class="hint" for="sk">Kamer</label><select id="sk" data-suggkamer>${KAMERS.filter(k=>SUGG[k]?.length).map(k=>`<option${k===suggKamer?' selected':''}>${esc(k)}</option>`).join('')}</select>
  <div class="sugg">${sug.map(n=>`<button type="button" class="soft" data-sugg="${esc(n)}">+ ${esc(n)}</button>`).join('')||'<p class="hint" style="margin:0">Alles van deze kamer staat al op de lijst.</p>'}</div></section>
  <section class="card"><h2>In ons huis</h2>${heb.length?per(heb,hebRow):'<p style="margin:0">Nog niets gekocht. Wat je koopt, komt hier, met het kasticket en de garantie.</p>'}</section></div>`}
