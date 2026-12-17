@@ -98,6 +98,11 @@ grant execute on function public.create_household(text) to authenticated;
 grant execute on function public.join_household(text) to authenticated;
 grant execute on function public.is_member(uuid) to authenticated;
 
+-- Toegang voor ingelogde gebruikers (de regels hierboven bepalen wat ze echt zien)
+grant select on public.households, public.household_members to authenticated;
+grant select, insert, update, delete on public.hub_docs to authenticated;
+revoke all on public.households, public.household_members, public.hub_docs from anon;
+
 -- Live bijwerken: wat Saartje aanpast, zie jij meteen
 do $$ begin
   alter publication supabase_realtime add table public.hub_docs;
