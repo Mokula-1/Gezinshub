@@ -545,9 +545,9 @@ function vMenu(){
   if(i>4)return`<div class="day${tod?' today':''}"><b>${d} ${parse(day).getDate()}${tod?' · vandaag':''}</b>${thuis}<span style="font-weight:800">${esc(me.n)}</span></div>`;
   const warn=me?.r&&isFreezer(i)&&!me.r.fz&&!me.r.live?'Vriest niet goed in: beter op maandag of dinsdag.':me?.st&&!me.r&&me.st.por<c?`Maar ${porties(me.st.por)} voor ${c} personen.`:'';
   return`<div class="day${tod?' today':''}"><b>${d} ${parse(day).getDate()}${tod?' · vandaag':''}</b>${thuis}<label class="hint" for="d${i}">${w.eaten[i]?'Opgegeten':me?.r?.live?'Vers koken':me?.loc?`Uit de ${esc(me.loc)}`:'Gerecht'}</label><select id="d${i}" data-menu="${i}">${opts(i)}</select>
-  ${me?.r&&me.r.fz&&!me.r.live?`<label class="chk x2"><input type="checkbox" id="x${i}" data-x2="${i}"${w.x2[i]?' checked':''}><span>Dubbel maken</span></label>`:''}${warn?`<span class="hint warn">${warn}</span>`:''}</div>`}).join('')}</div>
+  ${me?.r&&me.r.fz&&!me.r.live?`<label class="chk x2"><input type="checkbox" id="x${i}" data-x2="${i}"${w.x2[i]?' checked':''}><span>Dubbel maken voor de restjeskermis</span></label>`:''}${warn?`<span class="hint warn">${warn}</span>`:''}</div>`}).join('')}</div>
  <p class="hint" style="margin:0">De hoeveelheden in de boodschappen en op de prepdag volgen het aantal personen. Klopt een dag niet? <a href="#wisseldag" style="color:inherit">Pas het aan in Wissels</a>.</p>
- <p class="hint" style="margin:0">Dubbel maken: de tweede helft gaat als reserve in de diepvries.</p>
+ <p class="hint" style="margin:0">Dubbel maken voor de restjeskermis: dit gerecht is makkelijk in te vriezen. Je kookt het op de prepdag dubbel, de tweede helft gaat in de diepvries, en de boodschappenlijst rekent dat mee. Zo heb je altijd een avondje restjes klaar.</p>
  <div class="row"><button data-sub="ideeen" type="button">Kies recepten van de week</button>${empty?`<button class="violet" data-act="fillmenu" type="button">${empty===5?'Stel een menu voor':'Vul de lege dagen aan'}</button>`:''}${empty<5?`<button class="ghost" data-act="newmenu" type="button">Alles opnieuw kiezen</button>`:''}</div>
  ${cs.length?`<div class="row"><button type="button" data-sub="prep">Naar de prepdag</button><button type="button" data-sub="boodschappen">Naar de boodschappen</button></div>`:''}</section>`}
 
