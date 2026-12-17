@@ -46,6 +46,8 @@ Uit de brainstorm van 17 december 2026:
 - Collect&Go (Colruyt): geen publieke API, dus geen automatisch mandje. Alternatief: lijst met Colruyt-productnamen en een prijsschatting op basis van vorige keren.
 - Huiswerk niet vergeten: voor Millie (9) en straks Maybelle (eerste leerjaar).
 - Kinderen kiezen zelf waarmee ze helpen op het gezinsbord; voor Jerom grote prentjes.
+- Nieuw tabblad voor het huis: lijst van wat we nog moeten kopen (wasmachine, droogkast, koelkast, bed, zetel… met voorstellen per kamer). Na de aankoop een foto van het kasticket toevoegen; het toestel schuift dan naar "ons huis" met datum, winkel en einde van de garantie, zodat het ticket altijd terug te vinden is.
+- "Ons fijne moment" wordt een herinneringsfeed: bij elk moment een passende stockfoto, met een knop om een eigen foto toe te voegen; week per week terugkijken, en de momenten tonen op het Thuis-scherm en in de fotolijst.
 
 Eerder gepland:
 1. Eerst: foodprep echt bruikbaar maken (weekmenu, prepplan, boodschappen) en een paar weken gebruiken.
