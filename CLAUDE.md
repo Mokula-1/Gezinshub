@@ -32,7 +32,8 @@ Foodprep in de gegevens: `weeks` (per maandag: menu, vinkjes, prepstappen), `sto
 
 Verblijf van de kinderen:
 - Millie en Jerom: nu om het andere weekend (vr–zo); na de verhuis week om week met wissel op zondag. Instelbaar in Wissels.
-- Maybelle: ma–di bij ons, wo–do bij papa, om het andere weekend vr–zo.
+- Maybelle: elke zondag om 18u terug bij ons; ma–di bij ons; is ze dat weekend (vr–zo) bij ons, dan gaat ze woensdagochtend naar school en naar papa, anders blijft ze woensdag tot 18u; donderdag bij papa; om het andere weekend vr–zo bij ons.
+- Tabblad Wissels = dashboard (aftellen, maandkalender waarin je per dag kan aanpassen wie er is, komende uitzonderingen, meegeeflijst, overdrachtsnotitie). Alle regelingen, uitzonderingen en het account staan in het tabblad Instellingen.
 - Uitzonderingen (vakantie, ruil) gaan altijd voor.
 
 ## Roadmap
