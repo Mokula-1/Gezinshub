@@ -176,7 +176,7 @@ const now=new Date(),TODAY=ymd(now),DOW=now.getDay(),IDX=(DOW+6)%7;
 const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const nice=d=>`${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`;
 const ADULTS=[{n:'Koen',c:'#1F1F1F',t:'#FFFFFF'},{n:'Saartje',c:'#FF8FB4',t:'#3A1F2B'}];
-const KIDS=[{n:'Millie',c:'#7C3AED',t:'#FFFFFF'},{n:'Maybelle',c:'#D62839',t:'#FFFFFF'},{n:'Jerom',c:'#2563EB',t:'#FFFFFF'}];
+const KIDS=[{n:'Millie',c:'#C4B5FD',t:'#3A1F2B'},{n:'Maybelle',c:'#FF9F94',t:'#3A1F2B'},{n:'Jerom',c:'#93C5FD',t:'#3A1F2B'}];
 const ALL=[...ADULTS,...KIDS],col=n=>(ALL.find(p=>p.n===n)||{c:'#ddd'}).c,fg=n=>(ALL.find(p=>p.n===n)||{t:'#3A1F2B'}).t;
 const CATS=['Groenten & fruit','Brood','Vlees & vis','Zuivel & eieren','Droog & conserven','Overig','Diepvries'];
 const G='Groenten & fruit',B='Brood',V='Vlees & vis',Z='Zuivel & eieren',D='Droog & conserven',F='Diepvries';
