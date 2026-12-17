@@ -50,6 +50,7 @@ Uit de brainstorm van 17 december 2026:
 - Nieuw tabblad voor het huis: lijst van wat we nog moeten kopen (wasmachine, droogkast, koelkast, bed, zetel… met voorstellen per kamer). Na de aankoop een foto van het kasticket toevoegen; het toestel schuift dan naar "ons huis" met datum, winkel en einde van de garantie, zodat het ticket altijd terug te vinden is.
 - Namen van de tabbladen herzien: "Thuis" wordt bv. "Overzicht"; "Eten & prep" wordt "Eten", met Boodschappen erin (weekmenu, ideeën, prepdag en boodschappen samen in één tabblad).
 - Samen: veel meer leuke dingen om samen te doen (ideeën voor activiteiten).
+- Nieuw tabblad "Uitjes": ideeën voor uitstapjes met het hele gezin (vooral) en voor Koen en Saartje met z'n tweeën. Per idee: voor wie, binnen of buiten (ook iets voor regendagen), ongeveer wat het kost, een link, en "gedaan" met een foto voor de herinneringsfeed. Startideeën per soort: speeltuin, zwembad, dierenpark, boswandeling met picknick, pannenkoekenhuis, museum voor kinderen, fietstocht; met z'n tweeën: etentje, wellness, concert of film, citytrip.
 - Foto's van het gezin in de rondjes in plaats van letters (Millie en Maybelle hebben allebei een M; hun kleur maakt het nu duidelijk).
 - "Ons fijne moment" koppelen aan de agenda.
 - "Ons fijne moment" wordt een herinneringsfeed: bij elk moment een passende stockfoto, met een knop om een eigen foto toe te voegen; week per week terugkijken, en de momenten tonen op het Thuis-scherm en in de fotolijst.
