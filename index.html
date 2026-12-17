@@ -167,6 +167,10 @@ summary{gap:10px}summary small{display:block;color:var(--soft);font-weight:600;f
 .soon{color:var(--pinkInk);font-weight:800}
 .liefjes{grid-column:1/-1}.lbig{font:600 clamp(30px,6vw,44px)/1.05 Fredoka,sans-serif;color:var(--pinkInk)}
 .lgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:12px}.lgrid>div{background:var(--card);border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.afst{display:block;width:100%;max-width:340px;margin:0 auto;height:auto;overflow:visible}
+.afst .beat{transform-box:fill-box;transform-origin:center;animation:beat 1.4s ease-in-out infinite}
+@keyframes beat{0%,100%{scale:1}15%{scale:1.18}30%{scale:1}45%{scale:1.12}}
+@media (prefers-reduced-motion:reduce){.afst .beat{animation:none}}
 .lgrid .soft{background:var(--pinkSoft);color:var(--pinkInk)}
 .mrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.mrow .grow{flex:1 1 120px;min-width:0}.memo-e{font-size:28px;line-height:1}
 .moods{display:flex;flex-wrap:wrap;gap:6px}.moods button{min-height:44px;padding:0 10px;background:var(--bg);color:var(--ink);border:2px solid var(--line);font-weight:700}.moods button[aria-pressed=true]{border-color:var(--pink);background:var(--pinkSoft);color:var(--pinkInk)}
@@ -974,14 +978,18 @@ function locUpdate(force){const me=ik();if(!me||isFridge()||!deelAan()||!navigat
  navigator.geolocation.getCurrentPosition(p=>{locBusy=false;locErr='';if(!S.loc||typeof S.loc!=='object')S.loc={};S.loc[me]={la:Math.round(p.coords.latitude*100)/100,lo:Math.round(p.coords.longitude*100)/100,at:new Date().toISOString()};safeRender()},
   e=>{locBusy=false;locErr=e&&e.code===1?'Je gsm geeft de hub geen locatie. Sta het toe bij de site-instellingen van je browser.':'Je locatie lukte nu niet. Probeer het straks nog eens.';safeRender()},{enableHighAccuracy:false,maximumAge:10*60000,timeout:20000})}
 function km(a,b){const r=x=>x*Math.PI/180,d=Math.sin(r(b.la-a.la)/2)**2+Math.cos(r(a.la))*Math.cos(r(b.la))*Math.sin(r(b.lo-a.lo)/2)**2;return 12742*Math.asin(Math.sqrt(d))}
-function afstandHTML(){const k=S.loc?.Koen,sa=S.loc?.Saartje,me=ik(),ok=x=>x&&isFinite(x.la)&&isFinite(x.lo);
- let big='',sub='';if(ok(k)&&ok(sa)){const d=km(k,sa);big=d<1.5?'Dicht bij elkaar':`± ${d<10?d.toFixed(1).replace('.',','):Math.round(d)} km`;sub=`Koen ${tijd(k.at)} · Saartje ${tijd(sa.at)}`}
- else if(ok(S.loc?.[me])){big='Nog even wachten';sub=`${ander(me)} zet het nog aan op ${ander(me)==='Saartje'?'haar':'zijn'} gsm.`}
- else{big='Hoe ver van elkaar?';sub='Zet het aan op allebei jullie gsm\'s.'}
- return`<div><h3>Afstand</h3><div class="lbig" style="font-size:clamp(24px,5vw,32px)">${esc(big)}</div><span class="hint">${esc(sub)}</span>
- ${locErr?`<p class="hint warn" role="alert" style="margin:0">${esc(locErr)}</p>`:''}
- ${me&&!isFridge()?(deelAan()?`<button type="button" class="soft" data-act="locoff" style="align-self:flex-start">Stop met delen</button>`:`<button type="button" class="soft" data-act="locon" style="align-self:flex-start">Deel mijn afstand</button>`):''}
- <span class="hint">Ruw, op ongeveer 1 km. Alleen bijgewerkt als je de app opent, dus het kost geen batterij.</span></div>`}
+// Afstand als prentje: twee rondjes met een stippellijn. Hoe verder, hoe verder uit elkaar (logaritmisch, tot ± 300 km). Samen: een kloppend hartje.
+function afstandHTML(){const k=S.loc?.Koen,sa=S.loc?.Saartje,me=ik(),ok=x=>x&&isFinite(x.la)&&isFinite(x.lo),both=ok(k)&&ok(sa),d=both?km(k,sa):null,samen=both&&d<1.5;
+ const gap=samen?36:both?70+Math.min(1,Math.log10(d+1)/Math.log10(301))*150:150,x1=150-gap/2,x2=150+gap/2;
+ const dot=(x,n,on)=>`<g opacity="${on?1:.35}"><circle cx="${x}" cy="78" r="22" fill="${col(n)}" stroke="var(--card)" stroke-width="4"/><text x="${x}" y="85" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="20" font-weight="600" fill="${fg(n)}">${n[0]}</text></g>`;
+ const heart=(x,y,sc,cls)=>`<path class="${cls}" transform="translate(${x} ${y}) scale(${sc})" d="M0 6 C-2 -2 -14 -2 -14 7 C-14 14 -6 19 0 24 C6 19 14 14 14 7 C14 -2 2 -2 0 6Z" fill="#FF4F8B"/>`;
+ const lab=samen?'Samen':both?`± ${d<10?d.toFixed(1).replace('.',','):Math.round(d)} km`:'';
+ const svg=`<svg viewBox="0 0 300 120" class="afst" role="img" aria-label="${samen?'Koen en Saartje zijn samen':both?`Koen en Saartje zijn ongeveer ${esc(lab.replace('± ',''))} van elkaar`:'Afstand nog niet bekend'}">
+  ${samen?heart(150,14,1.6,'beat'):`<path d="M${x1} 78 Q150 ${both?20:40} ${x2} 78" fill="none" stroke="#FF8FB4" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/>${both?heart(150,36,.7,''):''}`}
+  ${dot(x1,'Koen',ok(k))}${dot(x2,'Saartje',ok(sa))}</svg>`;
+ const sub=both?`Koen ${tijd(k.at)} · Saartje ${tijd(sa.at)}`:ok(S.loc?.[me])?`Nog even wachten: ${ander(me)} zet delen aan in Instellingen.`:'Zet "Deel mijn afstand" aan in Instellingen, op allebei jullie gsm\'s.';
+ return`<div><h3>Afstand</h3>${svg}<div class="lbig" style="font-size:clamp(24px,5vw,32px);text-align:center">${esc(lab||'Hoe ver van elkaar?')}</div><span class="hint" style="text-align:center">${esc(sub)}</span>
+ ${locErr?`<p class="hint warn" role="alert" style="margin:0">${esc(locErr)}</p>`:''}</div>`}
 // Tekenen: lijnen bewaard als punten tussen 0 en 1, zodat een nieuwe opbouw van het scherm de tekening niet wist.
 function paint(cv,list,bg){const r=cv.getBoundingClientRect(),dpr=window.devicePixelRatio||1,w=r.width||300,h=r.height||240;cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
  if(bg){g.fillStyle='#fff';g.fillRect(0,0,w,h)}else g.clearRect(0,0,w,h);g.lineCap='round';g.lineJoin='round';
@@ -1037,6 +1045,7 @@ function vInst(){
  <section class="card l"><h2>Dit toestel en liefjes</h2>
  <label class="hint" for="iksel">Wie ben jij${SB&&ME?` (${esc(ME.email||'')})`:''}?</label><select id="iksel" data-iksel><option value=""${ik()?'':' selected'}>Nog niet gekozen</option><option${ik()==='Koen'?' selected':''}>Koen</option><option${ik()==='Saartje'?' selected':''}>Saartje</option></select>
  <label class="chk"><input type="checkbox" data-fridge${isFridge()?' checked':''}><span>Dit toestel is de koelkast</span></label>
+ ${ik()&&!isFridge()?`<label class="chk"><input type="checkbox" data-deel${deelAan()?' checked':''}><span>Deel mijn afstand met ${ander(ik())}</span></label><p class="hint" style="margin:0">Ruw, op ongeveer 1 km, en alleen bijgewerkt als je de app opent. Het kost geen batterij. Zet je het uit, dan verdwijnt je locatie meteen.</p>`:''}
  <p class="hint" style="margin:0">Je humeur en je berichtjes gaan altijd van wie er ingelogd is. Op de koelkast gaat na 5 minuten zonder aanraking de fotolijst aan, en deelt hij nooit een locatie.</p>
  <label class="hint" for="couplestart">Samen sinds</label><input type="date" id="couplestart" data-couplestart max="${TODAY}" value="${esc(S.couple?.start||'')}"></section>
  <section class="card"><h2>Millie en Jerom</h2>
@@ -1204,6 +1213,7 @@ document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
  else if('regen' in d)uitRegen=t.checked;
  else if('buyfile' in d){buyFile=t.files?.[0]||null;buyErr='';const sp=t.nextElementSibling;if(sp)sp.textContent=buyFile?(buyFile.name||'Foto gekozen'):'Mag ook later';return}
  else if('iksel' in d){setIk(t.value)}
+ else if('deel' in d){if(t.checked){try{localStorage.setItem(AKEY,'aan')}catch(e){}locErr='';locUpdate(true)}else{try{localStorage.removeItem(AKEY)}catch(e){}const me=ik();if(me&&S.loc)delete S.loc[me]}}
  else if('fridge' in d){setToestel(t.checked?'koelkast':(SB?'':ik()))}
  else if('couplestart' in d){if(/^\d{4}-\d{2}-\d{2}$/.test(t.value)&&t.value<=TODAY)S.couple={start:t.value}}
  else if('suggkamer' in d)suggKamer=KAMERS.includes(t.value)?t.value:'Keuken';
