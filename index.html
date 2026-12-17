@@ -424,13 +424,14 @@ function vMenu(){
  const opts=i=>{const v=w.menu[i],taken=Object.entries(S.weeks).flatMap(([m,x])=>x.menu.filter((_,j)=>!(m===plan&&j===i)));
   const st=S.stock.filter(s=>!s.for&&!taken.includes('s:'+s.id)),cur=rec(v);
   return`<option value="">Nog kiezen…</option>${v.startsWith('e:')?`<option value="${esc(v)}" selected>${esc(v.slice(2))}</option>`:''}${st.length?`<optgroup label="Uit de voorraad">${st.map(s=>`<option value="s:${esc(s.id)}"${v==='s:'+s.id?' selected':''}>${esc(s.n)} (${porties(s.por)})</option>`).join('')}</optgroup>`:''}<optgroup label="Koken">${(cur&&!rs.includes(cur)?[cur,...rs]:rs).map(r=>`<option value="${esc(r.id)}"${r.id===v?' selected':''}>${esc(r.n)}</option>`).join('')}</optgroup>`};
- return `<section class="card"><div class="row" style="justify-content:space-between"><h2>Weekmenu</h2><span class="pill">Porties volgen wie er thuis is</span></div>
+ return `<section class="card"><h2>Weekmenu</h2>
  ${weekSwitch()}
- <div class="days">${WK.map((d,i)=>{const day=dayOf(plan,i),c=countOn(day),me=meal(plan,i),tod=day===TODAY;
-  if(i>4)return`<div class="day${tod?' today':''}"><b>${d} ${parse(day).getDate()}${tod?' · vandaag':''}</b><span style="font-weight:800">${esc(me.n)}</span></div>`;
+ <div class="days">${WK.map((d,i)=>{const day=dayOf(plan,i),c=countOn(day),me=meal(plan,i),tod=day===TODAY,thuis=`<span class="pill" style="align-self:flex-start">${c} personen thuis</span><span class="hint">${names(['Koen','Saartje',...kidsOn(day)])}</span>`;
+  if(i>4)return`<div class="day${tod?' today':''}"><b>${d} ${parse(day).getDate()}${tod?' · vandaag':''}</b>${thuis}<span style="font-weight:800">${esc(me.n)}</span></div>`;
   const warn=me?.r&&isFreezer(i)&&!me.r.fz&&!me.r.live?'Vriest niet goed in: beter op maandag of dinsdag.':me?.st&&!me.r&&me.st.por<c?`Maar ${porties(me.st.por)} voor ${c} personen.`:'';
-  return`<div class="day${tod?' today':''}"><b>${d} ${parse(day).getDate()}${tod?' · vandaag':''} · voor ${c}</b><label class="hint" for="d${i}">${w.eaten[i]?'Opgegeten':me?.r?.live?'Vers koken':me?.loc?`Uit de ${esc(me.loc)}`:'Gerecht'}</label><select id="d${i}" data-menu="${i}">${opts(i)}</select>
+  return`<div class="day${tod?' today':''}"><b>${d} ${parse(day).getDate()}${tod?' · vandaag':''}</b>${thuis}<label class="hint" for="d${i}">${w.eaten[i]?'Opgegeten':me?.r?.live?'Vers koken':me?.loc?`Uit de ${esc(me.loc)}`:'Gerecht'}</label><select id="d${i}" data-menu="${i}">${opts(i)}</select>
   ${me?.r&&me.r.fz&&!me.r.live?`<label class="chk x2"><input type="checkbox" id="x${i}" data-x2="${i}"${w.x2[i]?' checked':''}><span>Dubbel maken</span></label>`:''}${warn?`<span class="hint warn">${warn}</span>`:''}</div>`}).join('')}</div>
+ <p class="hint" style="margin:0">De hoeveelheden in de boodschappen en op de prepdag volgen het aantal personen. Klopt een dag niet? <a href="#wisseldag" style="color:inherit">Pas het aan in Wissels</a>.</p>
  <p class="hint" style="margin:0">Dubbel maken: de tweede helft gaat als reserve in de diepvries.</p>
  <div class="row"><button data-sub="ideeen" type="button">Kies recepten van de week</button>${empty?`<button class="violet" data-act="fillmenu" type="button">${empty===5?'Stel een menu voor':'Vul de lege dagen aan'}</button>`:''}${empty<5?`<button class="ghost" data-act="newmenu" type="button">Alles opnieuw kiezen</button>`:''}</div>
  ${cs.length?`<div class="row"><button type="button" data-sub="prep">Naar de prepdag</button><a class="btn" href="#boodschappen">Naar de boodschappen</a></div>`:''}</section>`}
