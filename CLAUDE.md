@@ -1,0 +1,47 @@
+# Gezinshub · Heuvelstraat 18
+
+De gezinsapp van Koen en Saartje. Live op https://gezinshub-blond.vercel.app
+
+## Wie en wat
+- Koen bouwt dit samen met Claude. Saartje gebruikt de app ook. De kinderen krijgen later een eigen, eenvoudige weergave.
+- Gezin: Koen, Saartje, Millie (9) en Jerom (3, kinderen van Koen), Maybelle (5, dochter van Saartje).
+- Verhuis naar Heuvelstraat 18 in Heusden: eind juli 2027. Tot dan is het gebruik beperkter.
+- Taal: alles in de app is Nederlands (Vlaams). Antwoord Koen in het Nederlands als hij typt.
+
+## Harde regel: los van Studio
+De hub staat volledig apart van Koen's Studio-app (fotografie): eigen GitHub-repo (deze), eigen Supabase-project (`gezinshub`), eigen Vercel-project. Nooit de Studio-repo, -databank of -keys aanraken of hergebruiken. Een latere koppeling werkt maar in één richting: de hub **leest** uit Studio (shoots, bewerkingsdeadlines), Studio verandert nooit door de hub.
+
+## Techniek
+- Statische site, geen bouwstap: `index.html` (alles: opmaak, stijl, script), `config.js` (Supabase URL + publishable key, mag publiek), `icon.svg` (logo: roze badge met "18" en vijf stipjes).
+- Supabase via `@supabase/supabase-js` (UMD van jsDelivr, vaste versie). Login met e-mail en wachtwoord.
+- Databank: `supabase/schema.sql`. Tabellen `households` (met `invite_code`), `household_members`, `hub_docs` (één rij per onderdeel: `key` + `value` jsonb). RLS: alleen leden van een gezin lezen/schrijven hun gezin. `create_household` en `join_household` zijn RPC's. Realtime staat aan op `hub_docs`.
+- De app houdt één staat-object `S` bij; elke sleutel van `DEF()` is een rij in `hub_docs`. Wijzigingen gaan per sleutel naar Supabase (`push`), en live updates komen binnen via een realtime-kanaal.
+- Zonder ingevulde config draait de app lokaal met localStorage (handig om te testen).
+- Wijzig je het schema: schrijf de SQL zo dat hij opnieuw uitgevoerd kan worden, en zeg Koen dat hij hem in de SQL Editor moet runnen.
+- Vercel deployt automatisch bij elke push naar `main`.
+
+## Design
+Kleurrijk en roze (lievelingskleur van Saartje en Koen), speels maar eenvoudig. Fonts: Fredoka (titels) en Nunito (tekst). Grote knoppen (min. 44px) maar niet overdreven. Moet goed werken op de gsm (geen zijwaarts scrollen), op een laptop, en later op een Samsung Family Hub-koelkast (staand scherm, via de browser).
+
+## Wat er al in zit
+Thuis (wie is er thuis, vanavond eten, aftellen naar de volgende wissel), Eten & prep (weekmenu met porties per dag, prepplan voor zondag, recepten), Boodschappen (per afdeling, volgorde per winkel: Albert Heijn, Lidl, Aldi, Jumbo; meeneemlijstje met tassen en diepvrieszak), Agenda & hobby's, Takenbord met sterren, Wissels (regeling per kind, overzicht van twee weken, uitzonderingen, meegeeflijst, overdrachtsnotitie), Huisregels met prentjes, Fotolijst.
+
+Verblijf van de kinderen:
+- Millie en Jerom: nu om het andere weekend (vr–zo); na de verhuis week om week met wissel op zondag. Instelbaar in Wissels.
+- Maybelle: ma–di bij ons, wo–do bij papa, om het andere weekend vr–zo.
+- Uitzonderingen (vakantie, ruil) gaan altijd voor.
+
+## Roadmap
+1. Eerst: foodprep echt bruikbaar maken (weekmenu, prepplan, boodschappen) en een paar weken gebruiken.
+2. Weekmenu door AI laten maken (Claude API, klein bedrag per week); later ook praten tegen de koelkast.
+3. Keto voor Koen: per gerecht een keto-variant (bv. zelfde saus op courgetti) en een apart blok "Koen keto" in de boodschappenlijst.
+4. Foto bij elke maaltijd in het "vanavond"-vak (stockfoto's), en stockfoto's in de fotolijst.
+5. Koppeling met Studio (alleen lezen): shoots in de gezinsagenda, waarschuwing bij een shoot op een kinderweekend of wisseldag, bewerkingsdeadlines als "drukke week", snelle diepvriesmaaltijd op shootdagen.
+6. Boodschappen eventueel naar Google Keep (lastig: geen gewone API voor privé-accounts; een afvinklijst in de app zelf kan beter zijn).
+7. Na de verhuis: slim huis via Home Assistant (Philips Hue in de woonkamer, eventueel IKEA voor gang en badkamer; Somfy-zonwering, rolluiken, automatische poort, zonnepanelen) en meldingen op de LaMetric-klok. In de hub alleen eenvoudige knoppen en tegels.
+8. Later: een eigen weergave voor de kinderen; nieuwe accounts afsluiten zodra Koen en Saartje allebei binnen zijn.
+
+## Werkwijze
+- Kleine, duidelijke stappen; laat Koen het eerst zien voor grote veranderingen.
+- Test op gsm-breedte (320–412 px) voor je pusht: niets mag breder zijn dan het scherm.
+- Gegevens uit de databank nooit als HTML invoegen: altijd via `esc()`.
