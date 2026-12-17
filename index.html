@@ -779,7 +779,7 @@ const hwList=()=>Array.isArray(S.homework)?S.homework:[];
 const dueTxt=ds=>{if(!ds)return'';const n=dd(ds,TODAY);return n<0?`was voor ${nice(parse(ds))}`:n===0?'voor vandaag':n===1?'voor morgen':`voor ${nice(parse(ds))}`};
 function hwRow(h){const n=h.due?dd(h.due,TODAY):9;return`<label class="chk${h.done?' done':''}"><input type="checkbox" data-hw="${esc(h.id)}"${h.done?' checked':''}><span class="mini" style="background:${col(h.who)};color:${fg(h.who)}" aria-hidden="true">${esc(String(h.who||'?')[0])}</span><span class="grow"><b>${esc(h.t)}</b><br><span class="hint${!h.done&&n<=1?' soon':''}">${esc(h.who)} · ${esc(dueTxt(h.due))}</span></span><button class="icon" type="button" data-delhw="${esc(h.id)}" aria-label="${esc(h.t)} verwijderen">×</button></label>`}
 function hwHTML(){const L=hwList(),open=L.filter(h=>!h.done).sort((a,b)=>String(a.due||'9').localeCompare(String(b.due||'9'))),done=L.filter(h=>h.done).sort((a,b)=>String(b.done).localeCompare(String(a.done))).slice(0,5),ks=hwKids();
- return`<section class="card y"><h2>Huiswerk</h2>${open.map(hwRow).join('')||'<p style="margin:0">Geen huiswerk. Vrij!</p>'}
+ return`<section class="card y" id="huiswerk"><h2>Huiswerk</h2>${open.map(hwRow).join('')||'<p style="margin:0">Geen huiswerk. Vrij!</p>'}
  ${ks.length?`<form data-form="hw" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px">
  <label class="hint">Wie<select id="hww">${ks.map(k=>`<option>${k.n}</option>`).join('')}</select></label>
  <label class="hint">Wat<input id="hwt" placeholder="bv. Tafels van 7 oefenen"></label>
@@ -787,8 +787,8 @@ function hwHTML(){const L=hwList(),open=L.filter(h=>!h.done).sort((a,b)=>String(
  <button type="submit" style="align-self:end">Toevoegen</button></form>`:''}
  ${TODAY<SCHOOL.Maybelle?'<p class="hint" style="margin:0">Maybelle komt er vanaf 1 september 2027 bij, als ze naar het eerste leerjaar gaat.</p>':''}
  ${done.length?`<h3>Klaar</h3>${done.map(hwRow).join('')}`:''}</section>`}
-function hwHome(){const open=hwList().filter(h=>!h.done&&h.due&&dd(h.due,TODAY)<=1).sort((a,b)=>a.due.localeCompare(b.due));if(!open.length)return'';
- return`<section class="card y"><h2>Huiswerk</h2><ul class="list">${open.slice(0,4).map(h=>`<li class="li"><span class="mini" style="background:${col(h.who)};color:${fg(h.who)}" aria-hidden="true">${esc(String(h.who||'?')[0])}</span><span class="grow"><b>${esc(h.t)}</b><br><span class="hint soon">${esc(h.who)} · ${esc(dueTxt(h.due))}</span></span></li>`).join('')}</ul><a class="btn" href="#agenda" style="align-self:flex-start">Naar het huiswerk</a></section>`}
+function hwHome(){const open=hwList().filter(h=>!h.done).sort((a,b)=>String(a.due||'9').localeCompare(String(b.due||'9')));
+ return`<section class="card y"><div class="row" style="justify-content:space-between"><h2>Huiswerk</h2>${open.length?`<span class="pill">${open.length} te doen</span>`:''}</div>${open.length?`<ul class="list">${open.slice(0,4).map(h=>{const n=h.due?dd(h.due,TODAY):9;return`<li class="li"><span class="mini" style="background:${col(h.who)};color:${fg(h.who)}" aria-hidden="true">${esc(String(h.who||'?')[0])}</span><span class="grow"><b>${esc(h.t)}</b><br><span class="hint${n<=1?' soon':''}">${esc(h.who)} · ${esc(dueTxt(h.due))}</span></span></li>`}).join('')}</ul>${open.length>4?`<p class="hint" style="margin:0">En nog ${open.length-4}.</p>`:''}`:'<p style="margin:0;font-weight:700">Geen huiswerk. Vrij!</p>'}<button type="button" data-act="gohw" style="align-self:flex-start">${open.length?'Naar het huiswerk':'Huiswerk toevoegen'}</button></section>`}
 
 // ---------- Uitjes ----------
 const KOST=['Gratis','€','€€','€€€'],WAAR={binnen:'Binnen',buiten:'Buiten',allebei:'Binnen en buiten'};
@@ -909,6 +909,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(d.act==='stockcancel'){pick=null;render();return}
  if(d.nofoto){const m=momOf(d.nofoto);if(!m)return;dropFoto(m.ph);delete m.ph;render();return}
  if(d.delmom){const a=JSON.stringify(S.moments);S.moments=S.moments.filter(m=>m.id!==d.delmom);if(pick?.id===d.delmom)pick=null;setUndo('Moment verwijderd.',()=>{S.moments=JSON.parse(a)});render();return}
+ if(d.act==='gohw'){location.hash='agenda';setTimeout(()=>{const el=$('#huiswerk');if(el){el.scrollIntoView({block:'start'});$('#hwt')?.focus({preventScroll:true})}},60);return}
  if(d.icat){ideaCat=d.icat;ideaSeed=0;render();return}
  if(d.act==='moreideas'){ideaSeed++;render();return}
  if(d.idea){if(!S.board.some(b=>b.t===d.idea))S.board.push({id:'b'+Date.now(),t:d.idea,who:[],done:false});render();return}
