@@ -46,6 +46,12 @@ Verblijf van de kinderen:
 ## Roadmap
 Werkwijze van Koen en Saartje: ideeën eerst op deze roadmap, dan blok per blok (tabblad per tabblad) inbouwen.
 
+Dringend (genoteerd 18 december 2026, snel aanpakken):
+- Boodschappenlijst op de gsm netjes uitlijnen: alles op één lijn (vinkje, naam, hoeveelheid, "voor …", prijs, zoeken); de zoekknop wordt gewoon een vergrootglasje zonder achtergrond. Nu is het een kakofonie.
+- "Niet vergeten mee te nemen": lettertype en layout herzien (boodschappentassen en diepvrieszak staan in een te groot, verkeerd lettertype).
+- Slimmere hoeveelheden: "1 eigeel" moet "eieren" worden (eieren koop je per doos); zo ook andere delen van een product (eiwit, sap van een citroen…) omzetten naar wat je echt koopt.
+- "2× zak" bij de ovenschotel met bugles komt nog terug, en de zoekknop zoekt dan naar vuilzakken: een naam die enkel een eenheid is nooit tonen of zoeken; het product uit het recept halen of duidelijk vragen.
+
 Uit de brainstorm van 17 december 2026:
 - Na de verhuis de weken van Millie en Jerom zo leggen dat ze samen met Maybelle zijn (wissel op zondag, dezelfde weekends als Maybelle). Agenda daarop afstemmen.
 - Werkagenda's van Koen en Saartje tonen op het Overzicht (Google Calendar), pas nadat Koen de agenda in Studio herwerkt heeft.
