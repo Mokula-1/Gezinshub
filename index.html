@@ -310,8 +310,11 @@ const excFor=(k,ds)=>{let r=null;(Array.isArray(S.exc)?S.exc:[]).forEach(e=>{if(
 function here(k,ds){const e=excFor(k,ds);return e?!!e.here:ruleHere(k,ds)}
 // Maybelle om de week op woensdag bij ons tot 18u: wel thuis, niet mee-eten
 // deel van de dag: woensdag tot 18u (eet niet mee), zondag vanaf 18u (eet wel mee)
-function partOn(k,ds){if(k!=='Maybelle'||excFor(k,ds)||!ruleHere(k,ds))return null;const d=parse(ds),w=d.getDay();
- if(w===3)return{lab:'tot 18u',eats:false};if(w===0&&!mbWeekend(d))return{lab:'vanaf 18u',eats:true};return null}
+function partOn(k,ds){if(excFor(k,ds)||!ruleHere(k,ds))return null;const d=parse(ds),w=d.getDay();
+ if(k==='Maybelle'){if(w===3)return{lab:'tot 18u',eats:false};if(w===0&&!mbWeekend(d))return{lab:'vanaf 18u',eats:true};return null}
+ // Millie en Jerom om het andere weekend: vrijdag vanaf 17u, zondag tot 17u
+ if(S.mjMode==='weekend'&&!(S.weekFrom&&ds>=S.weekFrom)){if(w===5)return{lab:'vanaf 17u',eats:true};if(w===0)return{lab:'tot 17u',eats:false}}
+ return null}
 const untilOn=(k,ds)=>partOn(k,ds)?.lab||'';
 const kidsOn=ds=>KIDS.filter(k=>here(k.n,ds)).map(k=>k.n),countOn=ds=>2+kidsOn(ds).filter(k=>partOn(k,ds)?.eats!==false).length;
 const MON=addDays(now,-IDX),dateOf=i=>ymd(addDays(MON,i)),D14=Array.from({length:14},(_,n)=>ymd(addDays(now,n)));
@@ -431,7 +434,21 @@ function cdMB(){const c=nextChange(['Maybelle']),p=partOn('Maybelle',TODAY),here
  const pc=partOn('Maybelle',c.ds),when=c.n===1?'morgen':`op ${DAYS[parse(c.ds).getDay()]}`;
  return`<div class="lab">Maybelle</div><div class="big" style="font-size:clamp(24px,3vw,32px)">${esc(nowTxt)}</div><p style="margin:0;font-weight:700">${esc(c.come.length?`${when[0].toUpperCase()+when.slice(1)} komt ze naar huis${pc?' '+pc.lab.replace('vanaf ','om '):''}.`:`${when[0].toUpperCase()+when.slice(1)} gaat ze naar papa.`)}</p>`}
 function mbLine(){const c=nextChange(['Maybelle']),p=partOn('Maybelle',TODAY);if(p)return`Maybelle is vandaag bij ons ${p.lab}.`;if(!c)return'';const pc=partOn('Maybelle',c.ds),when=c.n===1?'morgen':'op '+DAYS[parse(c.ds).getDay()];return c.come.length?`Maybelle komt ${when} naar huis${pc?' '+pc.lab.replace('vanaf ','om '):''}.`:`Maybelle gaat ${when} naar papa.`}
-function countdown(){const l=mbLine();return cdMJ()+(l?`<p style="margin:0" class="hint">${esc(l)}</p>`:'')}
+// alle wissels van de drie kinderen samen, met het uur erbij als dat gekend is
+function swapEvents(days=31){const ev=[];KIDS.forEach(({n:k})=>{let prev=here(k,TODAY);
+ for(let i=1;i<=days;i++){const ds=ymd(addDays(now,i)),h=here(k,ds);if(h!==prev){const pd=ymd(addDays(now,i-1));
+  if(h){const p=partOn(k,ds);ev.push({k,come:true,ds,at:p&&p.lab.startsWith('vanaf ')?p.lab.slice(6):''})}
+  else{const p=partOn(k,pd);const early=p&&p.lab.startsWith('tot ');ev.push({k,come:false,ds:early?pd:ds,at:early?p.lab.slice(4):''})}}
+  prev=h}});return ev.sort((a,b)=>a.ds.localeCompare(b.ds)||(a.come===b.come?0:a.come?1:-1))}
+function swapPhrase(list){const out=[],grp=new Map();list.forEach(e=>{const key=(e.come?'c':e.k==='Maybelle'?'p':'m')+'|'+e.at;grp.set(key,[...(grp.get(key)||[]),e.k])});
+ for(const[key,ks]of grp){const[t,at]=key.split('|'),pl=ks.length>1,when=at?` om ${at}`:'';
+  out.push(t==='c'?`${names(ks)} ${pl?'komen':'komt'}${when} naar huis`:`${names(ks)} ${pl?'gaan':'gaat'}${when} naar ${t==='p'?'papa':'mama'}`)}
+ return out.join(', en ')}
+const dayTxt=ds=>{const d=parse(ds),n=dd(ds,TODAY);return n===0?'Vandaag':n===1?'Morgen':`Op ${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`};
+function countdown(){const ev=swapEvents();if(!ev.length)return`<div class="lab">Wissel</div><div class="big">Geen wissel</div><p style="margin:0;font-weight:700">De komende maand blijft iedereen waar hij is.</p>`;
+ const d1=ev[0].ds,first=ev.filter(e=>e.ds===d1),rest=ev.filter(e=>e.ds>d1),d2=rest[0]?.ds,n=dd(d1,TODAY);
+ return`<div class="lab">Wissel</div><div class="big">${n===0?'Vandaag':`Nog ${n} ${n===1?'nachtje':'nachtjes'}`}</div>${n?`<div class="moons" aria-hidden="true">${MOON.repeat(Math.min(n,7))}</div>`:''}
+ <p style="margin:0;font-weight:700">${esc(n===0?swapPhrase(first):dayTxt(d1)+': '+swapPhrase(first))}.</p>${d2?`<p style="margin:0" class="hint">Daarna: ${esc(dayTxt(d2).toLowerCase())}, ${esc(swapPhrase(rest.filter(e=>e.ds===d2)))}.</p>`:''}`}
 
 function vThuis(){
  const tn=meal(THIS,IDX),tm=IDX===6?meal(NEXT,0):meal(THIS,IDX+1),eaten=wk(THIS).eaten[IDX],evs=[...evOn(TODAY),...hobbyOn(TODAY)].sort((a,b)=>String(a.t).localeCompare(String(b.t)));
