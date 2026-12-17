@@ -1,4 +1,6 @@
-# Gezinshub · Heuvelstraat 18
+# Hartjesheuvel · Heuvelstraat 18
+
+(De app heet sinds 18 december 2026 "Hartjesheuvel". Repo, Supabase-project en Vercel-project heten nog `gezinshub`, en de localStorage-sleutels beginnen nog met `gezinshub-`: dat blijft zo, anders gaan gegevens verloren.)
 
 De gezinsapp van Koen en Saartje. Live op https://gezinshub-blond.vercel.app
 
@@ -53,7 +55,6 @@ Uit de brainstorm van 17 december 2026:
 - Weekmenu: tikken op een dag moet meer tonen dan nu. Restjeskermis (een avond uit de diepvries) eventueel later als eigen keuze.
 - Ons huis, later: kastickets als pdf (de opslag neemt nu enkel jpg; pdf vraagt een aanpassing in schema.sql), en een melding als een garantie bijna afloopt.
 - Foto's van het gezin in de rondjes in plaats van letters: voorlopig niet, de kleurtjes werken goed (17 december 2026).
-- Nieuwe naam voor de app: "Gezinshub" mag liefdevoller (brainstorm met Saartje).
 - "Ons fijne moment" koppelen aan de agenda.
 - "Ons fijne moment" wordt een herinneringsfeed: week per week terugkijken, en de momenten tonen op het Overzicht en in de fotolijst. (Eigen foto of stockfoto bij een moment zit er al in.)
 

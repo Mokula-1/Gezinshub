@@ -43,7 +43,7 @@ module.exports=async(req,res)=>{
   const pub=CFG.vapidPublicKey,priv=process.env.VAPID_PRIVATE_KEY;if(!pub||!priv)return stuur(503,{fout:'geen-sleutel'});
   const token=(req.headers.authorization||'').replace(/^Bearer\s+/i,'');if(!token)return stuur(401,{fout:'login'});
   let b=req.body;if(typeof b==='string'){try{b=JSON.parse(b)}catch(e){b={}}}if(!b||typeof b!=='object'){const raw=await new Promise(ok=>{let d='';req.on('data',x=>{d+=x;if(d.length>4000)req.destroy()});req.on('end',()=>ok(d))});try{b=JSON.parse(raw)}catch(e){b={}}}
-  const titel=String(b.titel||'Gezinshub').slice(0,60),tekst=String(b.tekst||'').slice(0,160),url=/^\/#[a-z0-9/_-]{0,40}$/i.test(b.url||'')?b.url:'/',to=b.to==='Koen'||b.to==='Saartje'?b.to:'';
+  const titel=String(b.titel||'Hartjesheuvel').slice(0,60),tekst=String(b.tekst||'').slice(0,160),url=/^\/#[a-z0-9/_-]{0,40}$/i.test(b.url||'')?b.url:'/',to=b.to==='Koen'||b.to==='Saartje'?b.to:'';
   const ik=await sb('/auth/v1/user',token);const lid=await sb(`/rest/v1/household_members?select=household_id&user_id=eq.${encodeURIComponent(ik.id)}&limit=1`,token);if(!lid?.length)return stuur(403,{fout:'geen-gezin'});
   const hh=lid[0].household_id;
   // Testmelding: naar je eigen gsm('s). Zelf lezen mag (RLS: eigen rijen).

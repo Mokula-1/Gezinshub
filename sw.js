@@ -5,9 +5,9 @@ self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {
   if (e.request.mode !== 'navigate') return;
   e.respondWith(fetch(e.request).catch(() => new Response(
-    '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gezinshub</title>' +
+    '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hartjesheuvel</title>' +
     '<body style="margin:0;padding:24px;font:16px/1.5 system-ui,sans-serif;background:#FFF4F7;color:#3A1F2B">' +
-    '<h1 style="color:#C7286A">Geen internet</h1><p>De gezinshub heeft internet nodig. Probeer het zo opnieuw.</p></body>',
+    '<h1 style="color:#C7286A">Geen internet</h1><p>Hartjesheuvel heeft internet nodig. Probeer het zo opnieuw.</p></body>',
     { headers: { 'Content-Type': 'text/html; charset=utf-8' } })));
 });
 
@@ -16,7 +16,7 @@ self.addEventListener('push', e => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (x) { d = {}; }
   const url = typeof d.url === 'string' && d.url.startsWith('/') ? d.url : '/';
-  e.waitUntil(self.registration.showNotification(String(d.titel || 'Gezinshub'), {
+  e.waitUntil(self.registration.showNotification(String(d.titel || 'Hartjesheuvel'), {
     body: String(d.tekst || ''), icon: '/icons/icon-192.png', data: { url }, tag: d.tag || undefined
   }));
 });
