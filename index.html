@@ -77,7 +77,7 @@ label.chk.done span{text-decoration:line-through;opacity:.6}
 .bas .icon{width:36px;min-height:36px}
 .helpers{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .misk{background:#FF5C93;color:#fff}
-.wrijen{display:flex;flex-direction:column;gap:10px;border-top:1px solid rgb(0 0 0/.08);padding-top:12px}.wrij{display:flex;gap:10px;align-items:center;font-size:17px}.wrij .hint{margin:0}
+.wblokken{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:16px}.wblok{display:flex;flex-direction:column;gap:6px}.wblok+.wblok{border-top:1px solid rgb(0 0 0/.08);padding-top:14px}@media (min-width:600px){.wblok+.wblok{border-top:0;padding-top:0}}
 .samenk{width:44px;padding:0;font-size:20px;color:#E0457B}.samenk[aria-pressed=true]{background:#FF8FB4;color:#fff;border-color:#FF8FB4}
 .helper{width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;background:var(--bg);color:var(--ink);border:2px dashed var(--line);font:600 16px Fredoka,sans-serif}
 .helper.on{background:var(--c);border:2px solid var(--c);color:var(--t,#3A1F2B)}
@@ -664,14 +664,13 @@ function swapPhrase(list){const out=[],grp=new Map();list.forEach(e=>{const key=
  return out.join(', en ')}
 const dayTxt=ds=>{const d=parse(ds),n=dd(ds,TODAY);return n===0?'Vandaag':n===1?'Morgen':`Op ${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`};
 function countdown(){const ev=swapEvents();if(!ev.length)return`<div class="lab">Wissel</div><div class="big">Geen wissel</div><p style="margin:0;font-weight:700">De komende maand blijft iedereen waar hij is.</p>`;
- const d1=ev[0].ds,first=ev.filter(e=>e.ds===d1),rest=ev.filter(e=>e.ds>d1),d2=rest[0]?.ds,n=dd(d1,TODAY);
- const who=[...new Set(first.map(e=>e.k))].sort((x,y)=>KIDS.findIndex(k=>k.n===x)-KIDS.findIndex(k=>k.n===y));
- return`<div class="row" style="gap:8px">${who.map(n=>`<span class="mini" style="background:${col(n)};color:${fg(n)};width:32px;height:32px;font-size:15px" aria-hidden="true">${n[0]}</span>`).join('')}<span style="font:600 20px Fredoka,sans-serif">${esc(names(who))}</span></div><div class="big">${n===0?'Vandaag':`Nog ${n} ${n===1?'nachtje':'nachtjes'}`}</div>${n?`<div class="moons" aria-hidden="true">${MOON.repeat(Math.min(n,7))}</div>`:''}
- <p style="margin:0;font-weight:700">${esc(n===0?swapPhrase(first):dayTxt(d1)+': '+swapPhrase(first))}.</p>${andere(who,ev)}`}
-// De andere kinderen staan er ook bij, elk met hun eigen volgende wissel (Maybelle viel anders weg als Millie en Jerom eerst wisselen).
-function andere(who,ev){const G=new Map();KIDS.map(k=>k.n).filter(k=>!who.includes(k)).map(k=>ev.find(e=>e.k===k)).filter(Boolean).forEach(e=>{const key=[e.ds,e.come,e.at,e.k==='Maybelle'].join('|');G.set(key,[...(G.get(key)||[]),e])});if(!G.size)return'';
- return`<div class="wrijen">${[...G.values()].map(g=>{const e=g[0],ks=g.map(x=>x.k),pl=ks.length>1,m=dd(e.ds,TODAY),d=parse(e.ds),wanneer=m===0?'Vandaag':m===1?'Morgen':`Nog ${m} nachtjes`,at=e.at?` om ${e.at}`:'',dag=DAYS[d.getDay()];
-  return`<div class="wrij"><span class="row" style="gap:4px;flex:none">${ks.map(k=>`<span class="mini" style="background:${col(k)};color:${fg(k)};width:32px;height:32px;font-size:15px" aria-hidden="true">${k[0]}</span>`).join('')}</span><div><b>${esc(names(ks))}</b> · ${esc(wanneer)}<div class="hint">${esc(dag[0].toUpperCase()+dag.slice(1))} ${d.getDate()} ${esc(MONTHS[d.getMonth()])}: ${esc(e.come?`${pl?'komen':'komt'}${at} naar huis`:`${pl?'gaan':'gaat'}${at} naar ${e.k==='Maybelle'?'papa':'mama'}`)}</div></div></div>`}).join('')}</div>`}
+ // Eén blok per groep kinderen die op hetzelfde moment wisselen, allemaal in dezelfde stijl (eerstvolgende wissel eerst).
+ const G=new Map();KIDS.map(k=>k.n).forEach(k=>{const e=ev.find(x=>x.k===k);if(!e)return;const key=[e.ds,e.come,e.at,e.k==='Maybelle'].join('|');G.set(key,[...(G.get(key)||[]),e])});
+ const groepen=[...G.values()].sort((a,b)=>a[0].ds.localeCompare(b[0].ds));
+ return`<div class="wblokken">${groepen.map(g=>wblok(g)).join('')}</div>`}
+function wblok(g){const who=g.map(e=>e.k),d1=g[0].ds,n=dd(d1,TODAY);
+ return`<div class="wblok"><div class="row" style="gap:8px">${who.map(k=>`<span class="mini" style="background:${col(k)};color:${fg(k)};width:32px;height:32px;font-size:15px" aria-hidden="true">${k[0]}</span>`).join('')}<span style="font:600 20px Fredoka,sans-serif">${esc(names(who))}</span></div><div class="big">${n===0?'Vandaag':`Nog ${n} ${n===1?'nachtje':'nachtjes'}`}</div>${n?`<div class="moons" aria-hidden="true">${MOON.repeat(Math.min(n,7))}</div>`:''}
+ <p style="margin:0;font-weight:700">${esc(n===0?swapPhrase(g):dayTxt(d1)+': '+swapPhrase(g))}.</p></div>`}
 
 // Afvalophaling van Limburg.net: per toestel onthouden (hooguit om de 12 uur opnieuw gevraagd), op het Overzicht en in de fotolijst.
 const AFK='gezinshub-afval';let afvalBezig=false;
