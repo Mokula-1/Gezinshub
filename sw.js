@@ -17,7 +17,7 @@ self.addEventListener('push', e => {
   try { d = e.data ? e.data.json() : {}; } catch (x) { d = {}; }
   const url = typeof d.url === 'string' && d.url.startsWith('/') ? d.url : '/';
   e.waitUntil(self.registration.showNotification(String(d.titel || 'Hartjesheuvel'), {
-    body: String(d.tekst || ''), icon: '/icons/hh-melding-192.png', badge: '/icons/hh-melding-badge-96.png', data: { url }, tag: d.tag || undefined
+    body: String(d.tekst || ''), icon: '/icons/hh-melding-192.png', badge: '/icons/hh-melding-badge-96.png', data: { url }, tag: d.tag || undefined, renotify: !!d.tag
   }));
 });
 self.addEventListener('notificationclick', e => {
@@ -28,4 +28,12 @@ self.addEventListener('notificationclick', e => {
     if (w) { w.postMessage({ go: url }); return w.focus(); }
     return self.clients.openWindow(url);
   }));
+});
+
+// De browser vernieuwt soms het abonnement (of het verloopt). Maak meteen een nieuw met dezelfde sleutel;
+// bij het volgende openen zet de app het in push_subs (pushState), zodat meldingen blijven komen.
+self.addEventListener('pushsubscriptionchange', e => {
+  const key = e.oldSubscription && e.oldSubscription.options && e.oldSubscription.options.applicationServerKey;
+  if (!key) return;
+  e.waitUntil(self.registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key }).catch(() => {}));
 });

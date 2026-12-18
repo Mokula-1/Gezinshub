@@ -76,6 +76,7 @@ label.chk.done span{text-decoration:line-through;opacity:.6}
 .bas.low{background:var(--pinkSoft);border-color:var(--pink)}.bas.low small{color:var(--pinkInk)}
 .bas .icon{width:36px;min-height:36px}
 .helpers{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.misk{background:#FF5C93;color:#fff}
 .samenk{width:44px;padding:0;font-size:20px;color:#E0457B}.samenk[aria-pressed=true]{background:#FF8FB4;color:#fff;border-color:#FF8FB4}
 .helper{width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;background:var(--bg);color:var(--ink);border:2px dashed var(--line);font:600 16px Fredoka,sans-serif}
 .helper.on{background:var(--c);border:2px solid var(--c);color:var(--t,#3A1F2B)}
@@ -331,7 +332,7 @@ const SUGG={Keuken:['Koelkast','Diepvriezer','Vaatwasser','Oven','Microgolfoven'
 // aankopen uit Ons huis en gescande kastickets (na nakijken) gaan er ook af. Nooit zichtbaar op de koelkast.
 const FIN0=()=>({start:'2026-12',begin:0,inleg:{Koen:1800,Saartje:1800},stort:{},vast:[{id:'v1',n:'Hypothecaire lening',b:2089.60,vanaf:'2027-03'},{id:'v2',n:'Schuldsaldoverzekering',b:91.33,vanaf:'2027-03'},{id:'v3',n:'Brandverzekering',b:30.76,vanaf:'2027-03'}],tx:[],verhuis:'2027-07-31',doel:17000});
 const HUIS0=[['a1','Wasmachine','Wasplaats'],['a2','Droogkast','Wasplaats'],['a3','Koelkast','Keuken'],['a4','Bed','Onze slaapkamer'],['a5','Zetel','Woonkamer']].map(([id,n,kamer])=>({id,n,kamer,budget:'',link:'',gekocht:''}));
-const DEF=()=>({fixes:{},weekFrom:'',mjMode:'weekend',mjWAnchor:ymd(addDays(now,(5-DOW+7)%7)),mjAnchor:ymd(addDays(now,-DOW)),mbAnchor:ymd(addDays(now,(5-DOW+7)%7)),exc:[],weeks:{},tips:{},stock:[],recipes:[],hidden:[],timers:{},prepStart:'14:00',store:'Albert Heijn',
+const DEF=()=>({fixes:{},weekFrom:'',mjMode:'weekend',mjWAnchor:'2026-12-18',mjAnchor:ymd(addDays(now,-DOW)),mbAnchor:'2026-12-18',exc:[],weeks:{},tips:{},stock:[],recipes:[],hidden:[],timers:{},prepStart:'14:00',store:'Albert Heijn',
 order:{},bring:{},extra:[],
 prijzen:{},
 zoeklinks:{},
@@ -403,7 +404,7 @@ async function loadHub(){
   if(p.new?.key&&absorb([p.new]))safeRender()}).subscribe()}
 // Een gsm die geslapen heeft, miste de live updates: haal ze op zodra de app terug in beeld komt.
 async function refresh(){if(!loaded||document.hidden)return;const {data,error}=await rowsOf();if(!error&&absorb(data))safeRender()}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();else if(loaded){clearTimeout(pushT);push()}});addEventListener('online',refresh);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ymd(new Date())!==TODAY){location.reload();return}if(!document.hidden)refresh();else if(loaded){clearTimeout(pushT);push()}});addEventListener('online',refresh);
 function authView(mode,msg){
  const A=$('#auth');A.hidden=false;$('#app').hidden=true;
  const badge=document.querySelector('.badge').innerHTML;
@@ -609,6 +610,9 @@ function migrate(){
  // tweede keer: een te vroege overschakeldatum (bv. vandaag gekozen in de datumkiezer) zette Millie en Jerom al week om week
  if(!S.fixes.mj2026b){S.fixes.mj2026b=true;S.mjMode='weekend';S.mjWAnchor='2026-12-18';if(!S.weekFrom||S.weekFrom<'2027-07-01')S.weekFrom='2027-07-30'}
  if(!S.fixes.mb2026){S.fixes.mb2026=true;S.mbAnchor='2026-12-18'}
+ // Maybelle viel weer weg (18 december 2026): een uitzondering met enkel een einddatum begon vroeger op de dag van invullen. Weekend 18-20 december is bij ons.
+ if(!S.fixes.mb2026c){S.fixes.mb2026c=true;S.mbAnchor='2026-12-18';if(Array.isArray(S.exc))S.exc.forEach(e=>{if(e&&!e.here&&Array.isArray(e.who)&&e.who.includes('Maybelle')&&e.to==='2026-12-21'&&e.from>='2026-12-17'&&e.from<'2026-12-21'){
+  if(e.who.length===1)e.from='2026-12-21';else{const rest=e.who.filter(w=>w!=='Maybelle');S.exc.push({id:'x'+newId(),who:['Maybelle'],from:'2026-12-21',to:'2026-12-21',here:false});e.who=rest}}})}
  // pot gestart in december 2026; december is door allebei gestort (Koen, 18 december 2026)
  // eerste afbetaling in maart 2027: december, januari en februari zijn puur sparen (Koen, 18 december 2026)
  if(Array.isArray(S.exc))S.exc.forEach((e,j)=>{if(e&&!e.id)e.id='x'+String(e.from||'').replace(/-/g,'')+'-'+j+'-'+(Array.isArray(e.who)?e.who.join(''):'')});
@@ -636,7 +640,7 @@ const view=()=>{let h=location.hash.slice(1).split('/')[0];if(h==='boodschappen'
 const magGeld=()=>!isFridge();const tabsZicht=()=>TABS.filter(t=>t[0]!=='geld'||magGeld());
 // Het subtabblad van Eten staat in het adres (#eten/boodschappen), zodat vernieuwen op dezelfde plek blijft.
 const hashSub=()=>{const[h,sb]=location.hash.slice(1).split('/');if(h==='eten'&&sb&&SUBS.some(x=>x[0]===sb))sub=sb};
-function famHTML(){const on=kidsOn(TODAY);return `<div class="fam">${ALL.map(p=>{const aw=KIDS.includes(p)&&!on.includes(p.n);return`<div class="who${aw?' away':''}"><span class="av" style="background:${p.c};color:${p.t}">${p.n[0]}</span>${p.n}${aw?`<span class="hint">${awayAt(p.n)}</span>`:KIDS.includes(p)&&untilOn(p.n,TODAY)?`<span class="hint">${esc(untilOn(p.n,TODAY))}</span>`:''}</div>`}).join('')}</div>`}
+function famHTML(){const on=kidsOn(TODAY);return `<div class="fam">${ALL.map(p=>{const aw=KIDS.includes(p)&&!on.includes(p.n);return`<div class="who${aw?' away':''}"><span class="av" style="background:${p.c};color:${p.t}">${p.n[0]}</span>${p.n}${aw?`<span class="hint">${awayAt(p.n)}${excFor(p.n,TODAY)?' · <a href="#instellingen">uitzondering</a>':''}</span>`:KIDS.includes(p)&&untilOn(p.n,TODAY)?`<span class="hint">${esc(untilOn(p.n,TODAY))}</span>`:''}</div>`}).join('')}</div>`}
 function cdMJ(){const c=nextChange(['Millie','Jerom']);
  return c?`<div class="lab">Wissel Millie en Jerom</div><div class="big">Nog ${c.n} ${c.n===1?'nachtje':'nachtjes'}</div><div class="moons" aria-hidden="true">${MOON.repeat(Math.min(c.n,7))}</div><p style="margin:0;font-weight:700">Op ${DAYS[parse(c.ds).getDay()]} ${parse(c.ds).getDate()} ${MONTHS[parse(c.ds).getMonth()]}: ${changeText(c)}.</p>`:`<div class="lab">Wissel Millie en Jerom</div><div class="big">Geen wissel</div><p style="margin:0;font-weight:700">De komende maand verandert er niets.</p>`}
 function cdMB(){const c=nextChange(['Maybelle']),p=partOn('Maybelle',TODAY),hereNow=here('Maybelle',TODAY);
@@ -1258,7 +1262,7 @@ function nextMilestone(){const st=S.couple?.start,n=daysTogether();if(n==null)re
  return`Nog ${toA} ${toA===1?'dag':'dagen'} en dan zijn jullie ${jr} jaar samen`}
 const MOODS=[['blij','😊','Blij'],['verliefd','🥰','Verliefd'],['knuffelig','🤗','Knuffelig'],['misje','🥺','Ik mis je'],['ondeugend','😏','Ondeugend'],['stout','😈','Stout'],['trots','🥹','Trots'],['dankbaar','🙏','Dankbaar'],['dromerig','💭','Dromerig'],['energiek','🤩','Energiek'],['lacherig','😂','Lacherig'],['feestje','🥳','Feestje'],['rustig','😌','Rustig'],['lui','🛋️','Lui'],['moe','😴','Moe'],['verveeld','🥱','Verveeld'],['werkmodus','💻','Werkmodus'],['druk','🤯','Druk'],['gestrest','😬','Gestrest'],['zenuwachtig','😰','Zenuwachtig'],['hangry','🍔','Hangry'],['honger','😋','Honger'],['koud','🥶','Koud'],['ziekjes','🤒','Ziekjes'],['verdrietig','😢','Verdrietig'],['geirriteerd','😤','Geïrriteerd'],['boos','😠','Boos']];
 const tijd=iso=>{const d=new Date(iso);if(isNaN(d))return'';const hm=`${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`,n=dd(TODAY,ymd(d));return n===0?`vandaag om ${hm}`:n===1?`gisteren om ${hm}`:`${nice(d)} om ${hm}`};
-let moodOpen='',memo={open:false,mode:'typ',from:'',busy:false,err:''},strokes=[],penC='#1F1F1F';
+let moodOpen='',memo={open:false,mode:'typ',from:'',busy:false,err:'',mis:false},strokes=[],penC='#1F1F1F';
 const PENS=[['#1F1F1F','Zwart'],['#C7286A','Roze'],['#7C3AED','Paars'],['#D62839','Rood'],['#2563EB','Blauw'],['#3FA37F','Groen']];
 function moodRow(n){const m=S.mood?.[n],mo=MOODS.find(x=>x[0]===m?.m),can=ik()===n;
  return`<div class="mrow"><span class="mini" style="background:${col(n)};color:${fg(n)}" aria-hidden="true">${n[0]}</span><span class="grow"><b>${n}</b><br><span class="hint">${mo?`${esc(mo[2])} · ${esc(tijd(m.at))}`:'Nog niets gedeeld'}</span></span>${mo?`<span class="memo-e" aria-hidden="true">${mo[1]}</span>`:''}${can?`<button type="button" class="soft" data-moodopen="${n}" aria-expanded="${moodOpen===n}">${moodOpen===n?'Klaar':'Hoe voel je je?'}</button>`:''}</div>
@@ -1267,13 +1271,13 @@ function moodRow(n){const m=S.mood?.[n],mo=MOODS.find(x=>x[0]===m?.m),can=ik()==
 let memoAll=false;
 function memoView(x){const src=x.dr?fotoSrc(x.dr):'',me=ik(),mine=me?x.from===me:x.from==='Koen';
  return`<div class="msg${mine?' mine':''}"><span class="mini" style="background:${col(x.from)};color:${fg(x.from)}" aria-hidden="true">${esc(String(x.from)[0])}</span>
- <div class="mb" style="--b:${col(x.from)};--f:${fg(x.from)}"><div class="mh">${esc(x.from)} voor ${esc(x.to)} · ${esc(kort(x.at))}</div>
+ <div class="mb" style="--b:${col(x.from)};--f:${fg(x.from)}"><div class="mh">${x.mis?'💗 ':''}${esc(x.from)} voor ${esc(x.to)} · ${esc(kort(x.at))}</div>
  ${x.dr?(src?`<button type="button" class="drbtn" data-memozoom="${esc(x.id)}" aria-label="Tekening van ${esc(x.from)} groot bekijken"><img src="${esc(src)}" alt="Tekening van ${esc(x.from)}"></button>`:'<span>Tekening laden…</span>'):''}${x.t?`<div class="mt">${esc(x.t)}</div>`:''}</div></div>`}
 function memoComposer(){const from=ik();
  return`<div style="display:flex;flex-direction:column;gap:10px">
  <span class="seg" role="group" aria-label="Typen of tekenen"><button type="button" data-memomode="typ" aria-pressed="${memo.mode==='typ'}">Typen</button><button type="button" data-memomode="teken" aria-pressed="${memo.mode==='teken'}">Tekenen</button></span>
  ${memo.mode==='teken'?`<canvas class="memocv" id="memocv" aria-label="Tekenvlak voor ${esc(ander(from))}"></canvas><div class="pens" role="group" aria-label="Kleur">${PENS.map(([c,t])=>`<button type="button" class="pen" data-pen="${c}" style="--c:${c}" aria-label="${t}" aria-pressed="${penC===c}"></button>`).join('')}<button type="button" class="ghost" data-act="memoclear">Wissen</button></div><label class="hint" for="memot">Tekst (optioneel)</label><input id="memot" maxlength="140" placeholder="bv. Voor mijn liefje">`
- :`<label class="hint" for="memot">Berichtje voor ${esc(ander(from))}</label><textarea id="memot" maxlength="400" placeholder="bv. Fijne dag, liefje! Ik kook vanavond."></textarea>`}
+ :`<label class="hint" for="memot">${memo.mis?`💗 Ik mis je, ${esc(ander(from))}`:`Berichtje voor ${esc(ander(from))}`}</label><textarea id="memot" maxlength="400" placeholder="bv. Fijne dag, liefje! Ik kook vanavond."></textarea>`}
  ${memo.err?`<p class="hint warn" role="alert" style="margin:0">${esc(memo.err)}</p>`:''}
  <div class="row"><button type="button" data-act="memosend"${memo.busy?' disabled':''}>${memo.busy?'Versturen…':'Versturen'}</button><button type="button" class="ghost" data-act="memocancel">Annuleren</button></div></div>`}
 function liefjesHTML(){const n=daysTogether(),me=ik(),L=Array.isArray(S.memos)?S.memos:[];
@@ -1285,7 +1289,7 @@ function liefjesHTML(){const n=daysTogether(),me=ik(),L=Array.isArray(S.memos)?S
  <div><h3>Hoe gaat het?</h3>${moodRow('Koen')}${moodRow('Saartje')}</div>
  ${afstandHTML()}
  <div><h3>Berichtjes</h3>${L.length?`${L.length>4?`<button type="button" class="linkish" data-act="memoall" style="align-self:center">${memoAll?'Minder tonen':`Eerdere berichtjes (${L.length-4})`}</button>`:''}<div class="thread">${(memoAll?L:L.slice(0,4)).slice().reverse().map(memoView).join('')}</div>`:'<p class="hint" style="margin:0">Nog geen berichtjes.</p>'}
- ${memo.open?memoComposer():me?`<button type="button" data-act="memoopen" style="align-self:flex-start">Iets voor ${esc(ander(me))} 💌</button>`:''}</div>
+ ${memo.open?memoComposer():me?`<div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" data-act="misopen" class="misk">💗 Ik mis je</button><button type="button" data-act="memoopen" class="soft">Iets voor ${esc(ander(me))} 💌</button></div>`:''}</div>
  </div></section>`}
 // Afstand: geen live tracking. Bij elk openen of vernieuwen van de app (en als je terugkomt, hooguit om de 2 minuten) vraagt de gsm één ruwe locatie,
 // zonder gps-nauwkeurigheid, afgerond op ongeveer 1 km. Per gsm aan of uit; nooit op de koelkast.
@@ -1299,12 +1303,18 @@ function km(a,b){const r=x=>x*Math.PI/180,d=Math.sin(r(b.la-a.la)/2)**2+Math.cos
 const pushKan=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window&&!!SB&&!!CFG.vapidPublicKey;
 let pushOn=false,pushErr='',pushTest='';
 const u8=b=>{const s=atob(b.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((b.length+3)%4));return Uint8Array.from(s,ch=>ch.charCodeAt(0))};
-async function pushState(){if(!pushKan())return;try{const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();pushOn=!!sub&&Notification.permission==='granted';safeRender()}catch(e){}}
+// Meldingen blijven aan: bij elk openen controleert de app het abonnement van deze gsm. Is het verlopen of vernieuwd door de browser,
+// dan maakt hij een nieuw en zet het (opnieuw) in push_subs. Enkel als meldingen hier toegelaten zijn en niet bewust uitgezet ('gezinshub-push' = 'uit').
+const PUSHK='gezinshub-push',pushWil=()=>{try{return localStorage.getItem(PUSHK)!=='uit'}catch(e){return true}};
+async function pushState(){if(!pushKan())return;try{const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
+ if(SB&&HH&&ME&&Notification.permission==='granted'&&pushWil()){if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(CFG.vapidPublicKey)});
+  const j=sub.toJSON();await SB.from('push_subs').upsert({endpoint:j.endpoint,household_id:HH.id,p256dh:j.keys.p256dh,auth:j.keys.auth,user_id:ME.id},{onConflict:'endpoint'})}
+ pushOn=!!sub&&Notification.permission==='granted';safeRender()}catch(e){}}
 async function pushAan(){pushErr='';try{if(await Notification.requestPermission()!=='granted'){pushErr='Meldingen zijn geweigerd. Zet ze aan bij de site-instellingen van je browser.';pushOn=false;render();return}
  const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(CFG.vapidPublicKey)});
- const j=sub.toJSON(),{error}=await SB.from('push_subs').upsert({endpoint:j.endpoint,household_id:HH.id,p256dh:j.keys.p256dh,auth:j.keys.auth,user_id:ME.id},{onConflict:'endpoint'});if(error)throw error;pushOn=true}
+ const j=sub.toJSON(),{error}=await SB.from('push_subs').upsert({endpoint:j.endpoint,household_id:HH.id,p256dh:j.keys.p256dh,auth:j.keys.auth,user_id:ME.id},{onConflict:'endpoint'});if(error)throw error;pushOn=true;try{localStorage.setItem(PUSHK,'aan')}catch(x){}}
  catch(e){pushOn=false;pushErr=/push_subs|relation|schema cache|PGRST/i.test(String(e?.message||e?.code||''))?'Meldingen werken pas als Koen de nieuwe SQL uitvoert in Supabase.':'Meldingen konden niet aangezet worden. Is de hub als app geïnstalleerd?'}render()}
-async function pushUit(){try{const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();if(sub){await SB.from('push_subs').delete().eq('endpoint',sub.endpoint);await sub.unsubscribe()}}catch(e){}pushOn=false;pushErr='';render()}
+async function pushUit(){try{localStorage.setItem(PUSHK,'uit')}catch(x){}try{const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();if(sub){await SB.from('push_subs').delete().eq('endpoint',sub.endpoint);await sub.unsubscribe()}}catch(e){}pushOn=false;pushErr='';render()}
 async function testMelding(){pushTest='Testmelding versturen…';render();try{const {data}=await SB.auth.getSession(),t=data?.session?.access_token;
  const r=await fetch('/api/push',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+t},body:JSON.stringify({zelf:true,titel:'Testmelding 🎉',tekst:'Als je dit ziet, werken de meldingen op deze gsm.',url:'/#instellingen'})}),j=await r.json().catch(()=>({}));
  pushTest=r.status===503?'De geheime sleutel staat nog niet in Vercel (VAPID_PRIVATE_KEY), of de hub is nog niet opnieuw gedeployed.':r.status===401?'Log opnieuw in en probeer het opnieuw.':!r.ok?'Versturen mislukt. Voer de nieuwe SQL uit in Supabase en probeer opnieuw.':j.verstuurd?'Verstuurd. De melding komt zo binnen.':j.adressen?'De pushdienst weigerde de melding. Zet meldingen uit en weer aan, en probeer opnieuw.':'Geen gsm gevonden om naartoe te sturen. Zet meldingen uit en weer aan.'}
@@ -1391,13 +1401,13 @@ function mountCanvas(){const cv=document.getElementById('memocv');if(!cv)return;
  cv.addEventListener('pointermove',e=>{if(!cur)return;cur.p.push(pt(e));if(cur.p.length%2===0)paint(cv,strokes)});
  const end=()=>{if(cur){cur=null;paint(cv,strokes)}};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end)}
 async function sendMemo(){const from=ik();if(!from||memo.busy)return;const t=($('#memot')?.value||'').trim().slice(0,400);
- if(memo.mode==='typ'&&!t){memo.err='Typ eerst een berichtje.';render();return}if(memo.mode==='teken'&&!strokes.length){memo.err='Teken eerst iets.';render();return}
- const x={id:'n'+newId(),from,to:ander(from),at:new Date().toISOString(),t};memo.err='';
+ if(memo.mode==='typ'&&!t&&!memo.mis){memo.err='Typ eerst een berichtje.';render();return}if(memo.mode==='teken'&&!strokes.length){memo.err='Teken eerst iets.';render();return}
+ const mis=!!memo.mis,x={id:'n'+newId(),from,to:ander(from),at:new Date().toISOString(),t:t||(mis?'Ik mis je':'')};if(mis)x.mis=true;memo.err='';
  if(memo.mode==='teken'){memo.busy=true;render();try{const cv=document.createElement('canvas');cv.style.cssText='position:fixed;left:-9999px;width:600px;height:400px';document.body.appendChild(cv);paint(cv,strokes,true);
   const b=await new Promise((ok,no)=>cv.toBlob(v=>v?ok(v):no(new Error('foto')),'image/jpeg',.9));cv.remove();x.dr=await uploadFoto(b,1200)}
   catch(e){memo.busy=false;memo.err=/bucket|not found|row-level|policy|unauthorized|403|404/i.test(String(e?.message||e?.statusCode||''))?"Tekeningen bewaren lukt nog niet: voer eerst de nieuwe SQL uit in Supabase.":'Versturen mislukt. Controleer de verbinding en probeer opnieuw.';render();return}}
  if(!Array.isArray(S.memos))S.memos=[];S.memos.unshift(x);S.memos=S.memos.slice(0,30);memo={open:false,mode:'typ',from:'',busy:false,err:''};strokes=[];render();
- setTimeout(()=>meld(x.to,`Berichtje van ${from} 💌`,x.dr?(x.t?`Een tekening: ${x.t}`:'Een tekening voor jou'):x.t.slice(0,140),'/#thuis/liefjes'),1500)}
+ setTimeout(()=>meld(x.to,x.mis?`💗 ${from} mist je`:`Berichtje van ${from} 💌`,x.dr?(x.t?`Een tekening: ${x.t}`:'Een tekening voor jou'):x.t.slice(0,140),'/#thuis/liefjes',x.mis?'mis':'memo'),1500)}
 // Koelkast: na 5 minuten zonder aanraking gaat de fotolijst aan.
 let idleT=null;const IDLE=5*60*1000;
 function idleArm(){clearTimeout(idleT);if(toestel()!=='koelkast')return;idleT=setTimeout(()=>{if($('#frame').hidden&&!memo.open)openFrame();else idleArm()},IDLE)}
@@ -1560,7 +1570,7 @@ function vInst(){
  ${excHTML()}
  <form data-form="exc" style="display:flex;flex-direction:column;gap:8px">
  <fieldset class="row" style="border:0;padding:0;margin:0"><legend class="hint">Wie</legend>${KIDS.map(k=>`<label class="chk"><input type="checkbox" id="exc-${k.n}"><span>${k.n}</span></label>`).join('')}</fieldset>
- <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px"><label class="hint">Van<input type="date" id="excf" value="${TODAY}"></label><label class="hint">Tot en met<input type="date" id="exct" value="${TODAY}"></label><label class="hint">Waar<select id="exch"><option value="1">Thuis</option><option value="0">Niet thuis</option></select></label></div>
+ <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px"><label class="hint">Van<input type="date" id="excf" required></label><label class="hint">Tot en met<input type="date" id="exct"></label><label class="hint">Waar<select id="exch" required><option value="" disabled selected>Kies…</option><option value="1">Thuis</option><option value="0">Niet thuis</option></select></label></div>
  <button type="submit" style="align-self:flex-start">Uitzondering toevoegen</button></form></section>
  ${HH?`<section class="card"><h2>Ons gezin</h2><p style="margin:0"><b>${esc(HH.name)}</b><br><span class="hint">Ingelogd als ${esc(ME?.email)}</span></p><p style="margin:0">Gezinscode om iemand toe te voegen: <b style="font:600 22px Fredoka,sans-serif;letter-spacing:.06em">${esc(HH.invite_code)}</b></p><button class="soft" data-act="logout" type="button" style="align-self:flex-start">Uitloggen</button></section>`:''}
  </div>`}
@@ -1662,7 +1672,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   let af='';if(pot?.checked&&tt>0){fin().tx.push({id:'t'+newId(),d:day,n:`Boodschappen ${w}`,b:tt,cat:'Boodschappen',src:'bon'});af=` ${euro(tt)} van de pot afgetrokken.`}
   bon=null;S.store=w;setUndo(`Prijzen van ${w} bewaard.${af}`,()=>{S.prijzen=JSON.parse(voor);fin().tx=JSON.parse(txv)});render();return}
  if(d.act==='memoall'){memoAll=!memoAll;render();return}
- if(d.act==='memoopen'){memo={open:true,mode:'typ',from:'',busy:false,err:''};strokes=[];render();$('#memot')?.focus();return}
+ if(d.act==='memoopen'){memo={open:true,mode:'typ',from:'',busy:false,err:'',mis:false};strokes=[];render();$('#memot')?.focus();return}
+ if(d.act==='misopen'){memo={open:true,mode:'typ',from:'',busy:false,err:'',mis:true};strokes=[];render();const el=$('#memot');if(el){el.value='Ik mis je 💗';el.focus();el.setSelectionRange(el.value.length,el.value.length)}return}
  if(d.act==='memocancel'){memo={open:false,mode:'typ',from:'',busy:false,err:''};strokes=[];render();if(pendingRender)safeRender();return}
  if(d.memomode){const keep=$('#memot')?.value||'';memo.mode=d.memomode==='teken'?'teken':'typ';memo.err='';render();const el=$('#memot');if(el&&keep)el.value=keep;return}
  if(d.pen){penC=d.pen;document.querySelectorAll('[data-pen]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pen===penC));return}
@@ -1747,6 +1758,7 @@ document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
  else if(d.g!=null){const x=groceries().find(y=>y.k===d.g);if(!x)return;if(x.extra)S.extra.find(e=>e.id===x.extra).done=t.checked;else if(t.checked)wk().chk[x.k]=x.q;else delete wk().chk[x.k]}else if(d.bring)S.bring[d.bring]=t.checked;
  else if(d.pack!=null)S.pack[+d.pack].done=t.checked;else if('mjmode' in d)S.mjMode=t.value==='week'?'week':'weekend';else if('weekfrom' in d)S.weekFrom=/^\d{4}-\d{2}-\d{2}$/.test(t.value)?t.value:'';else if('mjw' in d)S.mjWAnchor=t.checked?FRI:ymd(addDays(parse(FRI),-7));else if('mj' in d)S.mjAnchor=ymd(addDays(now,-DOW-(t.checked?0:7)));else if('mb' in d)S.mbAnchor=t.checked?FRI:ymd(addDays(parse(FRI),-7));
  else if(t.id==='photo'){addPhotos(t.files);return}
+ else if(t.id==='excf'||t.id==='exct'){const f=$('#excf'),e=$('#exct');if(t.id==='exct'&&e.value&&(!f.value||f.value>e.value))f.value=e.value;if(t.id==='excf'&&f.value&&(!e.value||e.value<f.value))e.value=f.value;return}
  else if(d.foto){const f=t.files?.[0];t.value='';setFoto(d.foto,f);return}
  else if('momfile' in d){momFile=t.files?.[0]||null;t.value='';momTekst=$('#moment')?.value||'';momSamen=!!$('#momsamen')?.checked}
  else if('momsamen' in d){momSamen=t.checked;momTekst=$('#moment')?.value||'';return}
@@ -1799,7 +1811,7 @@ document.addEventListener('submit',e=>{const f=e.target,k=f.dataset.form;if(!k)r
  else if(k==='pack'){const v=val('pack-'+f.dataset.kid);if(!v)return;S.pack.push({who:f.dataset.kid,it:v,done:false})}
  else if(k==='note'){const v=val('note');if(!v)return;S.notes.unshift({d:ymd(new Date()),t:v})}
  else if(k==='rule'){const v=val('rulet');if(!v)return;S.rules.push({ic:f.querySelector('input[name=ruleic]:checked')?.value||'hart',t:v})}
- else if(k==='exc'){const who=KIDS.filter(x=>$('#exc-'+x.n)?.checked).map(x=>x.n);if(!who.length)return;let a=val('excf')||TODAY,b=val('exct')||a;if(b<a)[a,b]=[b,a];S.exc.push({id:'x'+newId(),who,from:a,to:b,here:val('exch')==='1'})}
+ else if(k==='exc'){const who=KIDS.filter(x=>$('#exc-'+x.n)?.checked).map(x=>x.n);if(!who.length)return;let a=val('excf'),b=val('exct');if(!a&&!b)return;a=a||b;b=b||a;if(b<a)[a,b]=[b,a];S.exc.push({id:'x'+newId(),who,from:a,to:b,here:val('exch')==='1'})}
  render();const again=f.querySelector('input:not([type=date]):not([type=time]),textarea');if(again&&again.id&&k!=='talk'){const el=$('#'+CSS.escape(again.id));el?.focus()}});
 
 const sky=(id,a,b)=>`<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="1600" height="900" fill="url(#${id})"/>`;
