@@ -640,7 +640,7 @@ const TABS=[['thuis','Overzicht'],['eten','Eten'],['agenda',"Agenda & hobby's"],
 const view=()=>{let h=location.hash.slice(1).split('/')[0];if(h==='boodschappen'){sub='boodschappen';h='eten'}return TABS.some(t=>t[0]===h)&&!(h==='geld'&&!magGeld())?h:'thuis'};
 const magGeld=()=>!isFridge();const tabsZicht=()=>TABS.filter(t=>t[0]!=='geld'||magGeld());
 // Het subtabblad van Eten staat in het adres (#eten/boodschappen), zodat vernieuwen op dezelfde plek blijft.
-const hashSub=()=>{const[h,sb]=location.hash.slice(1).split('/');if(h==='eten'&&sb&&SUBS.some(x=>x[0]===sb))sub=sb};
+const hashSub=()=>{const[h,sb0]=location.hash.slice(1).split('/'),sb=sb0==='recepten'?'ideeen':sb0;if(h==='eten'&&sb&&SUBS.some(x=>x[0]===sb))sub=sb};
 function famHTML(){const on=kidsOn(TODAY);return `<div class="fam">${ALL.map(p=>{const aw=KIDS.includes(p)&&!on.includes(p.n);return`<div class="who${aw?' away':''}"><span class="av" style="background:${p.c};color:${p.t}">${p.n[0]}</span>${p.n}${aw?`<span class="hint">${awayAt(p.n)}${excFor(p.n,TODAY)?' · <a href="#instellingen">uitzondering</a>':''}</span>`:KIDS.includes(p)&&untilOn(p.n,TODAY)?`<span class="hint">${esc(untilOn(p.n,TODAY))}</span>`:''}</div>`}).join('')}</div>`}
 function cdMJ(){const c=nextChange(['Millie','Jerom']);
  return c?`<div class="lab">Wissel Millie en Jerom</div><div class="big">Nog ${c.n} ${c.n===1?'nachtje':'nachtjes'}</div><div class="moons" aria-hidden="true">${MOON.repeat(Math.min(c.n,7))}</div><p style="margin:0;font-weight:700">Op ${DAYS[parse(c.ds).getDay()]} ${parse(c.ds).getDate()} ${MONTHS[parse(c.ds).getMonth()]}: ${changeText(c)}.</p>`:`<div class="lab">Wissel Millie en Jerom</div><div class="big">Geen wissel</div><p style="margin:0;font-weight:700">De komende maand verandert er niets.</p>`}
@@ -743,15 +743,9 @@ function tubs(m=plan){const w=wk(m),out=[];
 const useBy=loc=>ymd(addDays(now,loc===LOC.diepvries?90:3));
 const weekSwitch=()=>`<div class="stores" role="group" aria-label="Welke week">${[[THIS,'Deze week'],[NEXT,'Volgende week'],[W2,'Over 2 weken'],[W3,'Over 3 weken']].map(([m,t])=>`<button type="button" data-plan="${m}" aria-pressed="${plan===m}">${t} · ${short(parse(m))}</button>`).join('')}</div>`;
 
-function vMenu(){
- const w=wk(),cs=cook(),empty=w.menu.slice(0,5).filter(v=>!v).length,rs=allR();
- const opts=i=>{const v=w.menu[i],taken=Object.entries(S.weeks).flatMap(([m,x])=>x.menu.filter((_,j)=>!(m===plan&&j===i)));
-  const st=S.stock.filter(s=>!s.for&&!taken.includes('s:'+s.id)),cur=rec(v);
-  return`<option value="">${i===5?'Frietjes (vrije avond)':i===6?(meal(plan,6)?.prep?esc(meal(plan,6).n)+' (prepdag)':'Restjes'):'Nog kiezen…'}</option>${v.startsWith('e:')?`<option value="${esc(v)}" selected>${esc(v.slice(2))}</option>`:''}${st.length?`<optgroup label="Uit de voorraad">${st.map(s=>`<option value="s:${esc(s.id)}"${v==='s:'+s.id?' selected':''}>${esc(s.n)} (${porties(s.por)})</option>`).join('')}</optgroup>`:''}<optgroup label="Koken">${(cur&&!rs.includes(cur)?[cur,...rs]:rs).map(r=>`<option value="${esc(r.id)}"${r.id===v?' selected':''}>${esc(r.n)}</option>`).join('')}</optgroup>`};
- const pd=prepOf(plan),wd=winkelOf(plan),pcs=cs.filter(o=>!o.r.live&&!o.vers),pe=pcs.find(o=>o.r.id===w.prepEat);
- return `<section class="card"><h2>Weekmenu</h2>
- ${weekSwitch()}
- ${(()=>{const tp=tafel(pd),zelf=!S.weeks[plan]?.prepDag,kand=Array.from({length:12},(_,n)=>ymd(addDays(parse(plan),n-7))).filter(d=>d>=TODAY||d===pd);
+// Prepdag en winkeldag kiezen: staat bovenaan het weekmenu én bovenaan het tabblad Prepdag (eerst bepalen wanneer we preppen).
+function prepKiezer(){const w=wk(),cs=cook(),pd=prepOf(plan),wd=winkelOf(plan),pcs=cs.filter(o=>!o.r.live&&!o.vers),pe=pcs.find(o=>o.r.id===w.prepEat);
+const tp=tafel(pd),zelf=!S.weeks[plan]?.prepDag,kand=Array.from({length:12},(_,n)=>ymd(addDays(parse(plan),n-7))).filter(d=>d>=TODAY||d===pd);
   const lab=d=>`${kortD(d)} · ${wegOp(d)?'jullie zijn weg':rustig(d)?'rustig':`${names([0,6].includes(parse(d).getDay())?overdag(d):avond(d))} thuis`}`;
   const st=wegOp(pd)?{t:'Op de prepdag zijn jullie weg. Kies een andere dag.',w:1}:rustig(pd)?{t:'Rustig: met z\'n tweeën.',w:0}:{t:`${names([0,6].includes(parse(pd).getDay())?overdag(pd):avond(pd))} thuis.${(r=>r?` Rustiger: ${kortD(r)}.`:'')(kand.find(d=>d!==pd&&rustig(d)))}`,w:1};
   return`<div class="prepkaart"><div class="dh"><b>Prepdag</b>${pd===TODAY?'<span class="nowtag">vandaag</span>':''}</div>
@@ -760,7 +754,16 @@ function vMenu(){
  <span class="hint" style="font-weight:800;color:${st.w?'var(--pinkInk)':'var(--soft)'}">${esc(st.t)}</span>
  ${pd>dayOf(plan,0)?`<span class="hint">Wat vóór de prepdag valt (${esc(WK.filter((_,i)=>voorPrep(plan,i)&&i<5).join(', '))}), kook je die avond vers.</span>`:''}
  ${wegOp(pd)?'':`<div><label class="hint" for="prepeat">Avondeten op de prepdag · ${tp.n} aan tafel</label><div class="dishpick"><span>${esc(pe?pe.r.n:'Zoals gepland (of restjes)')}</span><select id="prepeat" data-prepeat><option value="">Zoals gepland (of restjes)</option>${pcs.map(o=>`<option value="${esc(o.r.id)}"${pe&&pe.r.id===o.r.id?' selected':''}>${esc(o.r.n)}</option>`).join('')}</select></div></div>
- ${pe?`<span class="hint">${esc(pe.r.n)} wordt ${tp.n} porties groter gemaakt, voor het avondeten op de prepdag.</span>`:''}`}</div>`})()}
+ ${pe?`<span class="hint">${esc(pe.r.n)} wordt ${tp.n} porties groter gemaakt, voor het avondeten op de prepdag.</span>`:''}`}</div>`}
+function vMenu(){
+ const w=wk(),cs=cook(),empty=w.menu.slice(0,5).filter(v=>!v).length,rs=allR();
+ const opts=i=>{const v=w.menu[i],taken=Object.entries(S.weeks).flatMap(([m,x])=>x.menu.filter((_,j)=>!(m===plan&&j===i)));
+  const st=S.stock.filter(s=>!s.for&&!taken.includes('s:'+s.id)),cur=rec(v);
+  return`<option value="">${i===5?'Frietjes (vrije avond)':i===6?(meal(plan,6)?.prep?esc(meal(plan,6).n)+' (prepdag)':'Restjes'):'Nog kiezen…'}</option>${v.startsWith('e:')?`<option value="${esc(v)}" selected>${esc(v.slice(2))}</option>`:''}${st.length?`<optgroup label="Uit de voorraad">${st.map(s=>`<option value="s:${esc(s.id)}"${v==='s:'+s.id?' selected':''}>${esc(s.n)} (${porties(s.por)})</option>`).join('')}</optgroup>`:''}<optgroup label="Koken">${(cur&&!rs.includes(cur)?[cur,...rs]:rs).map(r=>`<option value="${esc(r.id)}"${r.id===v?' selected':''}>${esc(r.n)}</option>`).join('')}</optgroup>`};
+ const pd=prepOf(plan),wd=winkelOf(plan),pcs=cs.filter(o=>!o.r.live&&!o.vers),pe=pcs.find(o=>o.r.id===w.prepEat);
+ return `<section class="card"><h2>Weekmenu</h2>
+ ${weekSwitch()}
+ ${prepKiezer()}
  <div class="days">${WK.map((d,i)=>{const day=dayOf(plan,i),me=meal(plan,i),tod=day===TODAY,t=tafel(day);
   const src=w.eaten[i]?'Opgegeten':me?.fries?'Vrije avond':me?.rest?'Restjes':me?.prep?'Prepdag':me?.vers?'Vers koken':me?.loc?`Uit de ${me.loc}`:'Gerecht';
   const warn=me?.r&&!me.vers&&vriesDag(plan,i)&&!me.r.fz&&!me.r.live?'Niet geschikt om in te vriezen: plan dit dichter bij de prepdag.':me?.st&&!me.r&&me.st.por<t.n?`Maar ${porties(me.st.por)} voor ${t.n} personen.`:'';
@@ -777,11 +780,11 @@ function vMenu(){
 function ingList(o,sel=()=>true){return`<ul class="ing">${o.r.i.filter(sel).map(x=>`<li><b>${fmt(qOf(o,x),x[2])}</b> ${esc(x[0].toLowerCase())}</li>`).join('')}</ul>`}
 function vPrep(){
  const w=wk(),{st,tot}=prepPlan(),done=st.filter(x=>w.prep[x.k]).length,cur=st.find(x=>!w.prep[x.k]),tb=tubs(),sum=l=>tb.filter(x=>x.loc===l).length,bak=n=>`${n} ${n===1?'bakje':'bakjes'}`;
- if(!st.length)return`<section class="card l"><h2>Prepdag</h2>${weekSwitch()}<p style="margin:0;font-weight:700">${cook().length?'Deze week kook je alles vers op de avond zelf. Er valt niets voor te bereiden.':'Kies eerst een menu voor deze week, dan staat hier het kookplan.'}</p><button type="button" data-sub="menu" style="align-self:flex-start">Naar het weekmenu</button></section>`;
+ if(!st.length)return`<section class="card l"><h2>Prepdag</h2>${weekSwitch()}${prepKiezer()}<p style="margin:0;font-weight:700">${cook().length?'Deze week kook je alles vers op de avond zelf. Er valt niets voor te bereiden.':'Kies eerst een menu voor deze week, dan staat hier het kookplan.'}</p><button type="button" data-sub="menu" style="align-self:flex-start">Naar het weekmenu</button></section>`;
  const body=x=>x.veg?`<ul class="ing">${x.veg.map(v=>`<li><b>${esc(v.n)}</b>: ${v.by.map(([q,u,n])=>`${fmt(q,u)} voor ${esc(n.toLowerCase())}`).join(', ')}</li>`).join('')}</ul>`
   :x.o?`${ingList(x.o,i=>!i[4])}<p>${esc(x.o.r.p)}</p>${x.w?(S.timers[plan+'|'+x.k]?'<p class="hint">De timer loopt onderaan het scherm.</p>':`<button type="button" class="violet" data-timer="${esc(x.k)}">Start timer · ${+x.w||0} min</button>`):''}`
   :`<ul class="ing">${tb.map(b=>`<li><b>${esc(b.n)}</b> · ${b.for?DAYS[parse(b.for).getDay()]:'reserve'} · ${porties(b.por)} · ${esc(b.loc)}</li>`).join('')}</ul><p>Schrijf gerecht en dag op elk bakje. Laat kort afkoelen en zet alles binnen 2 uur koud.</p>${w.stocked?'<p class="reply">De bakjes staan in de voorraad.</p><button type="button" class="soft" data-act="unstock">Terug uit de voorraad halen</button>':'<button type="button" data-act="stock">Zet de bakjes in de voorraad</button>'}`;
- return `<section class="card l"><div class="row" style="justify-content:space-between"><h2>Prepdag · ${esc(kortD(prepOf(plan)))}</h2><span class="pill">${done} van ${st.length} klaar · ± ${dur(tot)}</span></div>${weekSwitch()}
+ return `<section class="card l"><div class="row" style="justify-content:space-between"><h2>Prepdag · ${esc(kortD(prepOf(plan)))}</h2><span class="pill">${done} van ${st.length} klaar · ± ${dur(tot)}</span></div>${weekSwitch()}${prepKiezer()}
  <div class="bar" aria-hidden="true"><i style="width:${Math.round(done/st.length*100)}%"></i></div>
  <div class="row"><label class="hint" for="pstart">Starttijd</label><input type="time" id="pstart" data-pstart value="${esc(S.prepStart)}" style="width:auto"><b>Klaar rond ${clock(tot)}</b></div>
  <ol class="list">${st.map(x=>{const dn=!!w.prep[x.k],nw=x===cur;return`<li class="step${dn?' done':''}${nw?' now':''}"><label class="tick"><input type="checkbox" id="p-${esc(x.k)}" data-prep="${esc(x.k)}"${dn?' checked':''} aria-label="${esc(x.h)} klaar"></label><div class="grow"><details${nw?' open':''}><summary><span class="grow">${esc(x.h)}${x.o?` <span class="q">${porties(x.o.por)}</span>`:''}<small>${x.o?.prepEat?`${x.o.prepEat} porties eet je vanavond · `:''}${+x.a||0} min werk${x.w?` + ${+x.w||0} min ${/oven/i.test(x.o.r.p)?'in de oven':'op het vuur'}`:''}</small></span><time>${clock(x.at)}</time></summary>${body(x)}</details></div></li>`}).join('')}</ol>
@@ -814,7 +817,7 @@ function vRecepten(){
  <label class="chk"><input type="checkbox" id="rf" data-draft="fz"${draft.fz?' checked':''}><span>Kan in de diepvries</span></label>
  <p class="hint warn" role="alert" id="rerr" style="margin:0"></p>
  <div class="row"><button type="submit">Recept bewaren</button><button type="button" class="ghost" data-act="canceldraft">Annuleren</button></div></form>`;
- return `<section class="card"><div class="row" style="justify-content:space-between"><h2>Jullie recepten</h2></div><div class="row"><button type="button" data-sub="ideeen">Zoek nieuwe recepten</button><button type="button" class="ghost" data-act="newrecipe">Zelf een recept toevoegen</button></div>
+ return `<section class="card"><div class="row" style="justify-content:space-between"><h2>Jullie recepten</h2></div><div class="row"><button type="button" class="ghost" data-act="newrecipe">Zelf een recept toevoegen</button></div>
  ${allR().map(r=>`<details class="rcp"><summary><span class="grow">${esc(r.n)}<small>${(+r.a||0)+(+r.w||0)} min${r.live?' · vers koken':r.fz?'':' · niet in de diepvries'}</small></span></summary><p class="hint">Voor 5 personen</p>${ingList({r,por:5,fresh:5})}${r.live?'':`<p><b>Prepdag:</b> ${esc(r.p||'Nog niets ingevuld.')}</p>`}${r.url?`<p>${bron(r.url)}</p>`:''}${r.v?`<p><b>Op de avond zelf:</b> ${esc(r.v)}</p>`:''}<div class="row"><button type="button" class="ghost" data-editr="${esc(r.id)}">Aanpassen</button><button type="button" class="ghost" data-delrec="${esc(r.id)}" aria-label="${esc(r.n)} verwijderen">Verwijderen</button></div></details>`).join('')}</section>`}
 
 // Ideeën: recepten van de week en zoeken, opgehaald via api/recepten.js. Geen AI, geen kosten.
@@ -926,7 +929,9 @@ function vIdee(){
  <p class="hint" style="margin:0">Elke week een nieuwe selectie van leukerecepten.nl, voor jullie allebei dezelfde.</p></section>
  <section class="card l"><h2>Zelf iets gevonden?</h2><form class="row" data-form="link"><label class="hint" for="lnk" style="flex-basis:100%">Plak de link van een recept</label><input id="lnk" type="url" inputmode="url" autocomplete="off" value="${esc(idee.link)}" placeholder="https://…"><button type="submit">Ophalen</button></form>
  ${idee.err?`<p class="hint warn" role="alert" style="margin:0">${esc(idee.err)}</p><div class="row" style="gap:8px;flex-wrap:wrap">${/^https:\/\//.test(idee.errUrl||'')?`<a class="btn ghost" href="${esc(idee.errUrl)}" target="_blank" rel="noopener">Recept openen</a>`:''}<button type="button" class="ghost" data-act="selfidee">Zelf invullen</button></div>`:''}</section>`}
-const SUBS=[['menu','Weekmenu',vMenu],['boodschappen','Boodschappen',vBood],['ideeen','Ideeën',vIdee],['prep','Prepdag',vPrep],['voorraad','Voorraad',vStock],['recepten','Recepten',vRecepten]];
+// Volgorde zoals jullie werken: eerst bepalen wanneer we preppen, dan ideeën opdoen, dan het weekmenu, dan boodschappen. Jullie recepten staan onderaan Ideeën.
+const vIdeeen=()=>draft?vRecepten():vIdee()+(idee.r||idee.open?'':vRecepten());
+const SUBS=[['prep','Prepdag',vPrep],['ideeen','Ideeën',vIdeeen],['menu','Weekmenu',vMenu],['boodschappen','Boodschappen',vBood],['voorraad','Voorraad',vStock]];
 function vEten(){const s=SUBS.find(x=>x[0]===sub)||SUBS[0];return `<div class="grid" style="grid-template-columns:minmax(0,1fr)"><div class="stores subnav" role="group" aria-label="Eten">${SUBS.map(([k,t])=>`<button type="button" data-sub="${k}" aria-pressed="${s[0]===k}">${t}</button>`).join('')}</div>${s[2]()}</div>`}
 
 // Onderaan het scherm: lopende kooktimers en "ongedaan maken"
@@ -1719,8 +1724,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(d.act==='morehits'){idee.max+=12;$('#hits').innerHTML=hits();return}
  else if(d.put!=null)putIdee(+d.put);
  else if(d.act==='keepidee'){keepIdee();setUndoKeep()}
- else if(d.act==='editidee'){const r=idee.r;draft={...r,s:5,i:ingText(r)};sub='recepten'}
- else if(d.act==='selfidee'){draft={id:'',n:'',s:4,a:20,w:15,i:'',p:'',v:'',fz:false,live:true,url:idee.link||idee.errUrl||''};idee.err='';sub='recepten'}
+ else if(d.act==='editidee'){const r=idee.r;draft={...r,s:5,i:ingText(r)};sub='ideeen'}
+ else if(d.act==='selfidee'){draft={id:'',n:'',s:4,a:20,w:15,i:'',p:'',v:'',fz:false,live:true,url:idee.link||idee.errUrl||''};idee.err='';sub='ideeen'}
  else if(d.plan)plan=d.plan;else if(d.act==='eat')eat();
  else if(d.act==='undo'){const f=undo?.f;undo=null;f?.()}
  else if(d.timer){const r=rec(d.timer);if(!r)return;try{audio??=new AudioContext();audio.resume()}catch(e){}const k=plan+'|'+r.id;rang.delete(k);S.timers[k]={n:r.n,end:Date.now()+r.w*60000}}
