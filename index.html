@@ -1132,8 +1132,10 @@ async function testMelding(){pushTest='Testmelding versturen…';render();try{co
  pushTest=r.status===503?'De geheime sleutel staat nog niet in Vercel (VAPID_PRIVATE_KEY), of de hub is nog niet opnieuw gedeployed.':r.status===401?'Log opnieuw in en probeer het nog eens.':!r.ok?'Versturen lukte niet. Voer de nieuwe SQL uit in Supabase en probeer opnieuw.':j.verstuurd?'Verstuurd! Je krijgt zo een melding.':j.adressen?'De pushdienst weigerde de melding. Zet meldingen uit en weer aan, en probeer opnieuw.':'Geen gsm gevonden om naartoe te sturen. Zet meldingen uit en weer aan.'}
  catch(e){pushTest='Versturen lukte niet. Controleer de verbinding.'}render()}
 // Een melding sturen naar de ander (of alle andere gezinsleden). url = de plek in de app, bv. '/#thuis/liefjes'. Ook bruikbaar voor latere meldingen.
-async function meld(to,titel,tekst,url){if(!SB)return;try{const {data}=await SB.auth.getSession(),t=data?.session?.access_token;if(!t)return;
- await fetch('/api/push',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+t},body:JSON.stringify({to,titel,tekst,url,tag:'memo'})})}catch(e){}}
+// Humeur gewijzigd: na 8 seconden één melding naar de ander met het laatst gekozen humeur (wie snel wisselt, stuurt er maar één).
+let moodT=null;function moodMeld(n){clearTimeout(moodT);moodT=setTimeout(()=>{const k=S.mood?.[n]?.m,mo=MOODS.find(x=>x[0]===k);if(!mo)return;meld(ander(n),`${n}: ${mo[1]} ${mo[2]}`,`Nieuw humeur van ${n}. Tik om te kijken.`,'/#thuis/liefjes','mood')},8000)}
+async function meld(to,titel,tekst,url,tag='memo'){if(!SB)return;try{const {data}=await SB.auth.getSession(),t=data?.session?.access_token;if(!t)return;
+ await fetch('/api/push',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+t},body:JSON.stringify({to,titel,tekst,url,tag})})}catch(e){}}
 // Kaartje: OpenStreetMap-tegels in zwart-wit, met jullie rondjes erop. De locatie blijft ruw (± 1 km), dus het toont de buurt.
 // Kaart in posterstijl (roze lijnen, geen namen): vectorkaart van OpenFreeMap (gratis, geen account) met MapLibre, pas geladen als de kaart nodig is.
 // Lukt dat niet (oude browser, geen WebGL), dan blijft de gewone OpenStreetMap-kaart in grijs staan.
@@ -1353,7 +1355,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(d.act==='locon'){try{localStorage.setItem(AKEY,'aan')}catch(e){}locErr='';locUpdate(true);render();return}
  if(d.act==='locoff'){try{localStorage.removeItem(AKEY)}catch(e){}const me=ik();if(me&&S.loc)delete S.loc[me];locErr='';render();return}
  if(d.moodopen){moodOpen=moodOpen===d.moodopen?'':d.moodopen;render();return}
- if(d.mood){const[n,k]=d.mood.split('|');if(!['Koen','Saartje'].includes(n)||!MOODS.some(x=>x[0]===k))return;if(!S.mood||typeof S.mood!=='object')S.mood={};S.mood[n]={m:k,at:new Date().toISOString()};moodOpen='';render();return}
+ if(d.mood){const[n,k]=d.mood.split('|');if(!['Koen','Saartje'].includes(n)||!MOODS.some(x=>x[0]===k))return;if(!S.mood||typeof S.mood!=='object')S.mood={};S.mood[n]={m:k,at:new Date().toISOString()};moodOpen='';render();moodMeld(n);return}
  if(d.act==='pushtest'){testMelding();return}
  if(d.act==='boncancel'){bon=null;render();return}
  if(d.act==='bonsave'){if(!bon)return;const w=WINKELS.includes($('#bonw')?.value)?$('#bonw').value:S.store,day=TODAY,voor=JSON.stringify(S.prijzen);if(!S.prijzen[w])S.prijzen[w]={};
