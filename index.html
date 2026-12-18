@@ -1065,8 +1065,13 @@ function dropFoto(ph){if(!ph||ph.k!=='own'||typeof ph.path!=='string')return;del
  SB.storage.from('fotos').remove([ph.path]).catch(()=>{})}
 const momOf=id=>(Array.isArray(S.moments)?S.moments:[]).find(m=>m.id===id);
 let momFile=null,momSamen=false,momTekst='';
+// Nieuwe foto bij een fijn moment: de ander krijgt een melding (enkel gedeelde foto's; foto's die alleen op dit toestel staan niet).
+// Meerdere foto's kort na elkaar (ook uit Uitjes) worden samen één melding.
+let fotoMT=null,fotoMQ=[];
+function fotoMeld(m){const n=ik();if(n!=='Koen'&&n!=='Saartje')return;fotoMQ.push(String(m.t||'Een fijn moment'));clearTimeout(fotoMT);
+ fotoMT=setTimeout(()=>{const l=[...new Set(fotoMQ)],k=fotoMQ.length;fotoMQ=[];meld(ander(n),k>1?`📷 ${k} nieuwe foto's van ${n}`:`📷 Nieuwe foto van ${n}`,enLijst(l).slice(0,90),'/#taken','foto')},8000)}
 async function setFoto(id,file){if(!file)return;fotoBusy=id;fotoErr=null;render();
- try{const ph=await uploadFoto(file),m=momOf(id);if(m){dropFoto(m.ph);m.ph=ph}else dropFoto(ph)}
+ try{const ph=await uploadFoto(file),m=momOf(id);if(m){dropFoto(m.ph);m.ph=ph;fotoMeld(m)}else dropFoto(ph)}
  catch(e){fotoErr={id,t:e?.message==='foto'?'Deze foto kon niet geopend worden. Probeer een andere (jpg of png).':/bucket|not found|row-level|policy|unauthorized|403|404/i.test(String(e?.message||e?.statusCode||''))?"Foto's bewaren lukt nog niet: Koen moet eerst de nieuwe SQL uitvoeren in Supabase.":'Bewaren mislukt. Controleer de verbinding en probeer het opnieuw.'}}
  fotoBusy='';render()}
 // Een zoekwoord in het Engels voor de stockfoto, op basis van wat er in het moment staat. Je kan het altijd zelf aanpassen.
