@@ -581,11 +581,13 @@ function cdMB(){const c=nextChange(['Maybelle']),p=partOn('Maybelle',TODAY),here
  return`<div class="lab">Maybelle</div><div class="big" style="font-size:clamp(24px,3vw,32px)">${esc(nowTxt)}</div><p style="margin:0;font-weight:700">${esc(c.come.length?`${when[0].toUpperCase()+when.slice(1)} komt ze naar huis${pc?' '+pc.lab.replace('vanaf ','om '):''}.`:`${when[0].toUpperCase()+when.slice(1)} gaat ze naar papa.`)}</p>`}
 function mbLine(){const c=nextChange(['Maybelle']),p=partOn('Maybelle',TODAY);if(p)return`Maybelle is vandaag bij ons ${p.lab}.`;if(!c)return'';const pc=partOn('Maybelle',c.ds),when=c.n===1?'morgen':'op '+DAYS[parse(c.ds).getDay()];return c.come.length?`Maybelle komt ${when} naar huis${pc?' '+pc.lab.replace('vanaf ','om '):''}.`:`Maybelle gaat ${when} naar papa.`}
 // alle wissels van de drie kinderen samen, met het uur erbij als dat gekend is
-function swapEvents(days=31){const ev=[];KIDS.forEach(({n:k})=>{let prev=here(k,TODAY);
+// Ook wie vandaag nog komt (bv. vrijdag "vanaf 15u") is een wissel, tot dat uur voorbij is.
+function swapEvents(days=31){const ev=[],t=new Date(),uur=t.getHours()+t.getMinutes()/60,later=at=>!at||parseInt(at,10)>uur;KIDS.forEach(({n:k})=>{let prev=here(k,TODAY);
+ const p0=partOn(k,TODAY);if(prev&&p0?.lab.startsWith('vanaf ')&&later(p0.lab.slice(6)))ev.push({k,come:true,ds:TODAY,at:p0.lab.slice(6)});
  for(let i=1;i<=days;i++){const ds=ymd(addDays(now,i)),h=here(k,ds);if(h!==prev){const pd=ymd(addDays(now,i-1));
   if(h){const p=partOn(k,ds);ev.push({k,come:true,ds,at:p&&p.lab.startsWith('vanaf ')?p.lab.slice(6):''})}
   else{const p=partOn(k,pd);const early=p&&p.lab.startsWith('tot ');ev.push({k,come:false,ds:early?pd:ds,at:early?p.lab.slice(4):''})}}
-  prev=h}});return ev.sort((a,b)=>a.ds.localeCompare(b.ds)||(a.come===b.come?0:a.come?1:-1))}
+  prev=h}});return ev.filter(e=>e.ds!==TODAY||later(e.at)).sort((a,b)=>a.ds.localeCompare(b.ds)||(a.come===b.come?0:a.come?1:-1))}
 function swapPhrase(list){const out=[],grp=new Map();list.forEach(e=>{const key=(e.come?'c':e.k==='Maybelle'?'p':'m')+'|'+e.at;grp.set(key,[...(grp.get(key)||[]),e.k])});
  for(const[key,ks]of[...grp].sort((a,b)=>(a[0].split('|')[1]||'99').localeCompare(b[0].split('|')[1]||'99',undefined,{numeric:true}))){const[t,at]=key.split('|'),pl=ks.length>1,when=at?` om ${at}`:'';
   out.push(t==='c'?`${names(ks)} ${pl?'komen':'komt'}${when} naar huis`:`${names(ks)} ${pl?'gaan':'gaat'}${when} naar ${t==='p'?'papa':'mama'}`)}
