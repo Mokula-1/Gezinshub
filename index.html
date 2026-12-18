@@ -181,15 +181,16 @@ summary{gap:10px}summary small{display:block;color:var(--soft);font-weight:600;f
 .liefjes{grid-column:1/-1}.lbig{font:600 clamp(30px,6vw,44px)/1.05 Fredoka,sans-serif;color:var(--pinkInk)}
 .lgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:12px}.lgrid>div{background:var(--card);border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
 .afst{display:block;width:100%;max-width:340px;margin:0 auto;height:auto;overflow:visible}
-.afst .beat{transform-box:fill-box;transform-origin:50% 100%;animation:beat 1.4s ease-in-out infinite}
+.afst .beat,.khart .beat{transform-box:fill-box;transform-origin:50% 100%;animation:beat 1.4s ease-in-out infinite}
 @keyframes beat{0%,100%{transform:translateY(0) scale(1)}15%{transform:translateY(-2px) scale(1.16)}30%{transform:translateY(0) scale(1)}45%{transform:translateY(-1px) scale(1.1)}}
-@media (prefers-reduced-motion:reduce){.afst .beat{animation:none}}
+@media (prefers-reduced-motion:reduce){.afst .beat,.khart .beat{animation:none}}
 .kaart{position:relative;aspect-ratio:360/200;overflow:hidden;border-radius:16px;background:#f2f2f2;border:2px solid var(--line)}
 .kaart img{position:absolute;max-width:none;filter:grayscale(1) contrast(1.08) brightness(1.07);pointer-events:none}
 .kaart svg.lijn{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .pin{position:absolute;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:600 18px Fredoka,sans-serif;border:3px solid #fff;box-shadow:0 2px 10px rgba(0,0,0,.28)}
 .khart{position:absolute;width:40px;height:40px;transform:translate(-50%,-50%);pointer-events:none}.khart svg{width:100%;height:100%;overflow:visible}
-.osm{position:absolute;right:6px;bottom:4px;font-size:10px;color:#555;background:rgba(255,255,255,.8);padding:0 4px;border-radius:4px;text-decoration:none}
+.osm{position:absolute;right:6px;bottom:4px;font-size:10px;color:#555;background:rgba(255,255,255,.8);padding:0 4px;border-radius:4px;text-decoration:none;z-index:3}
+.kaart.vec{background:#FFF6F9}.kaart.vec>img,.kaart.vec>.pin,.kaart.vec>.khart,.kaart.vec>svg.lijn{display:none}.kaart>.vmap{position:absolute;inset:0}.vmap .khart{width:34px;height:34px}
 .lgrid .soft{background:var(--pinkSoft);color:var(--pinkInk)}
 .mrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.mrow .grow{flex:1 1 120px;min-width:0}.memo-e{font-size:28px;line-height:1}
 .moods{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px}.moods button{min-height:60px;padding:6px 4px;background:var(--bg);color:var(--ink);border:2px solid var(--line);font-weight:700;font-size:12px;line-height:1.15;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:14px}.moods button>span{font-size:22px;line-height:1}.moods button[aria-pressed=true]{border-color:var(--pink);background:var(--pinkSoft);color:var(--pinkInk)}
@@ -1132,7 +1133,46 @@ async function testMelding(){pushTest='Testmelding versturen…';render();try{co
 async function meld(to,titel,tekst,url){if(!SB)return;try{const {data}=await SB.auth.getSession(),t=data?.session?.access_token;if(!t)return;
  await fetch('/api/push',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+t},body:JSON.stringify({to,titel,tekst,url,tag:'memo'})})}catch(e){}}
 // Kaartje: OpenStreetMap-tegels in zwart-wit, met jullie rondjes erop. De locatie blijft ruw (± 1 km), dus het toont de buurt.
-function kaart(pts,samen){const W=360,H=200,px=(la,lo,z)=>{const s=256*2**z,q=la*Math.PI/180;return[(lo+180)/360*s,(1-Math.log(Math.tan(q)+1/Math.cos(q))/Math.PI)/2*s]};
+// Kaart in posterstijl (roze lijnen, geen namen): vectorkaart van OpenFreeMap (gratis, geen account) met MapLibre, pas geladen als de kaart nodig is.
+// Lukt dat niet (oude browser, geen WebGL), dan blijft de gewone OpenStreetMap-kaart in grijs staan.
+const VK={ok:false,fail:false,laden:null,el:null,m:null,key:'',mk:[]};
+const VKS={bg:'#FFF6F9',water:'#FFE0EB',park:'#FFEFF4',groot:'#B3245C',klein:'#C94F80',fijn:'#E7A3BE',lijn:'#B3245C'};
+function vkStijl(){const c=VKS,weg=(id,cls,st,k)=>({id:'weg-'+id,type:'line',source:'omt','source-layer':'transportation',filter:['in',['get','class'],['literal',cls]],layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':k,'line-width':['interpolate',['exponential',1.4],['zoom'],...st.flat()]}});
+ return{version:8,sources:{omt:{type:'vector',url:'https://tiles.openfreemap.org/planet'},paar:{type:'geojson',data:{type:'Feature',properties:{},geometry:{type:'LineString',coordinates:[]}}}},layers:[
+ {id:'bg',type:'background',paint:{'background-color':c.bg}},
+ {id:'park',type:'fill',source:'omt','source-layer':'park',paint:{'fill-color':c.park}},
+ {id:'water',type:'fill',source:'omt','source-layer':'water',paint:{'fill-color':c.water}},
+ {id:'rivier',type:'line',source:'omt','source-layer':'waterway',paint:{'line-color':c.water,'line-width':1.5}},
+ weg('fijn',['service','track','path'],[[12,.3],[16,1.2]],c.fijn),
+ weg('klein',['minor','tertiary','residential','living_street','unclassified','street'],[[10,.3],[13,.8],[16,2.4]],c.klein),
+ weg('groot',['secondary','primary','trunk','motorway'],[[8,.6],[12,1.6],[16,4]],c.groot),
+ {id:'spoor',type:'line',source:'omt','source-layer':'transportation',filter:['==',['get','class'],'rail'],paint:{'line-color':c.fijn,'line-width':1,'line-dasharray':[3,3]}},
+ {id:'paar',type:'line',source:'paar',layout:{'line-cap':'butt'},paint:{'line-color':c.lijn,'line-width':3,'line-dasharray':[2,1.5]}}]}}
+function vkLaad(){if(VK.laden)return VK.laden;const V='https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl';
+ VK.laden=new Promise((ok,nee)=>{const l=document.createElement('link');l.rel='stylesheet';l.href=V+'.css';document.head.append(l);const sc=document.createElement('script');sc.src=V+'.js';sc.onload=()=>window.maplibregl?ok():nee();sc.onerror=nee;document.head.append(sc)});return VK.laden}
+async function vecKaart(){const vak=$('.kaart[data-vk]');if(!vak||VK.fail)return;
+ try{await vkLaad()}catch(e){VK.fail=true;return}
+ const v=$('.kaart[data-vk]');if(!v)return;let d;try{d=JSON.parse(v.dataset.vk)}catch(e){return}
+ try{if(!VK.m){VK.el=document.createElement('div');VK.el.className='vmap';v.append(VK.el);
+   VK.m=new maplibregl.Map({container:VK.el,style:vkStijl(),interactive:false,attributionControl:false,center:[d.p[0].lo,d.p[0].la],zoom:13,fadeDuration:0});
+   VK.m.on('load',()=>{VK.ok=true;vkVec();vkZet(true)});
+   VK.m.getCanvas().addEventListener('webglcontextlost',()=>{VK.fail=true;VK.ok=false;$('.kaart.vec')?.classList.remove('vec')});
+   new ResizeObserver(()=>{if(VK.m&&VK.el.isConnected){VK.m.resize();vkZet(true)}}).observe(VK.el)}
+  else if(VK.el.parentNode!==v){v.append(VK.el);VK.m.resize()}
+  if(VK.ok)vkVec();vkZet()}catch(e){VK.fail=true;VK.el?.remove();VK.m=null}}
+function vkVec(){const v=$('.kaart[data-vk]');if(!v)return;v.classList.add('vec');const o=v.querySelector('.osm');if(o)o.textContent='© OpenStreetMap · OpenMapTiles'}
+function vkZet(force){const v=$('.kaart[data-vk]');if(!v||!VK.m||!VK.ok)return;const key=v.dataset.vk;if(key===VK.key&&!force)return;VK.key=key;const d=JSON.parse(key),m=VK.m,P=d.p.map(p=>[p.lo,p.la]);
+ VK.mk.forEach(x=>x.remove());VK.mk=[];
+ const pin=p=>{const e=document.createElement('span');e.className='pin';e.style.background=col(p.n);e.style.color=fg(p.n);e.textContent=p.n[0];return e};
+ const hart=beat=>{const e=document.createElement('span');e.className='khart';e.innerHTML=`<svg viewBox="-16 -4 32 30" aria-hidden="true"><path${beat?' class="beat"':''} d="M0 6 C-2 -2 -14 -2 -14 7 C-14 14 -6 19 0 24 C6 19 14 14 14 7 C14 -2 2 -2 0 6Z" fill="#FF4F8B" stroke="#fff" stroke-width="2"/></svg>`;return e};
+ const add=(el,ll,o)=>VK.mk.push(new maplibregl.Marker({element:el,...o}).setLngLat(ll).addTo(m));
+ m.getSource('paar')?.setData({type:'Feature',properties:{},geometry:{type:'LineString',coordinates:P.length===2&&!d.s?P:[]}});
+ if(P.length===2&&!d.s){add(hart(false),[(P[0][0]+P[1][0])/2,(P[0][1]+P[1][1])/2]);d.p.forEach((p,i)=>add(pin(p),P[i]));m.fitBounds(P,{padding:{top:30,bottom:30,left:40,right:40},maxZoom:14,animate:false})}
+ else{const c=P.length===2?[(P[0][0]+P[1][0])/2,(P[0][1]+P[1][1])/2]:P[0];d.p.forEach((p,i)=>add(pin(p),c,{offset:[P.length===2?(i?16:-16):0,0]}));if(d.s)add(hart(true),c,{anchor:'bottom',offset:[0,-22]});m.jumpTo({center:c,zoom:14})}}
+function kaart(pts,samen){const vk=esc(JSON.stringify({p:pts.map(p=>({n:p.n,la:p.la,lo:p.lo})),s:!!samen}));
+ if(VK.ok&&!VK.fail)return`<div class="kaart vec" data-vk="${vk}"><a class="osm" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap · OpenMapTiles</a></div>`;
+ return kaartRaster(pts,samen,vk)}
+function kaartRaster(pts,samen,vk){const W=360,H=200,px=(la,lo,z)=>{const s=256*2**z,q=la*Math.PI/180;return[(lo+180)/360*s,(1-Math.log(Math.tan(q)+1/Math.cos(q))/Math.PI)/2*s]};
  let z=13;if(pts.length===2&&!samen)for(z=13;z>3;z--){const a=px(pts[0].la,pts[0].lo,z),b=px(pts[1].la,pts[1].lo,z);if(Math.abs(a[0]-b[0])<W-100&&Math.abs(a[1]-b[1])<H-90)break}
  const P=pts.map(p=>px(p.la,p.lo,z)),cx=P.reduce((t,p)=>t+p[0],0)/P.length,cy=P.reduce((t,p)=>t+p[1],0)/P.length-(samen?16:0),x0=cx-W/2,y0=cy-H/2,n=2**z,T=[];
  for(let tx=Math.floor(x0/256);tx<=Math.floor((x0+W)/256);tx++)for(let ty=Math.floor(y0/256);ty<=Math.floor((y0+H)/256);ty++){if(ty<0||ty>=n)continue;
@@ -1143,7 +1183,7 @@ function kaart(pts,samen){const W=360,H=200,px=(la,lo,z)=>{const s=256*2**z,q=la
  let mid='';if(pts.length===2){const a=pos(0),b=pos(1);
   if(samen)mid=`<span class="khart" style="left:${((a[0]+b[0])/2).toFixed(2)}%;top:calc(${((a[1]+b[1])/2).toFixed(2)}% - 40px)"><svg viewBox="0 0 40 40" aria-hidden="true"><g class="beat">${hart}</g></svg></span>`;
   else mid=`<svg class="lijn" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><line x1="${a[0]*W/100}" y1="${a[1]*H/100}" x2="${b[0]*W/100}" y2="${b[1]*H/100}" stroke="#FF4F8B" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg><span class="khart" style="left:${((a[0]+b[0])/2).toFixed(2)}%;top:${((a[1]+b[1])/2).toFixed(2)}%;width:26px;height:26px"><svg viewBox="0 0 40 40" aria-hidden="true">${hart}</svg></span>`}
- return`<div class="kaart">${T.join('')}${mid}${pins}<a class="osm" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap</a></div>`}
+ return`<div class="kaart" data-vk="${vk}">${T.join('')}${mid}${pins}<a class="osm" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap</a></div>`}
 // Afstand als prentje: twee rondjes met een stippellijn. Hoe verder, hoe verder uit elkaar (logaritmisch, tot ± 300 km). Samen: een kloppend hartje.
 // Korte tijd voor de afstand: vandaag alleen het uur, anders gisteren, eergisteren of de datum erbij.
 const kort=iso=>{const d=new Date(iso);if(isNaN(d))return'';const hm=`${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`,n=dd(TODAY,ymd(d));return n===0?`om ${hm}`:n===1?`gisteren om ${hm}`:n===2?`eergisteren om ${hm}`:`${short(d)} om ${hm}`};
@@ -1253,7 +1293,7 @@ function render(){
  if(v==='eten'&&location.hash!=='#eten/'+sub)history.replaceState(null,'','#eten/'+sub);
  if(v==='thuis'&&location.hash==='#thuis/liefjes'){history.replaceState(null,'','#thuis');setTimeout(()=>$('.liefjes')?.scrollIntoView({block:'start',behavior:'smooth'}),80)}
  $('#tabs').innerHTML=TABS.map(([k,t])=>`<a href="#${k}"${k===v?' aria-current="page"':''}>${t}</a>`).join('');
- const fid=document.activeElement?.id;$("#main").innerHTML=VIEWS[v]();if(fid)document.getElementById(fid)?.focus({preventScroll:true});mountCanvas();dock();save();if(v==='eten'&&sub==='ideeen')wantTips()}
+ const fid=document.activeElement?.id;$("#main").innerHTML=VIEWS[v]();if(fid)document.getElementById(fid)?.focus({preventScroll:true});mountCanvas();vecKaart();dock();save();if(v==='eten'&&sub==='ideeen')wantTips()}
 
 function newMenu(all){const w=wk(),prev=JSON.stringify(w),was=JSON.parse(prev).menu,m=plan,old=S.weeks[ymd(addDays(parse(m),-7))]?.menu||[];
  const free=i=>!w.eaten[i]&&dayOf(m,i)>=TODAY;
