@@ -75,6 +75,7 @@ Eerder gepland:
 8. Later: een eigen weergave voor de kinderen; nieuwe accounts afsluiten zodra Koen en Saartje allebei binnen zijn.
 
 ## Werkwijze
+- Teksten in de app (18 december 2026, op vraag van Koen): duidelijk, huiselijk maar niet te veel spreektaal. Kinderen zijn "thuis" of "niet thuis" (nooit "bij ons"), "optioneel" in plaats van "mag leeg", "mislukt"/"kon niet …" in plaats van "lukte niet", "gepland" in plaats van "komend", geen uitroepen als "Knap!" of "Vrij!". Kort: liever een getal en een label dan een zin.
 - Kleine, duidelijke stappen; laat Koen het eerst zien voor grote veranderingen.
 - Test op gsm-breedte (320–412 px) voor je pusht: niets mag breder zijn dan het scherm.
 - Gegevens uit de databank nooit als HTML invoegen: altijd via `esc()`.
