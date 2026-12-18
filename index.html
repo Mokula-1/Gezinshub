@@ -647,6 +647,7 @@ function vThuis(){
  <section class="card m"><h2>Vandaag</h2>${evs.length?`<ul class="list">${evs.map(e=>evRow(e,false)).join('')}</ul>`:'<p>Vandaag niets gepland.</p>'}<a class="btn" href="#agenda" style="align-self:flex-start">Agenda</a></section>
  ${hwHome()}
  <section class="card y"><h2>Boodschappen</h2>${open?`<p style="margin:0"><b style="font:600 30px Fredoka,sans-serif">${open}</b> <span style="font-weight:700">${open===1?'product':'producten'} op de lijst</span></p>${g.some(x=>x.cat===F&&!x.done)?'<span class="pill" style="align-self:flex-start">🧊 Diepvrieszak meenemen</span>':''}`:'<p style="margin:0;font-weight:700">Alles is in huis.</p>'}<a class="btn" href="#boodschappen" style="align-self:flex-start">Naar de lijst</a></section>
+  ${finTegel()}
  <section class="card l"><h2>Samen thuis</h2><p style="margin:0;font-weight:700">${openC?openC+(openC===1?' activiteit':' activiteiten')+' om samen te doen':'Alles is gedaan voor vandaag.'}</p><a class="btn" href="#taken" style="align-self:flex-start">Naar Samen</a></section>
  <section class="card"><h2>Vraag het aan de hub</h2><form class="talk" data-form="talk"><label for="talk" class="hint" style="flex-basis:100%">Typ bijvoorbeeld “melk op de lijst”, “nieuw weekmenu” of “wat eten we?”</label><input id="talk" autocomplete="off" placeholder="Typ je vraag…"><button type="submit">Versturen</button></form>
  ${talkReply?`<p class="reply" role="status">${esc(talkReply)}</p>`:''}</section>
@@ -1336,6 +1337,12 @@ function finStand(){const f=fin(),ms=mTussen(f.start,THISM);let gestort=+f.begin
 const stortMaand=f=>{const m=f.start>THISM?f.start:THISM,klaar=x=>['Koen','Saartje'].every(n=>+f.stort[x]?.[n]>0);return klaar(m)?mAdd(m,1):m};
 let finAdd=false;
 const eur0=n=>(Math.round(+n||0)).toLocaleString('nl-BE',{style:'currency',currency:'EUR',maximumFractionDigits:0,minimumFractionDigits:0});
+// Kleine samenvatting van de pot op het Overzicht: alleen op de gsm van Koen of Saartje, nooit op de koelkast.
+function finTegel(){if(!magGeld()||!['Koen','Saartje'].includes(ik()))return'';const f=fin(),st=finStand(),sm=stortMaand(f),open=['Koen','Saartje'].filter(n=>!(+f.stort[sm]?.[n]>0)),eerst=st.doel1>0&&THISM<=st.e1,doel=eerst?st.doel1:st.verwacht,pct=doel>0?Math.max(0,Math.min(100,st.saldo/doel*100)):0;
+ return`<section class="card s"><div class="lab">Onze pot</div><div class="big" style="font-size:clamp(28px,4vw,36px)">${esc(euro(st.saldo))}</div>
+ ${doel>0?`<div class="bar" aria-hidden="true"><i style="width:${pct.toFixed(1)}%;background:var(--pink)"></i></div><span class="hint">${Math.round(pct)}% van ${eerst?`ons eerste doel (${esc(eur0(st.doel1))})`:`eind ${esc(MONTHS[+st.eind.slice(5)-1])} (± ${esc(eur0(st.verwacht))})`}</span>`:''}
+ <span style="font-weight:700">${open.length?`Storting ${esc(MONTHS[+sm.slice(5)-1])} nog open: ${esc(names(open))}`:`${esc(mNaam(sm)[0].toUpperCase()+mNaam(sm).slice(1))}: allebei gestort ✓`}</span>
+ <a class="btn" href="#geld" style="align-self:flex-start">Naar Financiën</a></section>`}
 function vGeld(){if(!magGeld())return vThuis();const f=fin(),st=finStand(),R=finRegels(),todo=huisL().filter(x=>!x.gekocht),bud=todo.reduce((t,x)=>t+huisPrijs(x),0),zonder=todo.filter(x=>!(huisPrijs(x)>0)).length;
  const vastNu=f.vast.filter(v=>v.vanaf).reduce((t,v)=>t+(+v.b||0),0),vanaf=f.vast.map(v=>v.vanaf).filter(Boolean).sort()[0],eerst=st.doel1>0&&THISM<=st.e1,doelNu=eerst?st.doel1:st.verwacht,pct=doelNu>0?Math.max(0,Math.min(100,st.saldo/doelNu*100)):0;
  const sm=stortMaand(f),mis=mTussen(f.start,THISM).filter(m=>m<sm&&['Koen','Saartje'].some(n=>!(+f.stort[m]?.[n]>0)));
