@@ -98,6 +98,7 @@ label.chk.done span{text-decoration:line-through;opacity:.6}
 @media(min-width:1000px){.days{grid-template-columns:repeat(5,minmax(0,1fr))}}
 .day{border-radius:20px;padding:12px;background:var(--card);border:2px solid var(--line);display:grid;grid-row:span 4;grid-template-rows:subgrid;row-gap:8px;align-content:start;min-width:0}
 .day>div{display:flex;flex-direction:column;gap:4px;min-width:0}.day .dh{flex-direction:row;align-items:center;justify-content:space-between;gap:6px}
+.prepkaart{border-radius:20px;padding:12px;background:var(--pinkSoft);border:2px solid var(--line);display:flex;flex-direction:column;gap:8px;max-width:520px}.prepkaart>div{display:flex;flex-direction:column;gap:4px;min-width:0}.prepkaart .dh{flex-direction:row;align-items:center;justify-content:space-between}.prepkaart .pill{background:var(--card)}.prepkaart .dishpick{background:var(--card)}
 .nowtag{background:var(--pink);color:#fff;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:800}
 .dishpick{position:relative;display:flex;align-items:center;min-height:48px;padding:8px 34px 8px 12px;border:2px solid var(--line);border-radius:14px;background:var(--bg);font-weight:800;line-height:1.25;overflow-wrap:break-word;hyphens:auto}
 .dishpick::after{content:'';position:absolute;right:14px;top:50%;width:8px;height:8px;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:translateY(-70%) rotate(45deg);opacity:.55}
@@ -680,8 +681,10 @@ function vMenu(){
  const pd=ymd(addDays(parse(plan),-1)),pcs=cs.filter(o=>!o.r.live&&!o.vers),pe=pcs.find(o=>o.r.id===w.prepEat);
  return `<section class="card"><h2>Weekmenu</h2>
  ${weekSwitch()}
- <div class="koop" style="background:var(--pinkSoft)"><span class="grow"><b>Prepdag · ${esc(nice(parse(pd)))}</b><br><span class="hint">Wat eten we die avond? Dat gerecht maak je groter, voor ${countOn(pd)} personen extra.</span></span>
- <select id="prepeat" data-prepeat style="flex:1 1 200px"><option value="">Restjes uit de koelkast of diepvries</option>${pcs.map(o=>`<option value="${esc(o.r.id)}"${pe&&pe.r.id===o.r.id?' selected':''}>${esc(o.r.n)}</option>`).join('')}</select></div>
+ ${(()=>{const tp=tafel(pd),pdd=parse(pd);return`<div class="prepkaart"><div class="dh"><b>Prepdag · ${DAYS[pdd.getDay()].slice(0,2)} ${pdd.getDate()} ${MONTHS[pdd.getMonth()].slice(0,3)}</b>${pd===TODAY?'<span class="nowtag">vandaag</span>':''}</div>
+ <div><span class="pill" style="align-self:flex-start">${tp.n} aan tafel</span><span class="hint">${esc(tp.txt)}</span></div>
+ <div><label class="hint" for="prepeat">Avondeten op de prepdag</label><div class="dishpick"><span>${esc(pe?pe.r.n:'Restjes uit de koelkast of diepvries')}</span><select id="prepeat" data-prepeat><option value="">Restjes uit de koelkast of diepvries</option>${pcs.map(o=>`<option value="${esc(o.r.id)}"${pe&&pe.r.id===o.r.id?' selected':''}>${esc(o.r.n)}</option>`).join('')}</select></div></div>
+ <span class="hint">${pe?`${esc(pe.r.n)} wordt ${tp.n} porties groter gemaakt, voor het avondeten op de prepdag.`:'Kies een gerecht van deze week. Het wordt groter gemaakt, zodat jullie er op de prepdag vers van eten.'}</span></div>`})()}
  <div class="days">${WK.map((d,i)=>{const day=dayOf(plan,i),me=meal(plan,i),tod=day===TODAY,t=tafel(day);
   const src=w.eaten[i]?'Opgegeten':me?.fries?'Vrije avond':me?.rest||me?.prep?'Prepdag':me?.vers?'Vers koken':me?.loc?`Uit de ${me.loc}`:'Gerecht';
   const warn=me?.r&&isFreezer(i)&&!me.r.fz&&!me.r.live?'Niet geschikt om in te vriezen: plan dit op maandag of dinsdag.':me?.st&&!me.r&&me.st.por<t.n?`Maar ${porties(me.st.por)} voor ${t.n} personen.`:'';
@@ -691,7 +694,6 @@ function vMenu(){
   <div>${warn?`<span class="hint warn">${warn}</span>`:''}</div></div>`}).join('')}</div>
  <p class="hint" style="margin:0">De hoeveelheden in de boodschappen en op de prepdag volgen wie er aan tafel zit. Klopt een dag niet? <a href="#wisseldag" style="color:inherit">Pas het aan in Wissels</a>.</p>
  <p class="hint" style="margin:0">Zaterdag en zondag kies je zelf: frietjes, restjes of een recept dat je die dag vers kookt.</p>
- <p class="hint" style="margin:0">Op de prepdag eet je vers van één gerecht dat je die dag maakt. Kies het hierboven: het komt meteen groter op de boodschappenlijst.</p>
  <div class="row"><button data-sub="ideeen" type="button">Kies recepten van de week</button>${empty?`<button class="violet" data-act="fillmenu" type="button">${empty===5?'Stel een menu voor':'Vul de lege dagen aan'}</button>`:''}${empty<5?`<button class="ghost" data-act="newmenu" type="button">Alles opnieuw kiezen</button>`:''}</div>
  ${cs.length?`<div class="row"><button type="button" data-sub="prep">Naar de prepdag</button><button type="button" data-sub="boodschappen">Naar de boodschappen</button></div>`:''}</section>`}
 
