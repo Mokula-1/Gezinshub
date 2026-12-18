@@ -73,6 +73,7 @@ Eerder gepland:
 6. Boodschappen eventueel naar Google Keep (lastig: geen gewone API voor privé-accounts; een afvinklijst in de app zelf kan beter zijn).
 7. Na de verhuis: slim huis via Home Assistant (Philips Hue in de woonkamer, eventueel IKEA voor gang en badkamer; Somfy-zonwering, rolluiken, automatische poort, zonnepanelen) en meldingen op de LaMetric-klok. In de hub alleen eenvoudige knoppen en tegels.
 8. Later: een eigen weergave voor de kinderen; nieuwe accounts afsluiten zodra Koen en Saartje allebei binnen zijn.
+9. Verre toekomst (genoteerd 18 december 2026): eigen accounts voor de kinderen zodra ze een gsm hebben (Millie rond 12–14 jaar). Ze zien nooit Financiën (eerst `fin` naar een tabel met strengere regels verhuizen, zie Financiën). Op de afstandskaart ook de rondjes van de kinderen tonen, met dezelfde ruwe locatie (± 1 km) en alleen als ze delen aanzetten.
 
 ## Werkwijze
 - Teksten in de app (18 december 2026, op vraag van Koen): duidelijk, huiselijk maar niet te veel spreektaal. Kinderen zijn "thuis" of "niet thuis" (nooit "bij ons"), "optioneel" in plaats van "mag leeg", "mislukt"/"kon niet …" in plaats van "lukte niet", "gepland" in plaats van "komend", geen uitroepen als "Knap!" of "Vrij!". Kort: liever een getal en een label dan een zin.
