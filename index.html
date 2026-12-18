@@ -437,7 +437,7 @@ function here(k,ds){const e=excFor(k,ds);return e?!!e.here:ruleHere(k,ds)}
 function partOn(k,ds){if(excFor(k,ds)||!ruleHere(k,ds))return null;const d=parse(ds),w=d.getDay();
  if(k==='Maybelle'){if(w===3)return{lab:'tot 18u',eats:false};if(w===5)return{lab:'vanaf 15u',eats:true};if(w===0&&!mbWeekend(d))return{lab:'vanaf 18u',eats:true};return null}
  // Millie en Jerom om het andere weekend: vrijdag vanaf 17u, zondag tot 17u
- if(S.mjMode==='weekend'&&!(S.weekFrom&&ds>=S.weekFrom)){if(w===5)return{lab:'vanaf 17u',eats:true};if(w===0)return{lab:'tot 17u',eats:false}}
+ if(S.mjMode==='weekend'&&!(S.weekFrom&&ds>=S.weekFrom)){if(w===5)return{lab:'vanaf 17u',eats:true};if(w===0)return{lab:'tot 17u',eats:true}}
  return null}
 const untilOn=(k,ds)=>partOn(k,ds)?.lab||'';
 const kidsOn=ds=>KIDS.filter(k=>here(k.n,ds)).map(k=>k.n),countOn=ds=>2+kidsOn(ds).filter(k=>partOn(k,ds)?.eats!==false).length;
@@ -494,6 +494,9 @@ function meal(m,i){
  return{n:r.n,r,st,loc:st?st.loc:isFreezer(i)&&r.fz?LOC.diepvries:LOC.koelkast}}
 const menuFor=i=>meal(THIS,i)?.n||'Nog niets gepland';
 // Wie eet er mee? Wie maar een deel van de dag bij ons is en niet mee-eet, staat er apart bij (bv. "Millie en Jerom tot 17u").
+// Wie is er overdag thuis (dus niet pas 's avonds, zoals Maybelle vanaf 18u)? Een prepdag doe je liefst op een rustige zondag.
+const overdag=ds=>kidsOn(ds).filter(k=>!String(partOn(k,ds)?.lab||'').startsWith('vanaf'));
+const volgRustig=ds=>{for(let n=7;n<=56;n+=7){const d=ymd(addDays(parse(ds),n));if(!overdag(d).length)return d}return''};
 function tafel(ds){const ks=kidsOn(ds),eat=ks.filter(k=>partOn(k,ds)?.eats!==false),no=ks.filter(k=>!eat.includes(k)),by={};
  no.forEach(k=>{const l=partOn(k,ds)?.lab||'';(by[l]??=[]).push(k)});
  return{n:2+eat.length,txt:names(['Koen','Saartje',...eat])+Object.entries(by).map(([l,ks])=>` · ${names(ks)} ${l}`).join('')}}
@@ -681,7 +684,8 @@ function vMenu(){
  const pd=ymd(addDays(parse(plan),-1)),pcs=cs.filter(o=>!o.r.live&&!o.vers),pe=pcs.find(o=>o.r.id===w.prepEat);
  return `<section class="card"><h2>Weekmenu</h2>
  ${weekSwitch()}
- ${(()=>{const tp=tafel(pd),pdd=parse(pd);return`<div class="prepkaart"><div class="dh"><b>Prepdag · ${DAYS[pdd.getDay()].slice(0,2)} ${pdd.getDate()} ${MONTHS[pdd.getMonth()].slice(0,3)}</b>${pd===TODAY?'<span class="nowtag">vandaag</span>':''}</div>
+ ${(()=>{const tp=tafel(pd),pdd=parse(pd),druk=overdag(pd),vk=druk.length?volgRustig(pd):'';return`<div class="prepkaart"><div class="dh"><b>Prepdag · ${DAYS[pdd.getDay()].slice(0,2)} ${pdd.getDate()} ${MONTHS[pdd.getMonth()].slice(0,3)}</b>${pd===TODAY?'<span class="nowtag">vandaag</span>':''}</div>
+ <span class="hint" style="font-weight:800;color:${druk.length?'var(--pinkInk)':'var(--soft)'}">${druk.length?`Drukke zondag: ${esc(names(druk))} overdag thuis${vk?` · rustige zondag: ${esc(DAYS[parse(vk).getDay()].slice(0,2)+' '+parse(vk).getDate()+' '+MONTHS[parse(vk).getMonth()].slice(0,3))}`:''}`:'Rustige zondag: overdag met z\'n tweeën'}</span>
  <div><span class="pill" style="align-self:flex-start">${tp.n} aan tafel</span><span class="hint">${esc(tp.txt)}</span></div>
  <div><label class="hint" for="prepeat">Avondeten op de prepdag</label><div class="dishpick"><span>${esc(pe?pe.r.n:'Restjes uit de koelkast of diepvries')}</span><select id="prepeat" data-prepeat><option value="">Restjes uit de koelkast of diepvries</option>${pcs.map(o=>`<option value="${esc(o.r.id)}"${pe&&pe.r.id===o.r.id?' selected':''}>${esc(o.r.n)}</option>`).join('')}</select></div></div>
  <span class="hint">${pe?`${esc(pe.r.n)} wordt ${tp.n} porties groter gemaakt, voor het avondeten op de prepdag.`:'Kies een gerecht van deze week. Het wordt groter gemaakt, zodat jullie er op de prepdag vers van eten.'}</span></div>`})()}
