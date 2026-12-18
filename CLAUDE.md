@@ -58,6 +58,13 @@ Uit de brainstorm van 17 december 2026:
 - Ons huis, later: kastickets als pdf (de opslag neemt nu enkel jpg; pdf vraagt een aanpassing in schema.sql), en een melding als een garantie bijna afloopt.
 - Foto's van het gezin in de rondjes in plaats van letters: voorlopig niet, de kleurtjes werken goed (17 december 2026).
 - Weekmenu kijkt eerst in de Voorraad (genoteerd 18 december 2026): liggen er al bakjes van een vorige prepdag, dan toont een dag "Uit de koelkast/diepvries" in plaats van "Vers koken", en gaat dat gerecht niet op de boodschappenlijst of in het prepplan. Nu volgt het weekmenu enkel de gekozen prepdag.
+- Meer en eenvoudigere recepten (uitgezocht 18 december 2026, nog niet gebouwd). Steak zocht wraps en "vide" vond enkel visvide: de huidige bronnen hebben weinig Vlaamse klassiekers.
+  - Lekker van bij ons (lekkervanbijons.be, VLAM): vol-au-vent, stoemp, stoofvlees, "Steak bearnaise met frietjes". De gebruiksvoorwaarden laten linken toe en zeggen niets tegen automatisch lezen; robots.txt laat `/recepten?search=` en `/sitemap.xml` toe met 3 seconden tussen verzoeken. Nakijken bij het bouwen of de receptpagina's schema.org Recipe hebben, anders de zichtbare ingrediëntenlijst lezen.
+  - Eef Kookt Zo (eefkooktzo.nl, Nederlands, eenvoudig): opslaan voor privégebruik mag, kopiëren om te verspreiden niet; WordPress-sitemap zoals Kokerellen; crawl-delay 20.
+  - Niet toevoegen: Sofie Dumont (overnemen enkel met schriftelijke toestemming), Libelle Lekker (regels niet leesbaar), Okokorecepten (zoekpagina's verboden in robots.txt).
+  - Ons Kookboek (Ferm) staat niet online: een recept uit het eigen boek overnemen met een foto van de bladzijde (Tesseract leest de ingrediënten, zoals bij kastickets), alleen voor eigen gebruik.
+  - Zoeken: synoniemen (vide = vol-au-vent = koninginnenhapje, friet/frieten/frietjes, steak/biefstuk, stoemp/stamppot) en hele woorden eerst, zodat "vide" geen visvide meer bovenaan zet.
+  - Bewaarbaar: zoekwoord "invriezen" of "bewaren" duwt gerechten omhoog die goed bewaren (stoof, soep, saus, ovenschotel, balletjes, chili, curry, lasagne, vol-au-vent), en een label "Kan in de diepvries" bij zulke recepten.
 - "Ons fijne moment" koppelen aan de agenda.
 - "Ons fijne moment" wordt een herinneringsfeed: week per week terugkijken, en de momenten tonen op het Overzicht en in de fotolijst. (Eigen foto of stockfoto bij een moment zit er al in.)
 
