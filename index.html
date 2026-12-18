@@ -294,7 +294,7 @@ const SUGG={Keuken:['Koelkast','Diepvriezer','Vaatwasser','Oven','Microgolfoven'
  Andere:['Rookmelders','Brandblusser','Branddeken','EHBO-kit','Ladder','Gereedschapskist','Boormachine','Verlengkabels','Lampen en peertjes','Verhuisdozen','Deurbel met camera']};
 // Financiën: onze gezamenlijke pot (50/50). Elke maand storten we elk ons deel; vanaf de akte gaan de vaste woonkosten eraf;
 // aankopen uit Ons huis en gescande kastickets (na nakijken) gaan er ook af. Nooit zichtbaar op de koelkast.
-const FIN0=()=>({start:'2026-11',begin:0,inleg:{Koen:1800,Saartje:1800},stort:{},vast:[{id:'v1',n:'Hypothecaire lening',b:2089.60,vanaf:'2027-02'},{id:'v2',n:'Schuldsaldoverzekering',b:91.33,vanaf:'2027-02'},{id:'v3',n:'Brandverzekering',b:30.76,vanaf:'2027-02'}],tx:[],verhuis:'2027-07-31',doel:17000});
+const FIN0=()=>({start:'2026-12',begin:0,inleg:{Koen:1800,Saartje:1800},stort:{},vast:[{id:'v1',n:'Hypothecaire lening',b:2089.60,vanaf:'2027-02'},{id:'v2',n:'Schuldsaldoverzekering',b:91.33,vanaf:'2027-02'},{id:'v3',n:'Brandverzekering',b:30.76,vanaf:'2027-02'}],tx:[],verhuis:'2027-07-31',doel:17000});
 const HUIS0=[['a1','Wasmachine','Wasplaats'],['a2','Droogkast','Wasplaats'],['a3','Koelkast','Keuken'],['a4','Bed','Onze slaapkamer'],['a5','Zetel','Woonkamer']].map(([id,n,kamer])=>({id,n,kamer,budget:'',link:'',gekocht:''}));
 const DEF=()=>({fixes:{},weekFrom:'',mjMode:'weekend',mjWAnchor:ymd(addDays(now,(5-DOW+7)%7)),mjAnchor:ymd(addDays(now,-DOW)),mbAnchor:ymd(addDays(now,(5-DOW+7)%7)),exc:[],weeks:{},tips:{},stock:[],recipes:[],hidden:[],timers:{},prepStart:'14:00',store:'Albert Heijn',
 order:{},bring:{},extra:[],
@@ -554,6 +554,8 @@ function migrate(){
  // tweede keer: een te vroege overschakeldatum (bv. vandaag gekozen in de datumkiezer) zette Millie en Jerom al week om week
  if(!S.fixes.mj2026b){S.fixes.mj2026b=true;S.mjMode='weekend';S.mjWAnchor='2026-12-18';if(!S.weekFrom||S.weekFrom<'2027-07-01')S.weekFrom='2027-07-30'}
  if(!S.fixes.mb2026){S.fixes.mb2026=true;S.mbAnchor='2026-12-18'}
+ // pot gestart in december 2026; december is door allebei gestort (Koen, 18 december 2026)
+ if(!S.fixes.fin1){S.fixes.fin1=true;const f=fin();f.start='2026-12';delete f.stort['2026-11'];f.stort['2026-12']={...(f.stort['2026-12']||{}),Koen:+f.stort['2026-12']?.Koen||1800,Saartje:+f.stort['2026-12']?.Saartje||1800}}
  if(!Array.isArray(S.moments))S.moments=[];S.moments=S.moments.filter(m=>m&&typeof m==='object');S.moments.forEach((m,j)=>{if(!m.id)m.id='m'+String(m.d||'').replace(/-/g,'')+'-'+j});
  if(!Array.isArray(S.homework))S.homework=[];const hwOld=ymd(addDays(now,-30));S.homework=S.homework.filter(h=>h&&h.id&&(!h.done||h.done>=hwOld));
  if(!Array.isArray(S.uitjes))S.uitjes=[];
@@ -1276,28 +1278,31 @@ const inlegTot=f=>(+f.inleg.Koen||0)+(+f.inleg.Saartje||0);
 function finRegels(){const f=fin(),h=huisL().filter(x=>x.gekocht&&x.pot!==false&&+x.bedrag>0).map(x=>({id:'h'+x.id,d:x.gekocht,n:x.n,b:+x.bedrag,cat:'Ons huis',huis:true}));
  return[...h,...f.tx.filter(t=>t&&+t.b>0).map(t=>({...t,b:+t.b}))].sort((a,b)=>String(b.d).localeCompare(String(a.d)))}
 function finStand(){const f=fin(),ms=mTussen(f.start,THISM);let gestort=+f.begin||0,vast=0,uit=0,extra=0;
- ms.forEach(m=>{const s=f.stort[m]||{};['Koen','Saartje'].forEach(n=>{if(+s[n]>0)gestort+=+s[n]});vast+=vastIn(f,m)});
+ Object.entries(f.stort).forEach(([m,x])=>{if(m>=f.start&&x&&typeof x==='object')['Koen','Saartje'].forEach(n=>{if(+x[n]>0)gestort+=+x[n]})});
+ ms.forEach(m=>{vast+=vastIn(f,m)});
  finRegels().forEach(r=>{if(r.cat==='Storting')extra+=r.b;else uit+=r.b});
- const saldo=gestort+extra-vast-uit,eind=YM(f.verhuis||'2027-07-31'),nu=f.stort[THISM]||{};
- const open=['Koen','Saartje'].reduce((t,n)=>t+(+nu[n]>0?0:(+f.inleg[n]||0)),0),later=mTussen(mAdd(THISM,1),eind).reduce((t,m)=>t+inlegTot(f)-vastIn(f,m),0);
- return{saldo,gestort:gestort+extra,vast,uit,verwacht:saldo+(THISM<=eind&&THISM>=f.start?open:0)+later,eind}}
+ const saldo=gestort+extra-vast-uit,eind=YM(f.verhuis||'2027-07-31'),van=f.start>THISM?f.start:THISM;
+ const later=mTussen(van,eind).reduce((t,m)=>t+['Koen','Saartje'].reduce((u,n)=>u+(+f.stort[m]?.[n]>0?0:(+f.inleg[n]||0)),0)-(m>THISM?vastIn(f,m):0),0);
+ return{saldo,gestort:gestort+extra,vast,uit,verwacht:saldo+later,eind}}
+// De volgende maand om te storten: deze maand, of de volgende als deze maand al door allebei gestort is.
+const stortMaand=f=>{const m=f.start>THISM?f.start:THISM,klaar=x=>['Koen','Saartje'].every(n=>+f.stort[x]?.[n]>0);return klaar(m)?mAdd(m,1):m};
 let finOpen=false;document.addEventListener('toggle',e=>{if(e.target.id==='finset')finOpen=e.target.open},true);
 function vGeld(){if(!magGeld())return vThuis();const f=fin(),st=finStand(),R=finRegels(),todo=huisL().filter(x=>!x.gekocht),bud=todo.reduce((t,x)=>t+(+x.budget||0),0),zonder=todo.filter(x=>!(+x.budget>0)).length;
  const vastNu=f.vast.filter(v=>v.vanaf).reduce((t,v)=>t+(+v.b||0),0),vanaf=f.vast.map(v=>v.vanaf).filter(Boolean).sort()[0],pct=f.doel>0?Math.max(0,Math.min(100,st.saldo/f.doel*100)):0;
- const ms=mTussen(f.start,THISM).reverse(),mis=ms.filter(m=>m!==THISM&&['Koen','Saartje'].some(n=>!(+f.stort[m]?.[n]>0)));
- const knop=(m,n)=>{const v=+f.stort[m]?.[n]>0;return`<button type="button" class="${v?'':'soft'}" data-stort="${m}|${n}" aria-pressed="${v}">${v?'✓ ':''}${n} ${v?'heeft':'nog'} ${esc(euro(v?f.stort[m][n]:f.inleg[n]))} ${v?'gestort':'storten'}</button>`};
+ const sm=stortMaand(f),ms=mTussen(f.start,THISM).reverse(),mis=ms.filter(m=>m<sm&&m!==sm&&['Koen','Saartje'].some(n=>!(+f.stort[m]?.[n]>0)));
+ const knop=(m,n)=>{const v=+f.stort[m]?.[n]>0;return`<button type="button" data-stort="${m}|${n}" aria-pressed="${v}" aria-label="${n}: ${esc(euro(v?f.stort[m][n]:f.inleg[n]))} ${v?'gestort (tik om terug te zetten)':'nog storten'}"${v?'':' style="background:var(--pinkSoft);color:var(--pinkInk)"'}>${v?'✓ ':''}${n} ${v?'gestort':`· ${esc(euro(f.inleg[n]))}`}</button>`};
  const perM={};R.forEach(r=>{const m=YM(r.d);(perM[m]??=[]).push(r)});
  const rij=r=>`<div class="koop"><span class="grow"><b>${esc(r.n)}</b><br><span class="hint">${esc(datumJ(r.d))} · ${esc(r.cat||'Uitgave')}</span></span><b style="white-space:nowrap">${r.cat==='Storting'?'+ ':'− '}${esc(euro(r.b))}</b>${r.huis?'':`<button class="icon" type="button" data-delfin="${esc(r.id)}" aria-label="${esc(r.n)} verwijderen">×</button>`}</div>`;
  const na=st.verwacht-bud;
  return`<div class="grid" style="grid-template-columns:minmax(0,1fr)">
  <section class="card s"><div class="lab">Onze pot · alleen voor Koen en Saartje</div><div class="big">${esc(euro(st.saldo))}</div>
+ <div style="display:flex;flex-direction:column;gap:8px;background:var(--card);border-radius:18px;padding:12px"><b style="font:600 19px Fredoka,sans-serif">Storten · ${esc(mNaam(sm))}</b><span class="hint">Elk ${esc(euro(+f.inleg.Koen||0))}${+f.inleg.Koen===+f.inleg.Saartje?'':` (Saartje ${esc(euro(+f.inleg.Saartje||0))})`} naar de gezamenlijke rekening. Tik als het gebeurd is.</span><div class="row">${knop(sm,'Koen')}${knop(sm,'Saartje')}</div></div>
  ${f.doel>0?`<div class="bar" aria-hidden="true"><i style="width:${pct.toFixed(1)}%;background:var(--pink)"></i></div><span class="hint">${Math.round(pct)}% van ons doel van ${esc(euro(f.doel))}</span>`:''}
  <p style="margin:0;font-weight:700">Verwacht tegen de verhuis (${esc(datumJ(f.verhuis||'2027-07-31'))}): ± ${esc(euro(st.verwacht))}</p>
  <span class="hint">Gestort ${esc(euro(st.gestort))} · vaste kosten ${esc(euro(st.vast))} · uitgaven ${esc(euro(st.uit))}</span></section>
- <section class="card y"><h2>Storten · ${esc(mNaam(THISM))}</h2><p style="margin:0">Elk ${esc(euro(+f.inleg.Koen||0))}${+f.inleg.Koen===+f.inleg.Saartje?'':` (Saartje ${esc(euro(+f.inleg.Saartje||0))})`} naar de gezamenlijke rekening. Tik als het gebeurd is.</p>
- ${THISM>=f.start?`<div class="row">${knop(THISM,'Koen')}${knop(THISM,'Saartje')}</div>`:`<p class="hint" style="margin:0">De pot start in ${esc(mNaam(f.start))}.</p>`}
+ ${mis.length||vastNu?`<section class="card y"><h2>Vaste kosten en stortingen</h2>`:''}
  ${mis.length?`<div class="cat"><span>Nog niet aangeduid</span></div>${mis.slice(0,6).map(m=>`<div class="row" style="align-items:center"><b style="min-width:120px">${esc(mNaam(m))}</b>${['Koen','Saartje'].filter(n=>!(+f.stort[m]?.[n]>0)).map(n=>knop(m,n)).join('')}</div>`).join('')}`:''}
- ${vastNu?`<p style="margin:0"><b>Vaste woonkosten: ${esc(euro(vastNu))} per maand</b>, dus elk ${esc(euro(vastNu/2))}${vanaf?`, ${vanaf<=THISM?'sinds':'vanaf'} ${esc(mNaam(vanaf))}`:''}. Die gaan elke maand vanzelf van de pot af.</p>`:''}</section>
+ ${vastNu?`<p style="margin:0"><b>Vaste woonkosten: ${esc(euro(vastNu))} per maand</b>, dus elk ${esc(euro(vastNu/2))}${vanaf?`, ${vanaf<=THISM?'sinds':'vanaf'} ${esc(mNaam(vanaf))}`:''}. Die gaan elke maand vanzelf van de pot af.</p>`:''}${mis.length||vastNu?'</section>':''}
  <section class="card m"><h2>Ons huis</h2>
  <p style="margin:0">Nog te kopen: <b>${todo.length} ${todo.length===1?'ding':'dingen'}</b>${bud?`, samen ± <b>${esc(euro(bud))}</b>`:''}${zonder?` <span class="hint">(${zonder} nog zonder prijs)</span>`:''}.</p>
  ${bud?`<p style="margin:0;font-weight:800" class="${na<0?'warn':''}">${na<0?`Dat is ± ${esc(euro(-na))} meer dan we tegen de verhuis verwachten.`:`Na alles op de lijst blijft er ± ${esc(euro(na))} over.`}</p>`:''}
