@@ -17,7 +17,7 @@ self.addEventListener('push', e => {
   try { d = e.data ? e.data.json() : {}; } catch (x) { d = {}; }
   const url = typeof d.url === 'string' && d.url.startsWith('/') ? d.url : '/';
   e.waitUntil(self.registration.showNotification(String(d.titel || 'Hartjesheuvel'), {
-    body: String(d.tekst || ''), icon: '/icons/hh-192.png', data: { url }, tag: d.tag || undefined
+    body: String(d.tekst || ''), icon: '/icons/hh-melding-192.png', badge: '/icons/hh-melding-badge-96.png', data: { url }, tag: d.tag || undefined
   }));
 });
 self.addEventListener('notificationclick', e => {
