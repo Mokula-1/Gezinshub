@@ -31,6 +31,7 @@ header{padding-block:20px 8px}
 nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:10px}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:6}
 .tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+#app{overflow-x:clip}@keyframes vl{from{transform:translateX(36px);opacity:.35}to{transform:none;opacity:1}}@keyframes vr{from{transform:translateX(-36px);opacity:.35}to{transform:none;opacity:1}}#main.vl{animation:vl .24s ease-out}#main.vr{animation:vr .24s ease-out}@media (prefers-reduced-motion:reduce){#main.vl,#main.vr{animation:none}}
 .tabs a{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;background:var(--card);color:var(--ink);text-decoration:none;font-weight:800;font-size:15px;border:2px solid var(--line)}
 .tabs a[aria-current=page]{background:var(--pink);color:#fff;border-color:var(--pink)}
 main{padding-block:12px 48px}
@@ -808,7 +809,7 @@ function vIdee(){
  <section class="card l"><h2>Zelf iets gevonden?</h2><form class="row" data-form="link"><label class="hint" for="lnk" style="flex-basis:100%">Plak de link van een recept</label><input id="lnk" type="url" inputmode="url" autocomplete="off" value="${esc(idee.link)}" placeholder="https://…"><button type="submit">Ophalen</button></form>
  ${idee.err?`<p class="hint warn" role="alert" style="margin:0">${esc(idee.err)}</p><button type="button" class="ghost" data-act="selfidee" style="align-self:flex-start">Zelf invullen</button>`:''}</section>`}
 const SUBS=[['menu','Weekmenu',vMenu],['boodschappen','Boodschappen',vBood],['ideeen','Ideeën',vIdee],['prep','Prepdag',vPrep],['voorraad','Voorraad',vStock],['recepten','Recepten',vRecepten]];
-function vEten(){const s=SUBS.find(x=>x[0]===sub)||SUBS[0];return `<div class="grid" style="grid-template-columns:minmax(0,1fr)"><div class="stores" role="group" aria-label="Eten">${SUBS.map(([k,t])=>`<button type="button" data-sub="${k}" aria-pressed="${s[0]===k}">${t}</button>`).join('')}</div>${s[2]()}</div>`}
+function vEten(){const s=SUBS.find(x=>x[0]===sub)||SUBS[0];return `<div class="grid" style="grid-template-columns:minmax(0,1fr)"><div class="stores subnav" role="group" aria-label="Eten">${SUBS.map(([k,t])=>`<button type="button" data-sub="${k}" aria-pressed="${s[0]===k}">${t}</button>`).join('')}</div>${s[2]()}</div>`}
 
 // Onderaan het scherm: lopende kooktimers en "ongedaan maken"
 let audio=null;const rang=new Set();
@@ -1312,6 +1313,25 @@ function vWissel(){
  ${S.notes.map((n,j)=>`<div class="note"><div class="lab">${esc(nice(parse(n.d)))}</div>${esc(n.t)}<div class="row" style="margin-top:8px"><button class="soft" type="button" data-copy="${j}">Kopieer voor de andere ouder</button><button class="icon" type="button" data-deln="${j}" aria-label="Notitie verwijderen">×</button></div></div>`).join('')}
  <p class="hint" role="status" id="copied"></p></section></div>`}
 
+// ---------- Vegen op de gsm ----------
+// Over de pagina vegen = vorig of volgend tabblad. Over de rij Weekmenu · Boodschappen · … in Eten = vorig of volgend subtabblad.
+// Niet op de koelkast, niet op de kaart, de kalender, tekenvlakken, velden of iets dat zelf zijwaarts scrollt.
+let veegNa=0;
+function veeg(dir){const m=$('#main');m.classList.remove('vl','vr');void m.offsetWidth;m.classList.add(dir>0?'vl':'vr');setTimeout(()=>m.classList.remove('vl','vr'),300)}
+function tabZicht(){const T=$('#tabs'),a=T?.querySelector('[aria-current]');if(a&&T.scrollWidth>T.clientWidth)T.scrollLeft=a.offsetLeft-T.offsetLeft-(T.clientWidth-a.offsetWidth)/2}
+(()=>{let t0=null;
+ const magVegen=()=>!isFridge()&&matchMedia('(pointer:coarse)').matches&&innerWidth<=900;
+ const blok=el=>{for(let e=el;e&&e!==document.body;e=e.parentElement){if(e.matches?.('input,textarea,select,canvas,.kaart,.month,#tabs,dialog,[data-noswipe]'))return true;if(e.scrollWidth>e.clientWidth+4&&/(auto|scroll)/.test(getComputedStyle(e).overflowX))return true}return false};
+ addEventListener('touchstart',e=>{t0=null;if(e.touches.length!==1||!magVegen()||!$('#frame').hidden||$('#ask').open)return;const el=e.target;if(!el.closest?.('#main'))return;const rij=el.closest('.subnav');if(!rij&&blok(el))return;const p=e.touches[0];t0={x:p.clientX,y:p.clientY,t:Date.now(),sub:!!rij}},{passive:true});
+ addEventListener('touchmove',e=>{if(t0&&e.touches.length>1)t0=null},{passive:true});
+ addEventListener('touchcancel',()=>{t0=null},{passive:true});
+ addEventListener('touchend',e=>{if(!t0)return;const p=e.changedTouches[0],dx=p.clientX-t0.x,dy=p.clientY-t0.y,s=t0;t0=null;
+  if(Date.now()-s.t>700||Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.8)return;
+  const dir=dx<0?1:-1;
+  if(s.sub&&view()==='eten'){const i=SUBS.findIndex(x=>x[0]===sub),j=i+dir;if(i<0||j<0||j>=SUBS.length)return;sub=SUBS[j][0];if(sub==='ideeen')idee.r=null;veegNa=dir;render();return}
+  const T=tabsZicht(),i=T.findIndex(x=>x[0]===view()),j=i+dir;if(i<0||j<0||j>=T.length)return;veegNa=dir;location.hash=T[j][0]},{passive:true});
+})();
+
 // ---------- Financiën ----------
 const fin=()=>{if(!S.fin||typeof S.fin!=='object')S.fin=FIN0();const f=S.fin;if(!f.inleg||typeof f.inleg!=='object')f.inleg={Koen:1800,Saartje:1800};if(!f.stort||typeof f.stort!=='object')f.stort={};if(!Array.isArray(f.vast))f.vast=[];if(!Array.isArray(f.tx))f.tx=[];return f};
 const YM=ds=>String(ds).slice(0,7),THISM=YM(TODAY);
@@ -1439,7 +1459,7 @@ function render(){
  if(v==='eten'&&location.hash!=='#eten/'+sub)history.replaceState(null,'','#eten/'+sub);
  if(v==='thuis'&&location.hash==='#thuis/liefjes'){history.replaceState(null,'','#thuis');setTimeout(()=>$('.liefjes')?.scrollIntoView({block:'start',behavior:'smooth'}),80)}
  $('#tabs').innerHTML=tabsZicht().map(([k,t])=>`<a href="#${k}"${k===v?' aria-current="page"':''}>${t}</a>`).join('');
- const fid=document.activeElement?.id;$("#main").innerHTML=VIEWS[v]();if(fid)document.getElementById(fid)?.focus({preventScroll:true});mountCanvas();vecKaart();dock();save();if(v==='eten'&&sub==='ideeen')wantTips()}
+ const fid=document.activeElement?.id;$("#main").innerHTML=VIEWS[v]();if(fid)document.getElementById(fid)?.focus({preventScroll:true});mountCanvas();vecKaart();dock();save();tabZicht();if(veegNa){veeg(veegNa);veegNa=0}if(v==='eten'&&sub==='ideeen')wantTips()}
 
 function newMenu(all){const w=wk(),prev=JSON.stringify(w),was=JSON.parse(prev).menu,m=plan,old=S.weeks[ymd(addDays(parse(m),-7))]?.menu||[];
  const free=i=>!w.eaten[i]&&dayOf(m,i)>=TODAY;
