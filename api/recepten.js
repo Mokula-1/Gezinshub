@@ -2,6 +2,7 @@
 //   ?lijst=1                  alle recepten van Leuke Recepten (alleen de namen uit het webadres)
 //   ?lijst=2                  hetzelfde voor alle bronnen samen, om in te zoeken
 //   ?week=2026-12-14&ronde=0  acht hoofdgerechten voor die week, altijd dezelfde voor dezelfde week en ronde
+//   ?zoek=vol-au-vent&zoek=frietjes  zoeken bij Lekker van bij ons en Eef Kookt Zo (één vraag per zoekterm)
 //   ?url=https://...          één recept ophalen
 // Bronnen: Leuke Recepten laat kopiëren voor eigen gebruik toe. Kokerellen en Voedzaam & Snel verbieden het nergens (nagekeken op 17 december 2026). Toon daarom altijd een link naar het recept, geen bereidingstekst.
 const https=require('https'),net=require('net'),dns=require('dns'),zlib=require('zlib'),crypto=require('crypto');
@@ -63,8 +64,18 @@ function receptUit(html){
   const st=[d];while(st.length){const x=st.pop();if(Array.isArray(x))st.push(...x);else if(x&&typeof x==='object'){if(lijst(x['@type']).includes('Recipe'))return x;st.push(...Object.values(x).filter(v=>v&&typeof v==='object'))}}}
  return null}
 const sleutel=url=>{const m=url.match(RECEPT);return m?'lr-'+decodeURIComponent(m[1]).toLowerCase():'web-'+crypto.createHash('sha1').update(url).digest('hex').slice(0,14)};
+// Sommige sites (zoals Lekker van bij ons) hebben geen schema.org Recipe: lees dan de zichtbare lijst onder "Ingrediënten".
+function receptHtml(html){
+ const meta=p=>tekst((html.match(new RegExp(`<meta[^>]+property=["']og:${p}["'][^>]*content=["']([^"']*)`,'i'))||[])[1]);
+ const h1=html.search(/<h1[\s>]/i),n=tekst((html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i)||[])[1])||meta('title');
+ const na=html.slice(Math.max(0,h1)),i=na.search(/>\s*Ingredi(?:ë|&euml;|&#235;|e)nten\b/i);if(!n||i<0)return null;
+ let stuk=na.slice(i,i+80000);const eind=stuk.search(/>\s*(?:Bereiding|Werkwijze|Zo maak je)/i);if(eind>0)stuk=stuk.slice(0,eind);
+ const ing=[...stuk.matchAll(/<li[^>]*>([\s\S]*?)<\/li>/gi)].map(m=>tekst(m[1])).filter(s=>s&&s.length<120);if(!ing.length)return null;
+ const kop=tekst(na.slice(0,i)),pers=(kop.match(/(\d+)\s*(?:personen|pers\.?|porties)/i)||[])[1],min=(kop.match(/(\d+)\s*min/i)||[])[1];
+ return{name:n,recipeIngredient:ing,image:meta('image'),recipeYield:pers||'4',totalTime:min?`PT${min}M`:''}}
 async function recept(adres){
- const {url,t}=await haal(adres),x=receptUit(t);if(!x)throw new Fout('geen-recept',422);
+ let h='';try{h=new URL(adres).hostname}catch(e){}if(!await beurt(h,25000))throw new Fout('traag',503);
+ const {url,t}=await haal(adres),x=receptUit(t)||receptHtml(t);if(!x)throw new Fout('geen-recept',422);
  const i=lijst(x.recipeIngredient).map(regel).filter(Boolean).slice(0,40),n=tekst(x.name).slice(0,90);if(!n||!i.length)throw new Fout('geen-recept',422);
  const foto=lijst(x.image).map(f=>typeof f==='string'?f:f?.url).find(f=>/^https:\/\//.test(f||''))||'';
  const aantal=(lijst(x.recipeYield).map(String).join(' ').match(/\d+/g)||[]).map(Number).find(q=>q>0&&q<=20)||4;
@@ -88,6 +99,25 @@ async function extra({naam,basis}){
  const uit=new Set(),kaarten=[...(await haal(basis+'sitemap_index.xml')).t.matchAll(/<loc>\s*([^<\s]+)/g)].map(m=>m[1]).filter(u=>u.startsWith(basis)&&/\/post-sitemap\d*\.xml$/.test(u)).slice(0,6);
  for(const k of await Promise.all(kaarten.map(k=>haal(k,12e6))))for(const m of k.t.matchAll(/<loc>\s*([^<\s]+)/g)){const s=m[1].startsWith(basis)?m[1].slice(basis.length).replace(/\/$/,''):'';if(/^[a-z0-9%-]+$/i.test(s)&&!ARTIKEL.test(s))uit.add(s)}
  if(!uit.size)throw new Fout('bron',502);const x={naam,basis,items:[...uit]};extraOp[naam]={t:Date.now(),x};return x}
+// Zoeken op de site zelf, één vraag per zoekopdracht: deze sites zijn te groot of te traag om hun hele lijst op te halen.
+// Lekker van bij ons (VLAM): robots.txt laat /recepten?search= toe met 3 seconden tussen verzoeken; linken mag (gebruiksvoorwaarden, nagekeken 18 december 2026).
+// Eef Kookt Zo: opslaan voor privégebruik mag; robots.txt vraagt 20 seconden tussen verzoeken. We houden ons aan die wachttijd.
+const WACHT={'www.lekkervanbijons.be':3100,'www.eefkooktzo.nl':20500},laatst={};
+async function beurt(host,max=4000){const w=WACHT[host];if(!w)return true;const nu=Date.now(),vrij=(laatst[host]||0)+w;
+ if(vrij-nu>max)return false;laatst[host]=Math.max(nu,vrij);if(vrij>nu)await new Promise(r=>setTimeout(r,vrij-nu));return true}
+const LVBO='https://www.lekkervanbijons.be/recepten/',EEF='https://www.eefkooktzo.nl/';
+async function lvbo(q){if(!await beurt('www.lekkervanbijons.be',7000))return[];
+ const {t}=await haal(LVBO.slice(0,-1)+'?search='+encodeURIComponent(q),3e6),uit=new Set();
+ for(const m of t.matchAll(/href=["'](?:https:\/\/www\.lekkervanbijons\.be)?\/recepten\/([a-z0-9][a-z0-9-]*)["'?#]/gi))uit.add(m[1].toLowerCase());
+ return[...uit].filter(s=>!/^(?:thema|seizoen|categorie|zoeken|alle)/.test(s)).slice(0,30)}
+async function eef(q){if(!await beurt('www.eefkooktzo.nl',0))return null;
+ const {t}=await haal(EEF+'wp-json/wp/v2/posts?per_page=20&_fields=link&search='+encodeURIComponent(q),2e6);let l;try{l=JSON.parse(t)}catch(e){return[]}
+ return lijst(l).map(x=>String(x?.link||'')).filter(u=>u.startsWith(EEF)).map(u=>u.slice(EEF.length).replace(/\/$/,'')).filter(s=>/^[a-z0-9%-]+$/i.test(s)&&!ARTIKEL.test(s))}
+async function zoekSites(qs){
+ const lv=new Set();let deel=false;
+ for(const q of qs){try{(await lvbo(q)).forEach(s=>lv.add(s))}catch(e){deel=true}}
+ let e=null;try{e=await eef(qs[0])}catch(x){}if(e===null)deel=true;
+ return{bronnen:[{naam:'Lekker van bij ons',basis:LVBO,kaal:true,items:[...lv]},{naam:'Eef Kookt Zo',basis:EEF,items:e||[]}].filter(b=>b.items.length),deel}}
 // Valt één site uit, dan blijft zoeken in de andere werken; 'deel' zegt dat de lijst niet volledig is.
 async function bronnen(){
  const l=await Promise.allSettled([alle().then(items=>({naam:'Leuke Recepten',basis:BRON+'/recepten/',items})),...EXTRA.map(extra)]),ok=l.filter(x=>x.status==='fulfilled').map(x=>x.value);
@@ -115,9 +145,10 @@ module.exports=async(req,res)=>{
   if(!await lid(req))return stuur(401,{fout:'login'});
   const q=new URL(req.url,'http://x').searchParams;
   if(q.get('lijst')==='2')return stuur(200,await bronnen());
+  if(q.has('zoek')){const qs=q.getAll('zoek').map(x=>x.replace(/[^\p{L}\p{N} '-]/gu,' ').replace(/\s+/g,' ').trim().slice(0,60)).filter(Boolean).slice(0,3);if(!qs.length)return stuur(400,{fout:'vraag'});return stuur(200,await zoekSites(qs))}
   if(q.has('lijst'))return stuur(200,{items:await alle()});
   if(q.has('week')){const w=q.get('week'),r=Math.min(20,Math.max(0,parseInt(q.get('ronde'))||0));if(!/^\d{4}-\d\d-\d\d$/.test(w))return stuur(400,{fout:'week'});return stuur(200,{items:await week(w,r)})}
   if(q.has('url'))return stuur(200,{item:await recept(q.get('url'))});
   stuur(400,{fout:'vraag'});
  }catch(e){if(!(e instanceof Fout))console.error(e);stuur(e.status||502,{fout:e instanceof Fout?e.message:'bron'})}};
-module.exports.test={bronnen,regel,recept,week,alle,haal,lid};
+module.exports.test={zoekSites,receptHtml,beurt,bronnen,regel,recept,week,alle,haal,lid};
