@@ -5,6 +5,7 @@
     "api/afvalmelding.js": { "maxDuration": 60 }
   },
   "crons": [
-    { "path": "/api/afvalmelding", "schedule": "0 18 * * *" }
+    { "path": "/api/afvalmelding", "schedule": "0 15 * * *" },
+    { "path": "/api/afvalmelding", "schedule": "0 16 * * *" }
   ]
 }

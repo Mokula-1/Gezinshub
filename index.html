@@ -700,7 +700,7 @@ function afvalInst(){const a=afvalA(),c=afvalC(),kom=(c?.items||[]).filter(i=>i.
  <div class="fset"><label><span>Gemeente</span><input data-afval="gemeente" value="${esc(a.gemeente)}" autocomplete="off"></label><label><span>Straat</span><input data-afval="straat" value="${esc(a.straat)}" autocomplete="off"></label>
  <label><span>Huisnummer</span><input data-afval="nr" inputmode="numeric" value="${esc(a.nr)}"></label><label><span>Bus (optioneel)</span><input data-afval="bus" value="${esc(a.bus)}"></label>
  <label class="breed"><span>Tonen vanaf (optioneel)</span><input type="date" data-afval="vanaf" value="${esc(a.vanaf)}"></label></div>
- <label class="chk"><input type="checkbox" data-afval="meld"${S.afval?.meld!==false?' checked':''}><span>Melding de avond ervoor (tussen 19 en 20u)</span></label>
+ <label class="chk"><input type="checkbox" data-afval="meld"${S.afval?.meld!==false?' checked':''}><span>Melding de dag ervoor (tussen 17 en 18u)</span></label>
  <button type="button" class="soft" data-act="afvaltest" style="align-self:flex-start"${afvalBezig?' disabled':''}>${afvalBezig?'Bezig…':'Ophaaldagen nakijken'}</button>
  ${c?.err?`<p class="hint warn" role="alert" style="margin:0">${esc(AFOUT[c.err]||'Limburg.net is momenteel niet bereikbaar. Probeer het later opnieuw.')}</p>`:c?(dagen.length?`<ul class="list">${dagen.map(d=>`<li><span><b>${esc(nice(parse(d)))}</b> · ${esc(enLijst(afvalOp(d)))}</span></li>`).join('')}</ul>`:'<p class="hint" style="margin:0">Geen ophalingen gevonden in de komende drie maanden.</p>'):''}
  ${a.vanaf&&a.vanaf>TODAY?`<p class="hint" style="margin:0">Op het Overzicht vanaf ${esc(nice(parse(a.vanaf)))} ${a.vanaf.slice(0,4)}.</p>`:''}</section>`}

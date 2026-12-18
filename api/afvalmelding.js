@@ -1,10 +1,11 @@
-// Elke avond (Vercel Cron, zie vercel.json): staat er morgen afval op de kalender van Limburg.net, dan krijgen de gsm's
+// Elke dag tussen 17 en 18u (Vercel Cron, zie vercel.json): staat er morgen afval op de kalender van Limburg.net, dan krijgen de gsm's
 // met meldingen aan "🗑️ Vanavond buitenzetten: PMD en Papier". Zonder pakketten en zonder kosten.
 // Vercel stuurt bij een geplande oproep zelf "Authorization: Bearer <CRON_SECRET>". Hetzelfde geheim staat in Supabase (hub_secrets,
 // zie supabase/schema.sql) en geeft via de RPC's afval_targets en cron_forget toegang tot enkel wat hiervoor nodig is.
 global.window=global.window||{};require('../config.js');
 const CFG=global.window.HUB_CONFIG||{};
 const afval=require('./afval.js').test,push=require('./push.js').test;
+const UUR=17; // melding tussen 17 en 18u: vroeg genoeg om het afval nog bij daglicht buiten te zetten
 
 async function rpc(naam,body){const r=await fetch(CFG.supabaseUrl+'/rest/v1/rpc/'+naam,{method:'POST',headers:{apikey:CFG.supabaseAnonKey,'content-type':'application/json'},body:JSON.stringify(body)});
  if(!r.ok)throw Object.assign(new Error('supabase'),{status:r.status});const t=await r.text();return t?JSON.parse(t):null}
@@ -29,5 +30,8 @@ module.exports=async(req,res)=>{
  const stuur=(code,x)=>{res.statusCode=code;res.setHeader('content-type','application/json; charset=utf-8');res.setHeader('cache-control','no-store');res.end(JSON.stringify(x))};
  const geheim=process.env.CRON_SECRET||'';
  if(geheim.length<32||(req.headers.authorization||'')!=='Bearer '+geheim)return stuur(401,{fout:'geen-toegang'});
+ // Twee geplande oproepen (15 en 16u UTC, zie vercel.json): enkel die van 17u Belgische tijd stuurt iets, zomer en winter.
+ const uur=+new Date().toLocaleString('en-GB',{timeZone:'Europe/Brussels',hour:'2-digit',hour12:false});
+ if(uur!==UUR)return stuur(200,{overgeslagen:'uur',uur});
  try{stuur(200,await ronde(geheim))}catch(e){console.error(e);stuur(500,{fout:'fout'})}};
 module.exports.test={ronde,morgen};
