@@ -701,6 +701,7 @@ function afvalInst(){const a=afvalA(),c=afvalC(),kom=(c?.items||[]).filter(i=>i.
  <label><span>Huisnummer</span><input data-afval="nr" inputmode="numeric" value="${esc(a.nr)}"></label><label><span>Bus (optioneel)</span><input data-afval="bus" value="${esc(a.bus)}"></label>
  <label class="breed"><span>Tonen vanaf (optioneel)</span><input type="date" data-afval="vanaf" value="${esc(a.vanaf)}"></label></div>
  <label class="chk"><input type="checkbox" data-afval="meld"${S.afval?.meld!==false?' checked':''}><span>Melding de dag ervoor (tussen 17 en 18u)</span></label>
+ ${SB?`<button type="button" class="soft" data-act="afvalmeldtest" style="align-self:flex-start">Testmelding afval</button>${afvalTestTxt?`<p class="hint" role="status" style="margin:0">${esc(afvalTestTxt)}</p>`:''}`:''}
  <button type="button" class="soft" data-act="afvaltest" style="align-self:flex-start"${afvalBezig?' disabled':''}>${afvalBezig?'Bezig…':'Ophaaldagen nakijken'}</button>
  ${c?.err?`<p class="hint warn" role="alert" style="margin:0">${esc(AFOUT[c.err]||'Limburg.net is momenteel niet bereikbaar. Probeer het later opnieuw.')}</p>`:c?(dagen.length?`<ul class="list">${dagen.map(d=>`<li><span><b>${esc(nice(parse(d)))}</b> · ${esc(enLijst(afvalOp(d)))}</span></li>`).join('')}</ul>`:'<p class="hint" style="margin:0">Geen ophalingen gevonden in de komende drie maanden.</p>'):''}
  ${a.vanaf&&a.vanaf>TODAY?`<p class="hint" style="margin:0">Op het Overzicht vanaf ${esc(nice(parse(a.vanaf)))} ${a.vanaf.slice(0,4)}.</p>`:''}</section>`}
@@ -1327,10 +1328,13 @@ async function pushAan(){pushErr='';try{if(await Notification.requestPermission(
  const j=sub.toJSON(),{error}=await SB.from('push_subs').upsert({endpoint:j.endpoint,household_id:HH.id,p256dh:j.keys.p256dh,auth:j.keys.auth,user_id:ME.id},{onConflict:'endpoint'});if(error)throw error;pushOn=true;try{localStorage.setItem(PUSHK,'aan')}catch(x){}}
  catch(e){pushOn=false;pushErr=/push_subs|relation|schema cache|PGRST/i.test(String(e?.message||e?.code||''))?'Meldingen werken pas als Koen de nieuwe SQL uitvoert in Supabase.':'Meldingen konden niet aangezet worden. Is de hub als app geïnstalleerd?'}render()}
 async function pushUit(){try{localStorage.setItem(PUSHK,'uit')}catch(x){}try{const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();if(sub){await SB.from('push_subs').delete().eq('endpoint',sub.endpoint);await sub.unsubscribe()}}catch(e){}pushOn=false;pushErr='';render()}
-async function testMelding(){pushTest='Testmelding versturen…';render();try{const {data}=await SB.auth.getSession(),t=data?.session?.access_token;
- const r=await fetch('/api/push',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+t},body:JSON.stringify({zelf:true,titel:'Testmelding 🎉',tekst:'Als je dit ziet, werken de meldingen op deze gsm.',url:'/#instellingen'})}),j=await r.json().catch(()=>({}));
- pushTest=r.status===503?'De geheime sleutel staat nog niet in Vercel (VAPID_PRIVATE_KEY), of de hub is nog niet opnieuw gedeployed.':r.status===401?'Log opnieuw in en probeer het opnieuw.':!r.ok?'Versturen mislukt. Voer de nieuwe SQL uit in Supabase en probeer opnieuw.':j.verstuurd?'Verstuurd. De melding komt zo binnen.':j.adressen?'De pushdienst weigerde de melding. Zet meldingen uit en weer aan, en probeer opnieuw.':'Geen gsm gevonden om naartoe te sturen. Zet meldingen uit en weer aan.'}
- catch(e){pushTest='Versturen mislukt. Controleer de verbinding.'}render()}
+async function testMelding(m){const zet=v=>{if(m)afvalTestTxt=v;else pushTest=v};zet('Testmelding versturen…');render();try{const {data}=await SB.auth.getSession(),t=data?.session?.access_token;
+ const r=await fetch('/api/push',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+t},body:JSON.stringify({zelf:true,...(m||{titel:'Testmelding 🎉',tekst:'Als je dit ziet, werken de meldingen op deze gsm.',url:'/#instellingen'})})}),j=await r.json().catch(()=>({}));
+ zet(r.status===503?'De geheime sleutel staat nog niet in Vercel (VAPID_PRIVATE_KEY), of de hub is nog niet opnieuw gedeployed.':r.status===401?'Log opnieuw in en probeer het opnieuw.':!r.ok?'Versturen mislukt. Voer de nieuwe SQL uit in Supabase en probeer opnieuw.':j.verstuurd?'Verstuurd. De melding komt zo binnen.':j.adressen?'De pushdienst weigerde de melding. Zet meldingen uit en weer aan, en probeer opnieuw.':'Geen gsm gevonden om naartoe te sturen. Zet meldingen aan in Instellingen.')}
+ catch(e){zet('Versturen mislukt. Controleer de verbinding.')}render()}
+// Testmelding voor het afval: dezelfde melding als 's avonds, met de volgende ophaling (enkel naar je eigen gsm).
+let afvalTestTxt='';
+function afvalTestMeld(){const vol=(afvalC()?.items||[]).find(i=>i.d>TODAY),wat=vol?enLijst([...new Set(afvalOp(vol.d))]):'Pmd en Papier';testMelding({titel:'🗑️ Vanavond buitenzetten',tekst:wat,url:'/#thuis',tag:'afval'})}
 // Een melding sturen naar de ander (of alle andere gezinsleden). url = de plek in de app, bv. '/#thuis/liefjes'. Ook bruikbaar voor latere meldingen.
 // Humeur gewijzigd: na 8 seconden één melding naar de ander met het laatst gekozen humeur (wie snel wisselt, stuurt er maar één).
 let moodT=null;function moodMeld(n){clearTimeout(moodT);moodT=setTimeout(()=>{const k=S.mood?.[n]?.m,mo=MOODS.find(x=>x[0]===k);if(!mo)return;meld(ander(n),`${n}: ${mo[1]} ${mo[2]}`,`Nieuw humeur van ${n}. Tik om te kijken.`,'/#thuis/liefjes','mood')},8000)}
@@ -1677,6 +1681,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(d.act==='momfilex'){momFile=null;momTekst=$('#moment')?.value||'';momSamen=!!$('#momsamen')?.checked;render();return}
  if(d.samen){const m=momOf(d.samen);if(m){if(m.samen)delete m.samen;else m.samen=true;render()}return}
  if(d.act==='afvaltest'){afvalLaad(true);return}
+ if(d.act==='afvalmeldtest'){afvalTestMeld();return}
  if(d.act==='boncancel'){bon=null;render();return}
  if(d.act==='bonsave'){if(!bon)return;const w=WINKELS.includes($('#bonw')?.value)?$('#bonw').value:S.store,day=TODAY,voor=JSON.stringify(S.prijzen);if(!S.prijzen[w])S.prijzen[w]={};
   bon.lijnen.forEach((x,j)=>{const on=$(`[data-bonon="${j}"]`)?.checked,n=($(`[data-bonn="${j}"]`)?.value||'').trim().slice(0,60),p=parseFloat(($(`[data-bonp="${j}"]`)?.value||'').replace(',','.'));if(!on||!n||!(p>0&&p<500))return;const k=norm(n)||n.toLowerCase();S.prijzen[w][k]={n,p:Math.round(p*100)/100,d:day}});
