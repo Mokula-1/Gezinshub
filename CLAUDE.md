@@ -80,6 +80,20 @@ Uit de doorlichting van 18 december 2026 (op vraag van Koen; eerst 1–5):
 12. Opruimen: ongebruikte sleutels (`stars`, `chores`, `menu`/`checked` na migratie), oude `weeks` en `memos` archiveren zodat elke opslag klein blijft.
 13. `index.html` (277 KB) opsplitsen in losse scriptbestanden per tabblad, zonder bouwstap (geen haast).
 
+Nieuwe ideeën van Claude, op de roadmap gezet door Koen (18 december 2026; favorieten: verhuislijst, weekoverleg, avonden zonder kinderen):
+- Verhuislijst met aftellen naar eind juli (gemeente, school, bank, verzekeringen, energie en internet, Groeipakket, post doorsturen), per maand en met wie het doet.
+- Onderhoudskalender voor het huis (verwarmingsketel, rookmelders, zonnepanelen, dakgoten) met meldingen via de dagelijkse oproep.
+- Weekoverleg op zondag: één scherm met de komende week (thuis, menu, afspraken, wissels, afval, verjaardagen).
+- Vlaamse schoolvakanties vanzelf in de agenda; pedagogische studiedagen één keer invullen.
+- Avonden zonder kinderen tonen (uit de regelingen) met een uitje uit "Wij twee".
+- Meegeeflijst vult zich met hobby's in de week bij de andere ouder (zwemles → zwemzak).
+- Terugkerende klusjes voor de volwassenen, zonder punten: wie het oppakt, tikt erop.
+- Verjaardagen en cadeau-ideeën per persoon, melding een week op voorhand.
+- Ochtend- en avondroutine met grote prentjes op de koelkast, zelf aftikken zonder sterren.
+- Duimpje na het eten: lievelingsgerechten eerst bij Ideeën.
+- Snelkoppelingen op het app-icoon (`shortcuts` in `manifest.webmanifest`): Boodschappen, Ik mis je, Fijn moment.
+- Oppasblad: bedtijden, eten en telefoonnummers op één pagina.
+
 Gedaan op 18 december 2026: melding de avond voor de afvalophaling, volgorde van Eten (Prepdag, Ideeën, Weekmenu, Boodschappen, Voorraad), wisseltegel met elk kind, Maybelle blijvend juist op het Overzicht (uitzonderingsformulier zonder vooraf ingevulde datum), meldingen blijven aan, knop "Ik mis je", melding bij een nieuwe foto, fijne moment met foto in één keer bewaren en daarna onder Eerder, dagen samen enkel bij foto's van ons twee (♥), afvalophaling van Limburg.net op het Overzicht en in de fotolijst, rustigere fotolijst met dagen samen op de dag van de foto, meer en eenvoudigere recepten (Lekker van bij ons, Eef Kookt Zo, synoniemen, "invriezen"), boodschappenlijst netjes op één lijn (vinkje, naam + hoeveelheid, "voor …", prijs, vergrootglas zonder achtergrond; klassen `.glist`/`.gi`), nieuw blok "Niet vergeten mee te nemen", slimmere hoeveelheden in `groceries()` (`eiDeel`: eigeel/eiwit/ei → eieren per doosje van 6, per recept het maximum van geel en wit; `koop()`: citroensap/rasp → citroenen, teentjes → bol knoflook, takjes → bosje, snufje → zonder hoeveelheid), en een naam die enkel een eenheid is (`kaal()`, bv. "Zak") wordt nooit getoond of gezocht: de lijst vraagt "welk product?" en past het recept aan.
 
 Gedaan op 17 december 2026: nieuwe namen van de tabbladen (Boodschappen in Eten), foto's bij fijne momenten, huiswerk, ideeën in Samen, tabblad Uitjes, tabblad Ons huis met kastickets, Liefjes-kaart (dagen samen, humeur, afstand, berichtjes getypt of getekend, melding bij een nieuw berichtje), eigen foto's in de fotolijst, koelkast naar de fotolijst na 5 minuten.
