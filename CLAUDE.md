@@ -65,6 +65,21 @@ Uit de brainstorm van 17 december 2026:
 - "Ons fijne moment" koppelen aan de agenda.
 - "Ons fijne moment" wordt een herinneringsfeed: week per week terugkijken, en de momenten tonen op het Overzicht en in de fotolijst. (Eigen foto of stockfoto bij een moment zit er al in.)
 
+Uit de doorlichting van 18 december 2026 (op vraag van Koen; eerst 1–5):
+1. Back-up: vorige versies van elke rij in `hub_docs` bewaren (trigger naar een geschiedenistabel, ± 30 dagen), met "Terugzetten" en "Alles downloaden" in Instellingen. Het gratis Supabase-plan maakt zelf geen back-ups.
+2. Nieuwe accounts afsluiten in Supabase (Auth: nieuwe aanmeldingen uit); doet Koen zelf. Tijdelijk weer aan als de koelkast of de kinderen een account krijgen.
+3. Foto's per toestel bewaren (Cache API, sleutel = pad, niet de signed URL): de fotolijst (om de 8 s) haalt nu elke foto opnieuw op zodra de link na 50 minuten vernieuwt; met een koelkast die de hele dag draait kan dat de 5 GB egress per maand van het gratis plan opgebruiken. Opslag is 1 GB.
+4. Werken zonder internet: laatste `S` en de nog niet verstuurde wijzigingen in localStorage, `sw.js` bewaart de app zelf, versturen bij `online`. Nu opent de app niet zonder verbinding en gaat een wijziging verloren als je offline de app sluit.
+5. Liefjes-kaart op de koelkast enkel als "x dagen samen" (geen berichtjes, humeur, "Ik mis je" of afstandskaart). Nu verbergt `isFridge()` enkel Financiën, vegen en locatie delen.
+6. Instellingen op de koelkast achter een eenvoudige code.
+7. Overzicht korter (nu ± 4,5 schermen op een gsm): lege kaarten weglaten, Vandaag/Huiswerk/Boodschappen samen in één tegel "Vandaag"; "Vraag het aan de hub" minder prominent.
+8. Tabbalk onderaan op de gsm: Overzicht, Eten, Agenda, Samen + "Meer" (nu 10 tabbladen in een schuifrij bovenaan).
+9. Uitjes korter (nu ± 8000 px, 118 knoppen): 6 ideeën met filters (gezin, wij twee, gratis) + "Meer tonen". Instellingen (± 4100 px, 38 velden) inklapbaar per blok.
+10. Meer meldingen via `api/afvalmelding.js` (één melding om 17u): afspraken van morgen, "morgen wisseldag: meegeeflijst", garantie die bijna afloopt.
+11. Testscripts (Playwright, nu enkel in de werkmap) in de repo zetten, uitgesloten van de deploy.
+12. Opruimen: ongebruikte sleutels (`stars`, `chores`, `menu`/`checked` na migratie), oude `weeks` en `memos` archiveren zodat elke opslag klein blijft.
+13. `index.html` (277 KB) opsplitsen in losse scriptbestanden per tabblad, zonder bouwstap (geen haast).
+
 Gedaan op 18 december 2026: melding de avond voor de afvalophaling, volgorde van Eten (Prepdag, Ideeën, Weekmenu, Boodschappen, Voorraad), wisseltegel met elk kind, Maybelle blijvend juist op het Overzicht (uitzonderingsformulier zonder vooraf ingevulde datum), meldingen blijven aan, knop "Ik mis je", melding bij een nieuwe foto, fijne moment met foto in één keer bewaren en daarna onder Eerder, dagen samen enkel bij foto's van ons twee (♥), afvalophaling van Limburg.net op het Overzicht en in de fotolijst, rustigere fotolijst met dagen samen op de dag van de foto, meer en eenvoudigere recepten (Lekker van bij ons, Eef Kookt Zo, synoniemen, "invriezen"), boodschappenlijst netjes op één lijn (vinkje, naam + hoeveelheid, "voor …", prijs, vergrootglas zonder achtergrond; klassen `.glist`/`.gi`), nieuw blok "Niet vergeten mee te nemen", slimmere hoeveelheden in `groceries()` (`eiDeel`: eigeel/eiwit/ei → eieren per doosje van 6, per recept het maximum van geel en wit; `koop()`: citroensap/rasp → citroenen, teentjes → bol knoflook, takjes → bosje, snufje → zonder hoeveelheid), en een naam die enkel een eenheid is (`kaal()`, bv. "Zak") wordt nooit getoond of gezocht: de lijst vraagt "welk product?" en past het recept aan.
 
 Gedaan op 17 december 2026: nieuwe namen van de tabbladen (Boodschappen in Eten), foto's bij fijne momenten, huiswerk, ideeën in Samen, tabblad Uitjes, tabblad Ons huis met kastickets, Liefjes-kaart (dagen samen, humeur, afstand, berichtjes getypt of getekend, melding bij een nieuw berichtje), eigen foto's in de fotolijst, koelkast naar de fotolijst na 5 minuten.
