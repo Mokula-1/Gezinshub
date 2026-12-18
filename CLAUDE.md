@@ -57,6 +57,7 @@ Uit de brainstorm van 17 december 2026:
 - Weekmenu: tikken op een dag moet meer tonen dan nu. Restjeskermis (een avond uit de diepvries) eventueel later als eigen keuze.
 - Ons huis, later: kastickets als pdf (de opslag neemt nu enkel jpg; pdf vraagt een aanpassing in schema.sql), en een melding als een garantie bijna afloopt.
 - Foto's van het gezin in de rondjes in plaats van letters: voorlopig niet, de kleurtjes werken goed (17 december 2026).
+- Weekmenu kijkt eerst in de Voorraad (genoteerd 18 december 2026): liggen er al bakjes van een vorige prepdag, dan toont een dag "Uit de koelkast/diepvries" in plaats van "Vers koken", en gaat dat gerecht niet op de boodschappenlijst of in het prepplan. Nu volgt het weekmenu enkel de gekozen prepdag.
 - "Ons fijne moment" koppelen aan de agenda.
 - "Ons fijne moment" wordt een herinneringsfeed: week per week terugkijken, en de momenten tonen op het Overzicht en in de fotolijst. (Eigen foto of stockfoto bij een moment zit er al in.)
 
