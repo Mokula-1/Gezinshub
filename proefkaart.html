@@ -63,7 +63,7 @@ const style=(s,lijn)=>{const c=STIJL[s];return{version:8,sources:{omt:{type:'vec
  {id:'rivier',type:'line',source:'omt','source-layer':'waterway',paint:{'line-color':c.water,'line-width':1.5}},
  ...roads(c),
  {id:'spoor',type:'line',source:'omt','source-layer':'transportation',filter:['==',['get','class'],'rail'],paint:{'line-color':c.fijn,'line-width':1,'line-dasharray':[3,3]}},
- {id:'samen-lijn',type:'line',source:'paar',layout:{'line-cap':'round'},paint:{'line-color':c.lijn,'line-width':3,'line-dasharray':[0.1,2.5]}}]}};
+ {id:'samen-lijn',type:'line',source:'paar',layout:{'line-cap':'butt'},paint:{'line-color':c.lijn,'line-width':3,'line-dasharray':[2,1.5]}}]}};
 const HART='<svg viewBox="-16 -4 32 30" aria-hidden="true"><path class="BEAT" d="M0 6 C-2 -2 -14 -2 -14 7 C-14 14 -6 19 0 24 C6 19 14 14 14 7 C14 -2 2 -2 0 6Z" fill="#FF4F8B" stroke="#fff" stroke-width="2"/></svg>';
 const pin=(l,bg,fg)=>{const e=document.createElement('div');e.className='pin';e.style.background=bg;e.style.color=fg;e.textContent=l;return e};
 const hart=beat=>{const e=document.createElement('div');e.className='hartje';e.innerHTML=HART.replace('BEAT',beat?'beat':'');return e};
