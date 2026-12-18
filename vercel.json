@@ -1,1 +1,10 @@
-{"functions":{"api/recepten.js":{"maxDuration":30},"api/afval.js":{"maxDuration":20}}}
+{
+  "functions": {
+    "api/recepten.js": { "maxDuration": 30 },
+    "api/afval.js": { "maxDuration": 20 },
+    "api/afvalmelding.js": { "maxDuration": 60 }
+  },
+  "crons": [
+    { "path": "/api/afvalmelding", "schedule": "0 18 * * *" }
+  ]
+}

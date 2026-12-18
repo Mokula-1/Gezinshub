@@ -344,7 +344,7 @@ stars:{},
 board:[{id:'b1',t:'Tafel dekken',who:[],done:false},{id:'b2',t:'Speelgoed opruimen',who:[],done:false},{id:'b3',t:'Planten water geven',who:[],done:false}],
 moments:[],
 couple:{start:'2025-02-24'},
-afval:{gemeente:'Heusden-Zolder',straat:'Heuvelstraat',nr:'18',bus:'',vanaf:'2027-07-30'},
+afval:{gemeente:'Heusden-Zolder',straat:'Heuvelstraat',nr:'18',bus:'',vanaf:'2027-07-30',meld:true},
 mood:{},
 memos:[],
 who:{},
@@ -612,6 +612,8 @@ function migrate(){
  if(!S.fixes.mj2026b){S.fixes.mj2026b=true;S.mjMode='weekend';S.mjWAnchor='2026-12-18';if(!S.weekFrom||S.weekFrom<'2027-07-01')S.weekFrom='2027-07-30'}
  if(!S.fixes.mb2026){S.fixes.mb2026=true;S.mbAnchor='2026-12-18'}
  // Maybelle viel weer weg (18 december 2026): een uitzondering met enkel een einddatum begon vroeger op de dag van invullen. Weekend 18-20 december is bij ons.
+ // De avondmelding voor het afval leest de rij 'afval' in hub_docs: zorg dat die er is (ook als het adres nooit aangepast werd).
+ if(!S.fixes.afval1){S.fixes.afval1=true;S.afval={...DEF().afval,...(S.afval&&typeof S.afval==='object'?S.afval:{})};if(S.afval.meld===undefined)S.afval.meld=true}
  if(!S.fixes.mb2026c){S.fixes.mb2026c=true;S.mbAnchor='2026-12-18';if(Array.isArray(S.exc))S.exc.forEach(e=>{if(e&&!e.here&&Array.isArray(e.who)&&e.who.includes('Maybelle')&&e.to==='2026-12-21'&&e.from>='2026-12-17'&&e.from<'2026-12-21'){
   if(e.who.length===1)e.from='2026-12-21';else{const rest=e.who.filter(w=>w!=='Maybelle');S.exc.push({id:'x'+newId(),who:['Maybelle'],from:'2026-12-21',to:'2026-12-21',here:false});e.who=rest}}})}
  // pot gestart in december 2026; december is door allebei gestort (Koen, 18 december 2026)
@@ -698,6 +700,7 @@ function afvalInst(){const a=afvalA(),c=afvalC(),kom=(c?.items||[]).filter(i=>i.
  <div class="fset"><label><span>Gemeente</span><input data-afval="gemeente" value="${esc(a.gemeente)}" autocomplete="off"></label><label><span>Straat</span><input data-afval="straat" value="${esc(a.straat)}" autocomplete="off"></label>
  <label><span>Huisnummer</span><input data-afval="nr" inputmode="numeric" value="${esc(a.nr)}"></label><label><span>Bus (optioneel)</span><input data-afval="bus" value="${esc(a.bus)}"></label>
  <label class="breed"><span>Tonen vanaf (optioneel)</span><input type="date" data-afval="vanaf" value="${esc(a.vanaf)}"></label></div>
+ <label class="chk"><input type="checkbox" data-afval="meld"${S.afval?.meld!==false?' checked':''}><span>Melding de avond ervoor (tussen 19 en 20u)</span></label>
  <button type="button" class="soft" data-act="afvaltest" style="align-self:flex-start"${afvalBezig?' disabled':''}>${afvalBezig?'Bezig…':'Ophaaldagen nakijken'}</button>
  ${c?.err?`<p class="hint warn" role="alert" style="margin:0">${esc(AFOUT[c.err]||'Limburg.net is momenteel niet bereikbaar. Probeer het later opnieuw.')}</p>`:c?(dagen.length?`<ul class="list">${dagen.map(d=>`<li><span><b>${esc(nice(parse(d)))}</b> · ${esc(enLijst(afvalOp(d)))}</span></li>`).join('')}</ul>`:'<p class="hint" style="margin:0">Geen ophalingen gevonden in de komende drie maanden.</p>'):''}
  ${a.vanaf&&a.vanaf>TODAY?`<p class="hint" style="margin:0">Op het Overzicht vanaf ${esc(nice(parse(a.vanaf)))} ${a.vanaf.slice(0,4)}.</p>`:''}</section>`}
@@ -1781,7 +1784,7 @@ document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
  else if('push' in d){t.checked?pushAan():pushUit();return}
  else if('deel' in d){if(t.checked){try{localStorage.setItem(AKEY,'aan')}catch(e){}locErr='';locUpdate(true)}else{try{localStorage.removeItem(AKEY)}catch(e){}const me=ik();if(me&&S.loc)delete S.loc[me]}}
  else if('fridge' in d){setToestel(t.checked?'koelkast':(SB?'':ik()))}
- else if(d.afval){const k=d.afval,v=t.value.trim().slice(0,60);if(!S.afval||typeof S.afval!=='object')S.afval={};if(k==='vanaf'){if(!v||/^\d{4}-\d\d-\d\d$/.test(v))S.afval.vanaf=v}else S.afval[k]=k==='nr'?v.replace(/\D/g,'').slice(0,5):v}
+ else if(d.afval){const k=d.afval,v=t.value.trim().slice(0,60);if(!S.afval||typeof S.afval!=='object')S.afval={};if(k==='meld')S.afval.meld=t.checked;else if(k==='vanaf'){if(!v||/^\d{4}-\d\d-\d\d$/.test(v))S.afval.vanaf=v}else S.afval[k]=k==='nr'?v.replace(/\D/g,'').slice(0,5):v}
  else if(d.fin){const f=fin(),k=d.fin,v=t.value;if(k==='start'){if(/^\d{4}-\d{2}$/.test(v))f.start=v}else if(k==='verhuis'){if(/^\d{4}-\d{2}-\d{2}$/.test(v))f.verhuis=v}else if(k.startsWith('inleg.')){const b=bedragVan(v);f.inleg[k.slice(6)]=b===''?0:b}else if(k==='begin'||k==='doel'){const b=bedragVan(v);f[k]=b===''?0:b}}
  else if(d.finv){const[id,k]=d.finv.split('|'),x=fin().vast.find(y=>y.id===id);if(!x)return;if(k==='n')x.n=t.value.trim().slice(0,60)||x.n;else if(k==='b'){const b=bedragVan(t.value);x.b=b===''?0:b}else if(k==='vanaf'&&/^\d{4}-\d{2}$|^$/.test(t.value))x.vanaf=t.value}
  else if(d.hbudget){const x=huisL().find(y=>y.id===d.hbudget);if(x){x.budget=bedragVan(t.value);delete x.prijsVan}}

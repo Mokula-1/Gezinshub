@@ -53,4 +53,4 @@ module.exports=async(req,res)=>{
   let n=0;for(const s of subs.slice(0,10)){try{const st=await stuurNaar(s,inhoud,pub,priv);if(st===404||st===410)await sb('/rest/v1/rpc/push_forget',token,{method:'POST',body:JSON.stringify({ep:s.endpoint})}).catch(()=>{});else if(st>=200&&st<300)n++}catch(e){}}
   return stuur(200,{verstuurd:n,adressen:subs.length})}
  catch(e){return stuur(e.code===401?401:500,{fout:e.code===401?'login':'fout'})}};
-module.exports.test={versleutel,vapid};
+module.exports.test={versleutel,vapid,stuurNaar};

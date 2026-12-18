@@ -169,3 +169,46 @@ returns void language sql security definer set search_path = public as $$
 $$;
 revoke all on function public.push_forget(text) from public, anon;
 grant execute on function public.push_forget(text) to authenticated;
+
+-- Geplande meldingen (18 december 2026): elke avond kijkt api/afvalmelding.js (Vercel Cron) of er morgen afval opgehaald wordt.
+-- Die functie heeft geen login van een gezinslid. Ze bewijst zich met een geheim dat enkel hier en in Vercel (CRON_SECRET) staat.
+-- Niemand kan dit geheim lezen via de app (geen rechten voor anon of authenticated); enkel jij ziet het in de SQL Editor.
+create table if not exists public.hub_secrets (name text primary key, value text not null);
+alter table public.hub_secrets enable row level security;
+revoke all on public.hub_secrets from public, anon, authenticated;
+insert into public.hub_secrets (name, value)
+  values ('cron', replace(gen_random_uuid()::text, '-', '') || replace(gen_random_uuid()::text, '-', ''))
+  on conflict (name) do nothing;
+
+create or replace function public.cron_ok(p_secret text)
+returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from hub_secrets where name = 'cron' and length(coalesce(p_secret, '')) >= 32 and value = p_secret)
+$$;
+revoke all on function public.cron_ok(text) from public, anon, authenticated;
+
+-- Per gezin: het afvaladres (hub_docs 'afval') en de gsm's met meldingen aan.
+create or replace function public.afval_targets(p_secret text)
+returns table (household_id uuid, afval jsonb, endpoint text, p256dh text, auth text)
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public.cron_ok(p_secret) then raise exception 'geen toegang'; end if;
+  return query
+    select d.household_id, d.value, s.endpoint, s.p256dh, s.auth
+    from hub_docs d join push_subs s on s.household_id = d.household_id
+    where d.key = 'afval';
+end $$;
+revoke all on function public.afval_targets(text) from public, authenticated;
+grant execute on function public.afval_targets(text) to anon;
+
+-- Een adres dat niet meer werkt (gsm vervangen, app verwijderd) opruimen.
+create or replace function public.cron_forget(p_secret text, ep text)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if not public.cron_ok(p_secret) then raise exception 'geen toegang'; end if;
+  delete from push_subs where endpoint = ep;
+end $$;
+revoke all on function public.cron_forget(text, text) from public, authenticated;
+grant execute on function public.cron_forget(text, text) to anon;
+
+-- Dit geheim plak je één keer in Vercel als omgevingsvariabele CRON_SECRET:
+select value as cron_secret from public.hub_secrets where name = 'cron';
