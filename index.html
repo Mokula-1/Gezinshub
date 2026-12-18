@@ -190,6 +190,15 @@ summary{gap:10px}summary small{display:block;color:var(--soft);font-weight:600;f
 .pin{position:absolute;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:600 18px Fredoka,sans-serif;border:3px solid #fff;box-shadow:0 2px 10px rgba(0,0,0,.28)}
 .khart{position:absolute;width:40px;height:40px;transform:translate(-50%,-50%);pointer-events:none}.khart svg{width:100%;height:100%;overflow:visible}
 .osm{position:absolute;right:6px;bottom:4px;font-size:10px;color:#555;background:rgba(255,255,255,.8);padding:0 4px;border-radius:4px;text-decoration:none;z-index:3}
+.fgrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}.fgrid .fpot,.fgrid .fuit{grid-column:1/-1}
+.fstats{display:flex;gap:12px}.fstats>div{flex:1;background:var(--card);border-radius:16px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}.fstats b{font:600 20px Fredoka,sans-serif}
+.stortr{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.stortk{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:60px;padding:8px 14px;border-radius:16px;background:var(--card);color:var(--ink);border:2px solid var(--line);text-align:left}.stortk[aria-pressed=true]{border-color:transparent}
+.sk-n{font:600 18px Fredoka,sans-serif}.sk-b{font-size:13px;font-weight:700;opacity:.8}
+.frij{display:flex;align-items:center;gap:10px;min-height:52px;border-bottom:1px solid var(--line)}.frij .grow{display:flex;flex-direction:column;min-width:0}.frij .grow b{overflow-wrap:anywhere}.fb{white-space:nowrap}.fb.plus{color:#2E8B57}
+.fform{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.fvast{display:grid;grid-template-columns:minmax(0,2fr) minmax(80px,1fr) minmax(120px,1fr) 44px;gap:6px;align-items:end}
+@media(max-width:420px){.fvast{grid-template-columns:minmax(0,1fr) 90px 44px}.fvast label:nth-child(3){grid-column:1/3;grid-row:2}}
 .kaart.vec{background:#FFF6F9}.kaart.vec>img,.kaart.vec>.pin,.kaart.vec>.khart,.kaart.vec>svg.lijn{display:none}.kaart>.vmap{position:absolute;inset:0}.vmap .khart{width:34px;height:34px}
 .lgrid .soft{background:var(--pinkSoft);color:var(--pinkInk)}
 .mrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.mrow .grow{flex:1 1 120px;min-width:0}.memo-e{font-size:28px;line-height:1}
@@ -1286,49 +1295,46 @@ function finStand(){const f=fin(),ms=mTussen(f.start,THISM);let gestort=+f.begin
  return{saldo,gestort:gestort+extra,vast,uit,verwacht:saldo+later,eind}}
 // De volgende maand om te storten: deze maand, of de volgende als deze maand al door allebei gestort is.
 const stortMaand=f=>{const m=f.start>THISM?f.start:THISM,klaar=x=>['Koen','Saartje'].every(n=>+f.stort[x]?.[n]>0);return klaar(m)?mAdd(m,1):m};
-let finOpen=false;document.addEventListener('toggle',e=>{if(e.target.id==='finset')finOpen=e.target.open},true);
+let finAdd=false;
+const eur0=n=>(Math.round(+n||0)).toLocaleString('nl-BE',{style:'currency',currency:'EUR',maximumFractionDigits:0,minimumFractionDigits:0});
 function vGeld(){if(!magGeld())return vThuis();const f=fin(),st=finStand(),R=finRegels(),todo=huisL().filter(x=>!x.gekocht),bud=todo.reduce((t,x)=>t+(+x.budget||0),0),zonder=todo.filter(x=>!(+x.budget>0)).length;
  const vastNu=f.vast.filter(v=>v.vanaf).reduce((t,v)=>t+(+v.b||0),0),vanaf=f.vast.map(v=>v.vanaf).filter(Boolean).sort()[0],pct=f.doel>0?Math.max(0,Math.min(100,st.saldo/f.doel*100)):0;
- const sm=stortMaand(f),ms=mTussen(f.start,THISM).reverse(),mis=ms.filter(m=>m<sm&&m!==sm&&['Koen','Saartje'].some(n=>!(+f.stort[m]?.[n]>0)));
- const knop=(m,n)=>{const v=+f.stort[m]?.[n]>0;return`<button type="button" data-stort="${m}|${n}" aria-pressed="${v}" aria-label="${n}: ${esc(euro(v?f.stort[m][n]:f.inleg[n]))} ${v?'gestort (tik om terug te zetten)':'nog storten'}"${v?'':' style="background:var(--pinkSoft);color:var(--pinkInk)"'}>${v?'✓ ':''}${n} ${v?'gestort':`· ${esc(euro(f.inleg[n]))}`}</button>`};
+ const sm=stortMaand(f),mis=mTussen(f.start,THISM).filter(m=>m<sm&&['Koen','Saartje'].some(n=>!(+f.stort[m]?.[n]>0)));
+ const knop=(m,n)=>{const v=+f.stort[m]?.[n]>0;return`<button type="button" class="stortk" data-stort="${m}|${n}" aria-pressed="${v}" aria-label="${n}: ${esc(euro(v?f.stort[m][n]:f.inleg[n]))} ${v?'gestort (tik om terug te zetten)':'nog storten'}" style="${v?`background:${col(n)};color:${fg(n)}`:''}"><span class="sk-n">${v?'✓ ':''}${n}</span><span class="sk-b">${esc(euro(v?f.stort[m][n]:f.inleg[n]))}</span></button>`};
  const perM={};R.forEach(r=>{const m=YM(r.d);(perM[m]??=[]).push(r)});
- const rij=r=>`<div class="koop"><span class="grow"><b>${esc(r.n)}</b><br><span class="hint">${esc(datumJ(r.d))} · ${esc(r.cat||'Uitgave')}</span></span><b style="white-space:nowrap">${r.cat==='Storting'?'+ ':'− '}${esc(euro(r.b))}</b>${r.huis?'':`<button class="icon" type="button" data-delfin="${esc(r.id)}" aria-label="${esc(r.n)} verwijderen">×</button>`}</div>`;
+ const rij=r=>`<div class="frij"><span class="grow"><b>${esc(r.n)}</b><span class="hint">${esc(parse(r.d).getDate()+' '+MONTHS[parse(r.d).getMonth()].slice(0,3))} · ${esc(r.cat||'Uitgave')}</span></span><b class="fb${r.cat==='Storting'?' plus':''}">${r.cat==='Storting'?'+':'−'} ${esc(euro(r.b))}</b>${r.huis?'<span style="width:44px"></span>':`<button class="icon" type="button" data-delfin="${esc(r.id)}" aria-label="${esc(r.n)} verwijderen">×</button>`}</div>`;
  const na=st.verwacht-bud;
- return`<div class="grid" style="grid-template-columns:minmax(0,1fr)">
- <section class="card s"><div class="lab">Onze pot · alleen voor Koen en Saartje</div><div class="big">${esc(euro(st.saldo))}</div>
- <div style="display:flex;flex-direction:column;gap:8px;background:var(--card);border-radius:18px;padding:12px"><b style="font:600 19px Fredoka,sans-serif">Storten · ${esc(mNaam(sm))}</b><span class="hint">Elk ${esc(euro(+f.inleg.Koen||0))}${+f.inleg.Koen===+f.inleg.Saartje?'':` (Saartje ${esc(euro(+f.inleg.Saartje||0))})`} naar de gezamenlijke rekening. Tik als het gebeurd is.</span><div class="row">${knop(sm,'Koen')}${knop(sm,'Saartje')}</div></div>
- ${f.doel>0?`<div class="bar" aria-hidden="true"><i style="width:${pct.toFixed(1)}%;background:var(--pink)"></i></div><span class="hint">${Math.round(pct)}% van ons doel van ${esc(euro(f.doel))}</span>`:''}
- <p style="margin:0;font-weight:700">Verwacht tegen de verhuis (${esc(datumJ(f.verhuis||'2027-07-31'))}): ± ${esc(euro(st.verwacht))}</p>
- <span class="hint">Gestort ${esc(euro(st.gestort))} · vaste kosten ${esc(euro(st.vast))} · uitgaven ${esc(euro(st.uit))}</span></section>
- ${mis.length||vastNu?`<section class="card y"><h2>Vaste kosten en stortingen</h2>`:''}
- ${mis.length?`<div class="cat"><span>Nog niet aangeduid</span></div>${mis.slice(0,6).map(m=>`<div class="row" style="align-items:center"><b style="min-width:120px">${esc(mNaam(m))}</b>${['Koen','Saartje'].filter(n=>!(+f.stort[m]?.[n]>0)).map(n=>knop(m,n)).join('')}</div>`).join('')}`:''}
- ${vastNu?`<p style="margin:0"><b>Vaste woonkosten: ${esc(euro(vastNu))} per maand</b>, dus elk ${esc(euro(vastNu/2))}${vanaf?`, ${vanaf<=THISM?'sinds':'vanaf'} ${esc(mNaam(vanaf))}`:''}. Die gaan elke maand vanzelf van de pot af.</p>`:''}${mis.length||vastNu?'</section>':''}
- <section class="card m"><h2>Ons huis</h2>
- <p style="margin:0">Nog te kopen: <b>${todo.length} ${todo.length===1?'ding':'dingen'}</b>${bud?`, samen ± <b>${esc(euro(bud))}</b>`:''}${zonder?` <span class="hint">(${zonder} nog zonder prijs)</span>`:''}.</p>
- ${bud?`<p style="margin:0;font-weight:800" class="${na<0?'warn':''}">${na<0?`Dat is ± ${esc(euro(-na))} meer dan we tegen de verhuis verwachten.`:`Na alles op de lijst blijft er ± ${esc(euro(na))} over.`}</p>`:''}
- <span class="hint">Geef elk ding een prijs (eerst een schatting, later de echte) bij Ons huis. Tik je daar op Gekocht!, dan gaat het bedrag hier van de pot af.</span>
- <a class="linkish" href="#huis" style="font-weight:800;color:var(--pinkInk)">Naar Ons huis</a></section>
- <section class="card"><h2>Uit de pot</h2>
- ${Object.keys(perM).length?Object.keys(perM).sort().reverse().map(m=>{const L=perM[m],b=L.filter(r=>r.cat==='Boodschappen').reduce((t,r)=>t+r.b,0),u=L.filter(r=>r.cat!=='Storting').reduce((t,r)=>t+r.b,0);
-  return`<div><div class="cat"><span>${esc(mNaam(m))} · ${esc(euro(u))} uitgegeven${b?` · waarvan boodschappen ${esc(euro(b))}`:''}</span></div><div style="display:flex;flex-direction:column;gap:8px">${L.map(rij).join('')}</div></div>`}).join(''):'<p style="margin:0">Nog niets uitgegeven. Gescande kastickets en aankopen uit Ons huis komen hier vanzelf.</p>'}
- <form data-form="fintx" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px">
- <label class="hint">Wat<input id="ftn" placeholder="bv. Verf voor de living"></label>
- <label class="hint">Bedrag (€)<input id="ftb" inputmode="decimal" placeholder="bv. 85"></label>
+ return`<div class="grid fgrid">
+ <section class="card s fpot"><div class="lab">Onze pot</div><div class="big">${esc(euro(st.saldo))}</div>
+ ${f.doel>0?`<div class="bar" aria-hidden="true"><i style="width:${pct.toFixed(1)}%;background:var(--pink)"></i></div>`:''}
+ <div class="fstats"><div><span class="hint">Doel</span><b>${esc(eur0(f.doel))}</b></div><div><span class="hint">Eind ${esc(MONTHS[+st.eind.slice(5)-1])}</span><b>± ${esc(eur0(st.verwacht))}</b></div></div></section>
+ <section class="card y"><div class="lab">Storten</div><h2 style="margin:0">${esc(mNaam(sm)[0].toUpperCase()+mNaam(sm).slice(1))}</h2><div class="stortr">${knop(sm,'Koen')}${knop(sm,'Saartje')}</div>
+ ${mis.length?`<span class="hint">Nog open: ${mis.map(m=>`${esc(MONTHS[+m.slice(5)-1])} (${['Koen','Saartje'].filter(n=>!(+f.stort[m]?.[n]>0)).join(' en ')})`).join(', ')}</span><div class="stortr">${mis.slice(0,3).flatMap(m=>['Koen','Saartje'].filter(n=>!(+f.stort[m]?.[n]>0)).map(n=>knop(m,n).replace('<span class="sk-b">',`<span class="sk-b">${esc(MONTHS[+m.slice(5)-1])} · `))).join('')}</div>`:''}</section>
+ ${vastNu?`<section class="card p"><div class="lab">Vaste woonkosten</div><div class="big" style="font-size:clamp(26px,4vw,34px)">${esc(euro(vastNu))}<span class="hint" style="font:700 14px Nunito,sans-serif"> /maand</span></div><span class="hint">Elk ${esc(euro(vastNu/2))}${vanaf?` · ${vanaf<=THISM?'sinds':'vanaf'} ${esc(mNaam(vanaf))}`:''}</span></section>`:''}
+ <section class="card m"><div class="lab">Ons huis · nog te kopen</div><div class="big" style="font-size:clamp(26px,4vw,34px)">± ${esc(eur0(bud))}</div><span class="hint">${todo.length} ${todo.length===1?'ding':'dingen'}${zonder?` · ${zonder} zonder prijs`:''}</span>
+ ${bud?`<b class="${na<0?'warn':''}">${na<0?`± ${esc(eur0(-na))} te kort`:`Daarna over: ± ${esc(eur0(na))}`}</b>`:''}<a class="linkish" href="#huis" style="font-weight:800;color:var(--pinkInk)">Naar Ons huis →</a></section>
+ <section class="card fuit"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Uit de pot</h2><button type="button" data-act="finadd" aria-expanded="${finAdd}" style="background:var(--pinkSoft);color:var(--pinkInk)">${finAdd?'Sluiten':'+ Toevoegen'}</button></div>
+ ${finAdd?`<form data-form="fintx" class="fform">
+ <label class="hint">Wat<input id="ftn" placeholder="bv. Verf"></label>
+ <label class="hint">Bedrag (€)<input id="ftb" inputmode="decimal" placeholder="85"></label>
  <label class="hint">Dag<input type="date" id="ftd" value="${TODAY}"></label>
  <label class="hint">Soort<select id="ftc">${['Uitgave','Boodschappen','Ons huis','Storting'].map(c=>`<option value="${c}">${c==='Storting'?'Extra storting (+)':c}</option>`).join('')}</select></label>
- <button type="submit" style="align-self:end">Toevoegen</button></form></section>
- <details class="card l" id="finset"${finOpen?' open':''}><summary style="font:600 20px Fredoka,sans-serif;cursor:pointer;min-height:44px;display:flex;align-items:center">Instellingen van de pot</summary>
+ <button type="submit" style="align-self:end">Toevoegen</button></form>`:''}
+ ${Object.keys(perM).length?Object.keys(perM).sort().reverse().map(m=>{const L=perM[m],u=L.filter(r=>r.cat!=='Storting').reduce((t,r)=>t+r.b,0);
+  return`<div><div class="cat"><span>${esc(mNaam(m))}</span><span>${esc(euro(u))}</span></div>${L.map(rij).join('')}</div>`}).join(''):'<p class="hint" style="margin:0">Nog niets. Kastickets en aankopen uit Ons huis komen hier vanzelf.</p>'}</section></div>`}
+// Instellingen van de pot: in het tabblad Instellingen, nooit op de koelkast.
+function finInst(){if(!magGeld())return'';const f=fin(),vastNu=f.vast.filter(v=>v.vanaf).reduce((t,v)=>t+(+v.b||0),0),num=v=>esc(String(+v||0).replace('.',','));
+ return`<section class="card s"><h2>Onze pot</h2>
  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px">
- <label class="hint">Pot gestart in<input type="month" data-fin="start" value="${esc(f.start)}"></label>
- <label class="hint">Al gespaard vóór de start (€)<input inputmode="decimal" data-fin="begin" value="${esc(String(+f.begin||0).replace('.',','))}"></label>
- <label class="hint">Koen stort per maand (€)<input inputmode="decimal" data-fin="inleg.Koen" value="${esc(String(+f.inleg.Koen||0).replace('.',','))}"></label>
- <label class="hint">Saartje stort per maand (€)<input inputmode="decimal" data-fin="inleg.Saartje" value="${esc(String(+f.inleg.Saartje||0).replace('.',','))}"></label>
+ <label class="hint">Gestart in<input type="month" data-fin="start" value="${esc(f.start)}"></label>
+ <label class="hint">Al gespaard vóór de start (€)<input inputmode="decimal" data-fin="begin" value="${num(f.begin)}"></label>
+ <label class="hint">Koen per maand (€)<input inputmode="decimal" data-fin="inleg.Koen" value="${num(f.inleg.Koen)}"></label>
+ <label class="hint">Saartje per maand (€)<input inputmode="decimal" data-fin="inleg.Saartje" value="${num(f.inleg.Saartje)}"></label>
  <label class="hint">Verhuis ten laatste<input type="date" data-fin="verhuis" value="${esc(f.verhuis||'')}"></label>
- <label class="hint">Ons doel (€)<input inputmode="decimal" data-fin="doel" value="${esc(String(+f.doel||0).replace('.',','))}"></label></div>
- <div class="cat"><span>Vaste kosten per maand (samen)</span></div>
- ${f.vast.map(v=>`<div style="display:grid;grid-template-columns:minmax(0,2fr) minmax(90px,1fr) minmax(120px,1fr) 44px;gap:6px;align-items:end"><label class="hint">Wat<input data-finv="${esc(v.id)}|n" value="${esc(v.n)}"></label><label class="hint">€<input inputmode="decimal" data-finv="${esc(v.id)}|b" value="${esc(String(+v.b||0).replace('.',','))}"></label><label class="hint">Vanaf<input type="month" data-finv="${esc(v.id)}|vanaf" value="${esc(v.vanaf||'')}"></label><button class="icon" type="button" data-delvast="${esc(v.id)}" aria-label="${esc(v.n)} verwijderen">×</button></div>`).join('')}
- <span class="hint">Samen ${esc(euro(vastNu))} per maand, elk ${esc(euro(vastNu/2))}.</span>
- <button type="button" class="soft" data-act="vastnieuw" style="align-self:flex-start">+ Vaste kost</button></details></div>`}
+ <label class="hint">Doel (€)<input inputmode="decimal" data-fin="doel" value="${num(f.doel)}"></label></div>
+ <div class="cat"><span>Vaste kosten per maand</span><span>${esc(euro(vastNu))}</span></div>
+ ${f.vast.map(v=>`<div class="fvast"><label class="hint">Wat<input data-finv="${esc(v.id)}|n" value="${esc(v.n)}"></label><label class="hint">€<input inputmode="decimal" data-finv="${esc(v.id)}|b" value="${num(v.b)}"></label><label class="hint">Vanaf<input type="month" data-finv="${esc(v.id)}|vanaf" value="${esc(v.vanaf||'')}"></label><button class="icon" type="button" data-delvast="${esc(v.id)}" aria-label="${esc(v.n)} verwijderen">×</button></div>`).join('')}
+ <button type="button" class="soft" data-act="vastnieuw" style="align-self:flex-start">+ Vaste kost</button></section>`}
 function vInst(){
  return `<div class="grid">
  <section class="card l"><h2>Dit toestel en liefjes</h2>
@@ -1338,6 +1344,7 @@ function vInst(){
  ${pushKan()?`<label class="chk"><input type="checkbox" data-push${pushOn?' checked':''}><span>Meldingen op dit toestel (bv. een nieuw berichtje)</span></label>${pushOn?`<button type="button" class="soft" data-act="pushtest" style="align-self:flex-start">Stuur een testmelding</button>${pushTest?`<p class="hint" role="status" style="margin:0">${esc(pushTest)}</p>`:''}`:''}${pushErr?`<p class="hint warn" role="alert" style="margin:0">${esc(pushErr)}</p>`:''}`:SB?'<p class="hint" style="margin:0">Meldingen krijgen? Installeer de hub als app op je gsm en open hem van daaruit.</p>':''}
  <p class="hint" style="margin:0">Je humeur en je berichtjes gaan altijd van wie er ingelogd is. Op de koelkast gaat na 5 minuten zonder aanraking de fotolijst aan, en deelt hij nooit een locatie.</p>
  <label class="hint" for="couplestart">Samen sinds</label><input type="date" id="couplestart" data-couplestart max="${TODAY}" value="${esc(S.couple?.start||'')}"></section>
+ ${finInst()}
  <section class="card y"><h2>Winkels</h2><p class="hint" style="margin:0">De zoekknop bij elk product opent de winkel. Zoek op de site van je winkel naar <b>melk</b>, kopieer het adres van die pagina en plak het hier: dan gaat de knop voortaan rechtstreeks naar die winkel. Leeg = zoeken via Google op die site.</p>
  ${WINKELS.map(w=>`<label class="hint">${esc(w)}<input type="url" inputmode="url" data-zoeklink="${esc(w)}" value="${esc(S.zoeklinks?.[w]||'')}" placeholder="${esc(ZOEK0[w]||'Google op '+DOMEIN[w])}"></label>`).join('')}
  <p class="hint" style="margin:0">Gekende prijzen: ${WINKELS.map(w=>`${esc(w)} ${Object.keys(S.prijzen?.[w]||{}).length}`).join(' · ')}</p>
@@ -1427,6 +1434,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(d.stort){const[m,n]=d.stort.split('|'),f=fin();if(!['Koen','Saartje'].includes(n)||!/^\d{4}-\d{2}$/.test(m))return;const s=f.stort[m]??={};if(+s[n]>0)delete s[n];else s[n]=+f.inleg[n]||0;render();return}
  if(d.delfin){const f=fin(),a=JSON.stringify(f.tx),x=f.tx.find(y=>y.id===d.delfin);if(!x)return;f.tx=f.tx.filter(y=>y.id!==d.delfin);setUndo(`${x.n} verwijderd.`,()=>{fin().tx=JSON.parse(a)});render();return}
  if(d.delvast){const f=fin(),a=JSON.stringify(f.vast),x=f.vast.find(y=>y.id===d.delvast);if(!x)return;f.vast=f.vast.filter(y=>y.id!==d.delvast);setUndo(`${x.n} verwijderd.`,()=>{fin().vast=JSON.parse(a)});render();return}
+ if(d.act==='finadd'){finAdd=!finAdd;render();if(finAdd)setTimeout(()=>$('#ftn')?.focus(),30);return}
  if(d.act==='vastnieuw'){fin().vast.push({id:'v'+newId(),n:'Nieuwe vaste kost',b:0,vanaf:THISM});render();return}
  if(d.delhuis){const a=JSON.stringify(S.huis),x=huisL().find(y=>y.id===d.delhuis);if(!x)return;S.huis=huisL().filter(y=>y.id!==d.delhuis);if(buyId===d.delhuis)buyId='';setUndo(`${x.n} van de lijst gehaald.`,()=>{S.huis=JSON.parse(a)});render();return}
  if(d.toestel){setToestel(d.toestel);render();return}
@@ -1552,7 +1560,7 @@ document.addEventListener('submit',e=>{const f=e.target,k=f.dataset.form;if(!k)r
  if(k==='stock'){if(pick){pick.q=val('stockq');pick.res=null;stockZoek()}return}if(k==='link'){openLink(val('lnk'));return}
  if(k==='talk'){const v=val('talk');if(!v)return;talkReply=talk(v)}
  else if(k==='item'){const v=val('item');if(!v)return;addExtra(v)}
- else if(k==='fintx'){const n=val('ftn').slice(0,80),b=bedragVan(val('ftb')),dd0=/^\d{4}-\d{2}-\d{2}$/.test(val('ftd'))?val('ftd'):TODAY,c=['Uitgave','Boodschappen','Ons huis','Storting'].includes(val('ftc'))?val('ftc'):'Uitgave';if(!(b>0))return;fin().tx.push({id:'t'+newId(),d:dd0,n:n||c,b,cat:c})}
+ else if(k==='fintx'){const n=val('ftn').slice(0,80),b=bedragVan(val('ftb')),dd0=/^\d{4}-\d{2}-\d{2}$/.test(val('ftd'))?val('ftd'):TODAY,c=['Uitgave','Boodschappen','Ons huis','Storting'].includes(val('ftc'))?val('ftc'):'Uitgave';if(!(b>0))return;fin().tx.push({id:'t'+newId(),d:dd0,n:n||c,b,cat:c});finAdd=false}
  else if(k==='vaag'){const v=(f.querySelector('input')?.value||'').trim().slice(0,60),x=groceries().find(y=>y.k===f.dataset.k);if(!v||!x?.src)return;
   x.src.forEach(o=>{let r=S.recipes.find(y=>y.id===o.rid);if(!r){const b=rec(o.rid);if(!b)return;r=JSON.parse(JSON.stringify(b));S.recipes.push(r)}
    const w=String(o.n).toLowerCase().replace(/\s*\(zie recept\)\s*$/,'').trim(),un=Object.hasOwn(UNIT,w)?UNIT[w]:null;
