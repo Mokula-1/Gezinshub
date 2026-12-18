@@ -1,1 +1,1 @@
-{"functions":{"api/recepten.js":{"maxDuration":30}}}
+{"functions":{"api/recepten.js":{"maxDuration":30},"api/afval.js":{"maxDuration":20}}}

@@ -21,13 +21,13 @@ const zoek=(host,o,cb)=>dns.lookup(host,{family:4,all:true},(e,l)=>{
  if(e)return cb(e);if(!l.length||l.some(x=>geheim.check(x.address,'ipv4')))return cb(new Fout('adres',400));
  o.all?cb(null,l):cb(null,l[0].address,4)});
 
-function haal(adres,max=4e6,sprong=0){return new Promise((ok,nee)=>{
+function haal(adres,max=4e6,sprong=0,acc='text/html,application/xml'){return new Promise((ok,nee)=>{
  let u;try{u=new URL(adres)}catch(e){return nee(new Fout('adres',400))}
  const h=u.hostname.toLowerCase();
  if(u.protocol!=='https:'||u.port||u.username||net.isIP(h.replace(/^\[|\]$/g,''))||!h.includes('.'))return nee(new Fout('adres',400));
  if(NIET.some(n=>h===n||h.endsWith('.'+n)))return nee(new Fout('mag-niet',403));
- const rq=https.get(u,{lookup:zoek,headers:{'user-agent':'Gezinshub/1.0','accept':'text/html,application/xml','accept-encoding':'gzip'}},r=>{
-  if([301,302,303,307,308].includes(r.statusCode)&&r.headers.location){r.resume();if(sprong>3)return nee(new Fout('bron',502));let v;try{v=new URL(r.headers.location,u).href}catch(e){return nee(new Fout('bron',502))}return haal(v,max,sprong+1).then(ok,nee)}
+ const rq=https.get(u,{lookup:zoek,headers:{'user-agent':'Gezinshub/1.0','accept':acc,'accept-encoding':'gzip'}},r=>{
+  if([301,302,303,307,308].includes(r.statusCode)&&r.headers.location){r.resume();if(sprong>3)return nee(new Fout('bron',502));let v;try{v=new URL(r.headers.location,u).href}catch(e){return nee(new Fout('bron',502))}return haal(v,max,sprong+1,acc).then(ok,nee)}
   if(r.statusCode!==200){r.resume();return nee(new Fout(r.statusCode===429?'traag':[401,403,456].includes(r.statusCode)?'mag-niet':'bron',502))}
   const st=r.headers['content-encoding']==='gzip'?r.pipe(zlib.createGunzip()):r,b=[];let n=0;
   r.on('error',nee);st.on('error',nee);st.on('data',c=>{n+=c.length;if(n>max){rq.destroy();nee(new Fout('te-groot',502))}else b.push(c)});st.on('end',()=>ok({url:u.href,t:Buffer.concat(b).toString('utf8')}))});

@@ -341,6 +341,7 @@ stars:{},
 board:[{id:'b1',t:'Tafel dekken',who:[],done:false},{id:'b2',t:'Speelgoed opruimen',who:[],done:false},{id:'b3',t:'Planten water geven',who:[],done:false}],
 moments:[],
 couple:{start:'2025-02-24'},
+afval:{gemeente:'Heusden-Zolder',straat:'Heuvelstraat',nr:'18',bus:'',vanaf:'2027-07-30'},
 mood:{},
 memos:[],
 who:{},
@@ -662,6 +663,35 @@ function countdown(){const ev=swapEvents();if(!ev.length)return`<div class="lab"
  return`<div class="row" style="gap:8px">${who.map(n=>`<span class="mini" style="background:${col(n)};color:${fg(n)};width:32px;height:32px;font-size:15px" aria-hidden="true">${n[0]}</span>`).join('')}<span style="font:600 20px Fredoka,sans-serif">${esc(names(who))}</span></div><div class="big">${n===0?'Vandaag':`Nog ${n} ${n===1?'nachtje':'nachtjes'}`}</div>${n?`<div class="moons" aria-hidden="true">${MOON.repeat(Math.min(n,7))}</div>`:''}
  <p style="margin:0;font-weight:700">${esc(n===0?swapPhrase(first):dayTxt(d1)+': '+swapPhrase(first))}.</p>${d2?`<p style="margin:0" class="hint">Daarna: ${esc(dayTxt(d2).toLowerCase())}, ${esc(swapPhrase(rest.filter(e=>e.ds===d2)))}.</p>`:''}`}
 
+// Afvalophaling van Limburg.net: per toestel onthouden (hooguit om de 12 uur opnieuw gevraagd), op het Overzicht en in de fotolijst.
+const AFK='gezinshub-afval';let afvalBezig=false;
+const afvalA=()=>{const a=S.afval&&typeof S.afval==='object'?S.afval:{};return{gemeente:String(a.gemeente||''),straat:String(a.straat||''),nr:String(a.nr||''),bus:String(a.bus||''),vanaf:/^\d{4}-\d\d-\d\d$/.test(a.vanaf||'')?a.vanaf:''}};
+const afvalSleutel=()=>{const a=afvalA();return[a.gemeente,a.straat,a.nr,a.bus].join('|').toLowerCase()};
+const afvalAan=()=>{const a=afvalA();return!!(a.gemeente&&a.straat&&a.nr)&&(!a.vanaf||ymd(addDays(parse(a.vanaf),-2))<=TODAY)};
+const afvalC=()=>{try{const c=JSON.parse(localStorage.getItem(AFK)||'null');return c&&c.k===afvalSleutel()?c:null}catch(e){return null}};
+const AFOUT={gemeente:'Die gemeente is niet gevonden bij Limburg.net.',straat:'Die straat is niet gevonden in die gemeente.',adres:'Vul gemeente, straat en huisnummer in.',login:'Log opnieuw in en probeer het opnieuw.'};
+async function afvalLaad(nu){if(!SB||afvalBezig)return;const c=afvalC();if(!nu&&c&&Date.now()-c.t<(c.err?36e5:432e5))return;const a=afvalA();if(!a.gemeente||!a.straat||!a.nr)return;afvalBezig=true;if(nu)render();
+ const k=afvalSleutel();let x;
+ try{const{data}=await SB.auth.getSession(),r=await fetch('api/afval?'+new URLSearchParams({gemeente:a.gemeente,straat:a.straat,nr:a.nr,bus:a.bus}),{headers:{authorization:'Bearer '+(data.session?.access_token||'')}}),j=await r.json().catch(()=>({}));
+  x=r.ok?{k,t:Date.now(),items:(Array.isArray(j.items)?j.items:[]).filter(i=>/^\d{4}-\d\d-\d\d$/.test(i?.d||'')&&typeof i.t==='string').slice(0,200),gemeente:j.gemeente,straat:j.straat}:{k,t:Date.now(),items:[],err:j.fout||'bron'}}
+ catch(e){x={k,t:Date.now(),items:[],err:'bron'}}
+ try{localStorage.setItem(AFK,JSON.stringify(x))}catch(e){}afvalBezig=false;safeRender();if(!$('#frame').hidden)drawFrame()}
+const afvalOp=d=>(afvalC()?.items||[]).filter(i=>i.d===d).map(i=>i.t);
+const enLijst=l=>l.length>1?l.slice(0,-1).join(', ')+' en '+l[l.length-1]:l[0]||'';
+// Wat moet er nu gebeuren? Morgen ophaling = vanavond buitenzetten; vandaag (tot 9u) = vandaag ophaling.
+function afvalNu(){if(!afvalAan())return null;const morgen=ymd(addDays(parse(TODAY),1)),v=afvalOp(TODAY),m=afvalOp(morgen);
+ if(m.length)return{zin:'Vanavond buitenzetten',wat:enLijst(m),dring:true};if(v.length&&new Date().getHours()<9)return{zin:'Vandaag ophaling',wat:enLijst(v),dring:true};
+ const vol=(afvalC()?.items||[]).find(i=>i.d>TODAY);if(!vol)return null;return{zin:'Volgende ophaling',wat:enLijst(afvalOp(vol.d)),wanneer:nice(parse(vol.d)),dring:false}}
+function afvalTegel(){if(!afvalAan())return'';afvalLaad();const a=afvalNu();if(!a)return'';
+ return`<section class="card${a.dring?' y':''}"><div class="lab">${esc(a.zin.toUpperCase())}</div><div style="font:600 26px/1.15 Fredoka,sans-serif">🗑️ ${esc(a.wat)}</div>${a.wanneer?`<p class="hint" style="margin:0">${esc(a.wanneer[0].toUpperCase()+a.wanneer.slice(1))}</p>`:''}</section>`}
+function afvalInst(){const a=afvalA(),c=afvalC(),kom=(c?.items||[]).filter(i=>i.d>=TODAY),dagen=[...new Set(kom.map(i=>i.d))].slice(0,4);
+ return`<section class="card m"><h2>Afvalophaling</h2><p class="hint" style="margin:0">Ophaaldagen van Limburg.net. Op het Overzicht en in de fotolijst staat wat je de avond ervoor buiten zet.</p>
+ <div class="fset"><label><span>Gemeente</span><input data-afval="gemeente" value="${esc(a.gemeente)}" autocomplete="off"></label><label><span>Straat</span><input data-afval="straat" value="${esc(a.straat)}" autocomplete="off"></label>
+ <label><span>Huisnummer</span><input data-afval="nr" inputmode="numeric" value="${esc(a.nr)}"></label><label><span>Bus (optioneel)</span><input data-afval="bus" value="${esc(a.bus)}"></label>
+ <label class="breed"><span>Tonen vanaf (optioneel)</span><input type="date" data-afval="vanaf" value="${esc(a.vanaf)}"></label></div>
+ <button type="button" class="soft" data-act="afvaltest" style="align-self:flex-start"${afvalBezig?' disabled':''}>${afvalBezig?'Bezig…':'Ophaaldagen nakijken'}</button>
+ ${c?.err?`<p class="hint warn" role="alert" style="margin:0">${esc(AFOUT[c.err]||'Limburg.net is momenteel niet bereikbaar. Probeer het later opnieuw.')}</p>`:c?(dagen.length?`<ul class="list">${dagen.map(d=>`<li><span><b>${esc(nice(parse(d)))}</b> · ${esc(enLijst(afvalOp(d)))}</span></li>`).join('')}</ul>`:'<p class="hint" style="margin:0">Geen ophalingen gevonden in de komende drie maanden.</p>'):''}
+ ${a.vanaf&&a.vanaf>TODAY?`<p class="hint" style="margin:0">Op het Overzicht vanaf ${esc(nice(parse(a.vanaf)))} ${a.vanaf.slice(0,4)}.</p>`:''}</section>`}
 function vThuis(){
  const tn=meal(THIS,IDX),tm=IDX===6?meal(NEXT,0):meal(THIS,IDX+1),eaten=wk(THIS).eaten[IDX],evs=[...evOn(TODAY),...hobbyOn(TODAY)].sort((a,b)=>String(a.t).localeCompare(String(b.t)));
  const g=groceries(),open=g.filter(x=>!x.done).length,openC=(Array.isArray(S.board)?S.board:[]).filter(c=>!c.done).length;
@@ -674,6 +704,7 @@ function vThuis(){
  <div class="lab">VANAVOND</div><div class="big">${esc(menuFor(IDX))}</div><p style="margin:0;font-weight:700">${esc(how)}</p>
  <div class="row" style="margin-top:auto">${tn&&!tn.fries&&!tn.rest&&!tn.prep&&!tn.weg&&!eaten?`<button type="button" data-act="eat">Opgegeten</button>`:''}${tn?.r?.url?`<a class="btn" href="${esc(safe(tn.r.url))}" target="_blank" rel="noopener noreferrer">Bereiding</a>`:''}<a class="btn" href="#eten">${[THIS,NEXT].some(m=>prepOf(m)===TODAY)?'Naar de prepdag':'Naar het weekmenu'}</a></div></section>
  <section class="card p">${countdown()}<a class="btn" href="#wisseldag" style="align-self:flex-start">Wisseldag voorbereiden</a></section>
+ ${afvalTegel()}
  ${liefjesHTML()}
  ${thaw}
  <section class="card m"><h2>Vandaag</h2>${evs.length?`<ul class="list">${evs.map(e=>evRow(e,false)).join('')}</ul>`:'<p>Vandaag niets gepland.</p>'}<a class="btn" href="#agenda" style="align-self:flex-start">Agenda</a></section>
@@ -1503,6 +1534,7 @@ function vInst(){
  <p class="hint" style="margin:0">Je humeur en je berichtjes gaan altijd van wie er ingelogd is. Op de koelkast gaat na 5 minuten zonder aanraking de fotolijst aan, en deelt hij nooit een locatie.</p>
  <label class="hint" for="couplestart">Samen sinds</label><input type="date" id="couplestart" data-couplestart max="${TODAY}" value="${esc(S.couple?.start||'')}"></section>
  ${finInst()}
+ ${afvalInst()}
  <section class="card y"><h2>Winkels</h2><p class="hint" style="margin:0">De zoekknop bij elk product opent de winkel. Zoek op de site van je winkel naar <b>melk</b>, kopieer het adres van die pagina en plak het hier: dan gaat de knop voortaan rechtstreeks naar die winkel. Leeg = zoeken via Google op die site.</p>
  ${WINKELS.map(w=>`<label class="hint">${esc(w)}<input type="url" inputmode="url" data-zoeklink="${esc(w)}" value="${esc(S.zoeklinks?.[w]||'')}" placeholder="${esc(ZOEK0[w]||'Google op '+DOMEIN[w])}"></label>`).join('')}
  <p class="hint" style="margin:0">Gekende prijzen: ${WINKELS.map(w=>`${esc(w)} ${Object.keys(S.prijzen?.[w]||{}).length}`).join(' · ')}</p>
@@ -1610,6 +1642,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(d.moodopen){moodOpen=moodOpen===d.moodopen?'':d.moodopen;render();return}
  if(d.mood){const[n,k]=d.mood.split('|');if(!['Koen','Saartje'].includes(n)||!MOODS.some(x=>x[0]===k))return;if(!S.mood||typeof S.mood!=='object')S.mood={};S.mood[n]={m:k,at:new Date().toISOString()};moodOpen='';render();moodMeld(n);return}
  if(d.act==='pushtest'){testMelding();return}
+ if(d.act==='afvaltest'){afvalLaad(true);return}
  if(d.act==='boncancel'){bon=null;render();return}
  if(d.act==='bonsave'){if(!bon)return;const w=WINKELS.includes($('#bonw')?.value)?$('#bonw').value:S.store,day=TODAY,voor=JSON.stringify(S.prijzen);if(!S.prijzen[w])S.prijzen[w]={};
   bon.lijnen.forEach((x,j)=>{const on=$(`[data-bonon="${j}"]`)?.checked,n=($(`[data-bonn="${j}"]`)?.value||'').trim().slice(0,60),p=parseFloat(($(`[data-bonp="${j}"]`)?.value||'').replace(',','.'));if(!on||!n||!(p>0&&p<500))return;const k=norm(n)||n.toLowerCase();S.prijzen[w][k]={n,p:Math.round(p*100)/100,d:day}});
@@ -1713,6 +1746,7 @@ document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
  else if('push' in d){t.checked?pushAan():pushUit();return}
  else if('deel' in d){if(t.checked){try{localStorage.setItem(AKEY,'aan')}catch(e){}locErr='';locUpdate(true)}else{try{localStorage.removeItem(AKEY)}catch(e){}const me=ik();if(me&&S.loc)delete S.loc[me]}}
  else if('fridge' in d){setToestel(t.checked?'koelkast':(SB?'':ik()))}
+ else if(d.afval){const k=d.afval,v=t.value.trim().slice(0,60);if(!S.afval||typeof S.afval!=='object')S.afval={};if(k==='vanaf'){if(!v||/^\d{4}-\d\d-\d\d$/.test(v))S.afval.vanaf=v}else S.afval[k]=k==='nr'?v.replace(/\D/g,'').slice(0,5):v}
  else if(d.fin){const f=fin(),k=d.fin,v=t.value;if(k==='start'){if(/^\d{4}-\d{2}$/.test(v))f.start=v}else if(k==='verhuis'){if(/^\d{4}-\d{2}-\d{2}$/.test(v))f.verhuis=v}else if(k.startsWith('inleg.')){const b=bedragVan(v);f.inleg[k.slice(6)]=b===''?0:b}else if(k==='begin'||k==='doel'){const b=bedragVan(v);f[k]=b===''?0:b}}
  else if(d.finv){const[id,k]=d.finv.split('|'),x=fin().vast.find(y=>y.id===id);if(!x)return;if(k==='n')x.n=t.value.trim().slice(0,60)||x.n;else if(k==='b'){const b=bedragVan(t.value);x.b=b===''?0:b}else if(k==='vanaf'&&/^\d{4}-\d{2}$|^$/.test(t.value))x.vanaf=t.value}
  else if(d.hbudget){const x=huisL().find(y=>y.id===d.hbudget);if(x){x.budget=bedragVan(t.value);delete x.prijsVan}}
@@ -1787,7 +1821,7 @@ function frameHTML(){
  <div class="top"><div>${kop}${sub?`<div class="wanneer">${sub}</div>`:''}${L.length>1?`<div class="tel">${i+1} / ${L.length}</div>`:''}</div>
  <div class="ctl"><label for="photo" aria-label="Foto's toevoegen" title="Foto's toevoegen"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></label><input type="file" id="photo" accept="image/*" multiple hidden><button type="button" data-fr="close" aria-label="Fotolijst sluiten" title="Sluiten"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div></div>
  <div class="over"><div><div class="clock">${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}</div><div class="datum">${esc(nice(t)[0].toUpperCase()+nice(t).slice(1))}</div></div>
- <div class="info"><div><span aria-hidden="true">🍽</span>${esc(menuFor(IDX))}${menuFor(IDX)==='Nog niets gepland'?' voor vanavond':' vanavond'}</div>${c?`<div><span aria-hidden="true">🔁</span>Over ${c.n} ${c.n===1?'nachtje':'nachtjes'}: ${esc(changeText(c))}</div>`:''}${L.length?'':'<div style="opacity:.75">Foto\'s uit Samen en Uitjes komen hier vanzelf</div>'}</div></div>`}
+ <div class="info"><div><span aria-hidden="true">🍽</span>${esc(menuFor(IDX))}${menuFor(IDX)==='Nog niets gepland'?' voor vanavond':' vanavond'}</div>${(a=>a&&a.dring?`<div><span aria-hidden="true">🗑️</span>${esc(a.zin)}: ${esc(a.wat)}</div>`:'')(afvalNu())}${c?`<div><span aria-hidden="true">🔁</span>Over ${c.n} ${c.n===1?'nachtje':'nachtjes'}: ${esc(changeText(c))}</div>`:''}${L.length?'':'<div style="opacity:.75">Foto\'s uit Samen en Uitjes komen hier vanzelf</div>'}</div></div>`}
 function drawFrame(){const f=$('#frame');if(!f.hidden)f.innerHTML=frameHTML()}
 function frameKlok(){clearInterval(slideT);if(!matchMedia('(prefers-reduced-motion: reduce)').matches)slideT=setInterval(()=>{slideI++;drawFrame()},8000)}
 function openFrame(){const f=$('#frame');f.hidden=false;frameVan=-1;frameItems().forEach(x=>x.ph&&fotoSrc(x.ph));drawFrame();f.querySelector('[data-fr=close]')?.focus();frameKlok()}
