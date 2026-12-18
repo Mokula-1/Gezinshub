@@ -664,8 +664,8 @@ function swapPhrase(list){const out=[],grp=new Map();list.forEach(e=>{const key=
  return out.join(', en ')}
 const dayTxt=ds=>{const d=parse(ds),n=dd(ds,TODAY);return n===0?'Vandaag':n===1?'Morgen':`Op ${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`};
 function countdown(){const ev=swapEvents();if(!ev.length)return`<div class="lab">Wissel</div><div class="big">Geen wissel</div><p style="margin:0;font-weight:700">De komende maand blijft iedereen waar hij is.</p>`;
- // Eén blok per groep kinderen die op hetzelfde moment wisselen, allemaal in dezelfde stijl (eerstvolgende wissel eerst).
- const G=new Map();KIDS.map(k=>k.n).forEach(k=>{const e=ev.find(x=>x.k===k);if(!e)return;const key=[e.ds,e.come,e.at,e.k==='Maybelle'].join('|');G.set(key,[...(G.get(key)||[]),e])});
+ // Eén blok per dag: kinderen die op dezelfde dag wisselen staan samen (ook met een ander uur of naar papa/mama), allemaal in dezelfde stijl.
+ const G=new Map();KIDS.map(k=>k.n).forEach(k=>{const e=ev.find(x=>x.k===k);if(!e)return;const key=e.ds;G.set(key,[...(G.get(key)||[]),e])});
  const groepen=[...G.values()].sort((a,b)=>a[0].ds.localeCompare(b[0].ds));
  return`<div class="wblokken">${groepen.map(g=>wblok(g)).join('')}</div>`}
 function wblok(g){const who=g.map(e=>e.k),d1=g[0].ds,n=dd(d1,TODAY);
