@@ -30,7 +30,7 @@ De hub staat volledig apart van Koen's Studio-app (fotografie): eigen GitHub-rep
 - Vercel deployt automatisch bij elke push naar `main`.
 
 ## Design
-Kleurrijk en roze (lievelingskleur van Saartje en Koen), speels maar eenvoudig. Fonts: Fredoka (titels) en Nunito (tekst). Kleur per persoon: Koen zwart, Saartje roze, Millie paars, Maybelle rood, Jerom blauw (fel, met witte letters; bij Saartje een donkere letter). Licht of donker kies je met de knop bovenaan (per toestel bewaard in localStorage; standaard volgt de app het toestel). Grote knoppen (min. 44px) maar niet overdreven. Moet goed werken op de gsm (geen zijwaarts scrollen), op een laptop, en later op een Samsung Family Hub-koelkast (staand scherm, via de browser).
+Kleurrijk en roze (lievelingskleur van Saartje en Koen), speels maar eenvoudig. Fonts: Fredoka (titels) en Nunito (tekst). In de rondjes staan de eerste twee letters van de naam (`ini()`: Ko, Sa, Mi, Ma, Je), want Millie en Maybelle beginnen allebei met een M. Kleur per persoon: Koen zwart, Saartje roze, Millie paars, Maybelle rood, Jerom blauw (fel, met witte letters; bij Saartje een donkere letter). Licht of donker kies je met de knop bovenaan (per toestel bewaard in localStorage; standaard volgt de app het toestel). Grote knoppen (min. 44px) maar niet overdreven. Moet goed werken op de gsm (geen zijwaarts scrollen), op een laptop, en later op een Samsung Family Hub-koelkast (staand scherm, via de browser).
 
 ## Wat er al in zit
 Tabbladen (sinds 17 december 2026): Overzicht, Eten, Agenda & hobby's, Wissels, Samen, Uitjes, Ons huis, Financiën (sinds 18 december 2026, sleutel `geld`), Afspraken, Instellingen.
