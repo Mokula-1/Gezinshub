@@ -215,6 +215,12 @@ summary{gap:10px}summary small{display:block;color:var(--soft);font-weight:600;f
 .pens{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.pens button.pen{width:40px;height:40px;min-height:0;padding:0;border-radius:50%;background:var(--c);border:3px solid var(--card);box-shadow:0 0 0 2px var(--line)}.pens button.pen[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
 .koop{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--card);border-radius:16px;padding:8px 10px}.koop .grow{flex:1 1 100px;min-width:0;overflow-wrap:anywhere}
 .koop .soft,.sugg .soft{background:var(--pinkSoft);color:var(--pinkInk)}
+.hrij{background:var(--card);border-radius:16px;padding:4px 4px 4px 12px}.hrij.open{box-shadow:inset 0 0 0 2px var(--pink)}
+.hrow{display:flex;align-items:center;gap:8px;min-height:52px}.hrow .grow{display:flex;flex-direction:column;min-width:0}.hrow .grow b{overflow-wrap:anywhere}.hrow .hint a{color:var(--pinkInk);font-weight:800;text-decoration:none}
+.hp{white-space:nowrap;font:600 17px Fredoka,sans-serif}.hp.leeg{color:var(--soft);font-weight:500}
+.hedit{width:44px;height:44px;min-height:44px;padding:0;background:none;color:var(--soft);font-size:18px}
+.hpanel{display:flex;flex-direction:column;gap:8px;padding:4px 8px 10px 0}.hl{display:flex;gap:6px}.hl input{flex:1 1 auto;min-width:0}.hl button{flex:none;padding:0 12px;background:var(--pinkSoft);color:var(--pinkInk)}
+.hnum{display:grid;grid-template-columns:1fr 1fr;gap:8px}.hrij .buy{margin:0 8px 10px 0}
 .buy{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;flex-basis:100%;border-top:2px dashed var(--line);padding-top:10px}
 .ticket{display:block;width:72px;height:72px;flex:none;border-radius:12px;overflow:hidden;background:var(--pinkSoft);padding:0;min-height:0;border:0}.ticket img{width:100%;height:100%;object-fit:cover;display:block}
 .sugg{display:flex;flex-wrap:wrap;gap:8px}
@@ -1044,32 +1050,53 @@ $('#zoom').addEventListener('click',e=>{if(e.target.closest('[data-zoomclose]')|
 function buyForm(x){const g=x.gekocht?Math.round(dd(x.garantieTot||x.gekocht,x.gekocht)/365.25):2;
  return`<form class="buy" data-form="buy" data-id="${esc(x.id)}">
  <label class="hint">Gekocht op<input type="date" id="kd" value="${esc(x.gekocht||TODAY)}"></label>
- <label class="hint">Winkel<input id="kw" value="${esc(x.winkel||'')}" placeholder="bv. Coolblue"></label>
- <label class="hint">Bedrag (€)<input id="kb" inputmode="decimal" value="${x.bedrag!==''&&x.bedrag!=null?esc(String(x.bedrag).replace('.',',')):x.budget!==''&&x.budget!=null?esc(String(x.budget).replace('.',',')):''}" placeholder="bv. 549"></label>
+ <label class="hint">Winkel<input id="kw" value="${esc(x.winkel||x.prijsVan?.w||(safe(x.link)?hostVan(x.link):''))}" placeholder="bv. Coolblue"></label>
+ <label class="hint">Bedrag (€)<input id="kb" inputmode="decimal" value="${x.bedrag!==''&&x.bedrag!=null?esc(String(x.bedrag).replace('.',',')):huisPrijs(x)>0?esc(String(huisPrijs(x)).replace('.',',')):''}" placeholder="bv. 549"></label>
  <label class="hint">Garantie<select id="kg">${[0,1,2,3,5,10].map(j=>`<option value="${j}"${j===g?' selected':''}>${j?j+' jaar':'Geen'}</option>`).join('')}</select></label>
  <div style="grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button type="button" class="soft" data-file="kf">${x.ticket?'Ander kasticket':'Foto van het kasticket'}</button><input type="file" accept="image/*" id="kf" data-buyfile hidden aria-label="Foto van het kasticket"><span class="hint" role="status">${buyFile?esc(buyFile.name||'Foto gekozen'):x.ticket?'Kasticket staat erbij':'Mag ook later'}</span></div>
  ${magGeld()?`<label class="chk" style="grid-column:1/-1"><input type="checkbox" id="kp"${x.pot===false?'':' checked'}><span>Betaald uit onze pot (gaat eraf bij Financiën)</span></label>`:''}
  ${buyErr?`<p class="hint warn" role="alert" style="margin:0;grid-column:1/-1">${esc(buyErr)}</p>`:''}
  <div class="row" style="grid-column:1/-1"><button type="submit"${buyBusy?' disabled':''}>${buyBusy?'Bewaren…':'Bewaren'}</button><button type="button" class="ghost" data-act="buycancel">Annuleren</button></div></form>`}
-function koopRow(x){return`<div class="koop"><span class="grow"><b>${esc(x.n)}</b><br><label class="hint" style="display:inline-flex;align-items:center;gap:6px">Prijs ±&nbsp;€<input data-hbudget="${esc(x.id)}" inputmode="decimal" value="${x.budget!==''&&x.budget!=null?esc(String(x.budget).replace('.',',')):''}" placeholder="schatting" aria-label="Prijs van ${esc(x.n)} (schatting of exact)" style="width:96px;min-height:36px;padding:4px 8px"></label>${safe(x.link)?`<br><a href="${esc(x.link)}" target="_blank" rel="noopener noreferrer" style="color:var(--pinkInk);font-weight:800">Link</a>`:''}</span>
- ${buyId===x.id?'':`<button type="button" data-buy="${esc(x.id)}">Gekocht!</button>`}<button class="icon" type="button" data-delhuis="${esc(x.id)}" aria-label="${esc(x.n)} verwijderen">×</button>${buyId===x.id?buyForm(x):''}</div>`}
+// Nog te kopen: één nette rij (naam, winkel, prijs, potloodje). Het potloodje opent link, prijs, korting en Gekocht.
+// Plak je een link, dan haalt api/prijs.js de prijs van die pagina (als de winkel dat toelaat); de prijs na korting telt mee bij Financiën.
+let huisEdit='',hpMsg={};
+const huisPrijs=x=>{const b=+x.budget||0,k=Math.min(90,Math.max(0,+x.korting||0));return Math.round(b*(1-k/100)*100)/100};
+const hostVan=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return''}};
+async function haalPrijs(id){const x=huisL().find(y=>y.id===id);if(!x||!safe(x.link))return;if(!SB){hpMsg[id]='Prijzen ophalen werkt alleen als je bent ingelogd.';render();return}
+ hpMsg[id]='busy';render();
+ try{const{data}=await SB.auth.getSession(),r=await fetch('api/prijs?url='+encodeURIComponent(x.link),{headers:{authorization:'Bearer '+(data.session?.access_token||'')}}),j=await r.json().catch(()=>({}));
+  const y=huisL().find(z=>z.id===id);if(!y)return;
+  if(r.ok&&j.prijs>0){y.budget=j.prijs;y.prijsVan={w:String(j.winkel||'').slice(0,60),d:TODAY};hpMsg[id]=`Gevonden: ${euro(j.prijs)} bij ${j.winkel}.`}
+  else hpMsg[id]=j.fout==='mag-niet'||r.status===403||j.fout==='bron'?`${hostVan(y.link)||'Die winkel'} laat het ophalen niet toe. Vul de prijs zelf in.`:j.fout==='munt'?'Die prijs staat niet in euro. Vul hem zelf in.':`Geen prijs gevonden op die pagina. Vul hem zelf in.`}
+ catch(e){hpMsg[id]='Ophalen lukte niet. Controleer de verbinding of vul de prijs zelf in.'}render()}
+function koopRow(x){const p=huisPrijs(x),h=safe(x.link)?hostVan(x.link):'',open=huisEdit===x.id||buyId===x.id,msg=hpMsg[x.id];
+ return`<div class="hrij${open?' open':''}"><div class="hrow"><span class="grow"><b>${esc(x.n)}</b><span class="hint">${h?`<a href="${esc(x.link)}" target="_blank" rel="noopener noreferrer">${esc(h)} ↗</a>`:'Nog geen link'}${+x.korting>0?` · −${esc(String(+x.korting).replace('.',','))}%`:''}</span></span>
+ <b class="hp${p?'':' leeg'}">${p?esc(euro(p)):'€ ?'}</b><button class="icon hedit" type="button" data-hedit="${esc(x.id)}" aria-expanded="${open}" aria-label="${esc(x.n)} ${open?'sluiten':'aanpassen'}">${open?'✕':'✎'}</button></div>
+ ${open&&buyId!==x.id?`<div class="hpanel">
+ <label class="hint">Link naar de goedkoopste winkel<span class="hl"><input type="url" inputmode="url" data-hlink="${esc(x.id)}" value="${esc(x.link||'')}" placeholder="Plak hier de link"><button type="button" class="soft" data-hprijs="${esc(x.id)}"${!safe(x.link)||msg==='busy'?' disabled':''}>${msg==='busy'?'Zoeken…':'Prijs ophalen'}</button></span></label>
+ ${msg&&msg!=='busy'?`<span class="hint" role="status">${esc(msg)}</span>`:''}
+ <div class="hnum"><label class="hint">Prijs (€)<input inputmode="decimal" data-hbudget="${esc(x.id)}" value="${x.budget!==''&&x.budget!=null?esc(String(x.budget).replace('.',',')):''}" placeholder="schatting"></label>
+ <label class="hint">Korting (%)<input inputmode="decimal" data-hkorting="${esc(x.id)}" value="${+x.korting>0?esc(String(+x.korting).replace('.',',')):''}" placeholder="bv. 5"></label></div>
+ ${x.prijsVan?.w?`<span class="hint">Prijs van ${esc(x.prijsVan.w)} op ${esc(datumJ(x.prijsVan.d))}${+x.korting>0?`, na korting ${esc(euro(p))}`:''}</span>`:''}
+ <div class="row"><button type="button" data-buy="${esc(x.id)}">✓ Gekocht</button><button class="ghost" type="button" data-delhuis="${esc(x.id)}" aria-label="${esc(x.n)} verwijderen">Verwijderen</button></div></div>`:''}
+ ${buyId===x.id?buyForm(x):''}</div>`}
 function hebRow(x){const src=fotoSrc(x.ticket),n=x.garantieTot?dd(x.garantieTot,TODAY):null;
  return`<div class="koop">${x.ticket?`<button type="button" class="ticket" data-zoom="${esc(x.id)}" aria-label="Kasticket van ${esc(x.n)} bekijken">${src?`<img src="${esc(src)}" alt="">`:''}</button>`:''}
  <span class="grow"><b>${esc(x.n)}</b><br><span class="hint">${esc(datumJ(x.gekocht))}${x.winkel?' · '+esc(x.winkel):''}${x.bedrag!==''&&x.bedrag!=null?' · '+esc(euro(x.bedrag)):''}</span><br><span class="hint${n!=null&&n>=0&&n<=60?' soon':''}">${esc(garTxt(x))}</span></span>
  ${buyId===x.id?'':`<button type="button" class="soft" data-buy="${esc(x.id)}">${x.ticket?'Aanpassen':'Kasticket toevoegen'}</button>`}${buyId===x.id?buyForm(x):''}</div>`}
 function vHuis(){const L=huisL(),todo=L.filter(x=>!x.gekocht),heb=L.filter(x=>x.gekocht).sort((a,b)=>String(b.gekocht).localeCompare(String(a.gekocht)));
- const kamers=KAMERS.filter(k=>L.some(x=>x.kamer===k)),sel=x=>huisKamer==='alle'||x.kamer===huisKamer,uit=heb.reduce((t,x)=>t+(+x.bedrag||0),0),budget=todo.reduce((t,x)=>t+(+x.budget||0),0);
+ const kamers=KAMERS.filter(k=>L.some(x=>x.kamer===k)),sel=x=>huisKamer==='alle'||x.kamer===huisKamer,uit=heb.reduce((t,x)=>t+(+x.bedrag||0),0),budget=todo.reduce((t,x)=>t+huisPrijs(x),0);
  const per=(list,row)=>KAMERS.map(k=>{const its=list.filter(x=>x.kamer===k&&sel(x));return its.length?`<div><div class="cat"><span>${esc(k)}</span></div><div class="list" style="display:flex;flex-direction:column;gap:8px">${its.map(row).join('')}</div></div>`:''}).join('');
  const sug=(SUGG[suggKamer]||[]).filter(n=>!L.some(x=>x.kamer===suggKamer&&x.n.toLowerCase()===n.toLowerCase()));
  return`<div class="grid" style="grid-template-columns:minmax(0,1fr)">
- <section class="card s"><h2>Ons huis</h2><p style="margin:0">Alles wat we nog nodig hebben voor de Heuvelstraat, per kamer. Gekocht? Tik op <b>Gekocht!</b> en voeg een foto van het kasticket toe: dan vind je het altijd terug, met de garantie erbij.</p>
+ <section class="card s"><h2>Ons huis</h2><p style="margin:0">Alles wat we nog nodig hebben voor de Heuvelstraat, per kamer. Gekocht? Tik op ✎ om een link te plakken: de prijs komt er vanzelf bij. Gekocht? Dan gaat het naar In ons huis, met het kasticket en de garantie.</p>
  <div class="chips"><span class="pill">${todo.length} te kopen</span><span class="pill">${heb.length} gekocht</span>${uit?`<span class="pill">${esc(euro(uit))} uitgegeven</span>`:''}${budget?`<span class="pill">± ${esc(euro(budget))} nog te gaan</span>`:''}</div>
  ${kamers.length>1?`<div class="stores" role="group" aria-label="Kamer">${[['alle','Alle kamers'],...kamers.map(k=>[k,k])].map(([k,t])=>`<button type="button" data-hkamer="${esc(k)}" aria-pressed="${huisKamer===k}">${esc(t)}</button>`).join('')}</div>`:''}</section>
  <section class="card y"><h2>Nog te kopen</h2>${per(todo,koopRow)||'<p style="margin:0">Niets meer op de lijst. Knap!</p>'}
  <form data-form="huis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px">
  <label class="hint">Wat<input id="hn" placeholder="bv. Vaatwasser"></label>
  <label class="hint">Kamer<select id="hk">${KAMERS.map(k=>`<option${k===(huisKamer==='alle'?suggKamer:huisKamer)?' selected':''}>${esc(k)}</option>`).join('')}</select></label>
- <label class="hint">Budget (€, mag leeg)<input id="hb" inputmode="decimal" placeholder="bv. 500"></label>
+ <label class="hint">Prijs (€, mag leeg)<input id="hb" inputmode="decimal" placeholder="bv. 500"></label>
  <label class="hint">Link (mag leeg)<input id="hl" type="url" inputmode="url" placeholder="https://…"></label>
  <button type="submit" style="align-self:end">Toevoegen aan de lijst</button></form></section>
  <section class="card m"><h2>Ideeën per kamer</h2><label class="hint" for="sk">Kamer</label><select id="sk" data-suggkamer>${KAMERS.filter(k=>SUGG[k]?.length).map(k=>`<option${k===suggKamer?' selected':''}>${esc(k)}</option>`).join('')}</select>
@@ -1302,7 +1329,7 @@ function finStand(){const f=fin(),ms=mTussen(f.start,THISM);let gestort=+f.begin
 const stortMaand=f=>{const m=f.start>THISM?f.start:THISM,klaar=x=>['Koen','Saartje'].every(n=>+f.stort[x]?.[n]>0);return klaar(m)?mAdd(m,1):m};
 let finAdd=false;
 const eur0=n=>(Math.round(+n||0)).toLocaleString('nl-BE',{style:'currency',currency:'EUR',maximumFractionDigits:0,minimumFractionDigits:0});
-function vGeld(){if(!magGeld())return vThuis();const f=fin(),st=finStand(),R=finRegels(),todo=huisL().filter(x=>!x.gekocht),bud=todo.reduce((t,x)=>t+(+x.budget||0),0),zonder=todo.filter(x=>!(+x.budget>0)).length;
+function vGeld(){if(!magGeld())return vThuis();const f=fin(),st=finStand(),R=finRegels(),todo=huisL().filter(x=>!x.gekocht),bud=todo.reduce((t,x)=>t+huisPrijs(x),0),zonder=todo.filter(x=>!(huisPrijs(x)>0)).length;
  const vastNu=f.vast.filter(v=>v.vanaf).reduce((t,v)=>t+(+v.b||0),0),vanaf=f.vast.map(v=>v.vanaf).filter(Boolean).sort()[0],eerst=st.doel1>0&&THISM<=st.e1,doelNu=eerst?st.doel1:st.verwacht,pct=doelNu>0?Math.max(0,Math.min(100,st.saldo/doelNu*100)):0;
  const sm=stortMaand(f),mis=mTussen(f.start,THISM).filter(m=>m<sm&&['Koen','Saartje'].some(n=>!(+f.stort[m]?.[n]>0)));
  const knop=(m,n)=>{const v=+f.stort[m]?.[n]>0;return`<button type="button" class="stortk" data-stort="${m}|${n}" aria-pressed="${v}" aria-label="${n}: ${esc(euro(v?f.stort[m][n]:f.inleg[n]))} ${v?'gestort (tik om terug te zetten)':'nog storten'}" style="${v?`background:${col(n)};color:${fg(n)}`:''}"><span class="sk-n">${v?'✓ ':''}${n}</span><span class="sk-b">${esc(euro(v?f.stort[m][n]:f.inleg[n]))}</span></button>`};
@@ -1432,6 +1459,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(d.nofoto){const m=momOf(d.nofoto);if(!m)return;dropFoto(m.ph);delete m.ph;render();return}
  if(d.delmom){const a=JSON.stringify(S.moments);S.moments=S.moments.filter(m=>m.id!==d.delmom);if(pick?.id===d.delmom)pick=null;setUndo('Moment verwijderd.',()=>{S.moments=JSON.parse(a)});render();return}
  if(d.act==='gohw'){location.hash='agenda';setTimeout(()=>{const el=$('#huiswerk');if(el){el.scrollIntoView({block:'start'});$('#hwt')?.focus({preventScroll:true})}},60);return}
+ if(d.hedit){huisEdit=huisEdit===d.hedit||buyId===d.hedit?'':d.hedit;if(buyId===d.hedit)buyId='';render();return}
+ if(d.hprijs){haalPrijs(d.hprijs);return}
  if(d.buy){buyId=d.buy;buyFile=null;buyErr='';render();return}
  if(d.act==='buycancel'){buyId='';buyFile=null;buyErr='';render();return}
  if(d.hkamer){huisKamer=d.hkamer;if(SUGG[d.hkamer]?.length)suggKamer=d.hkamer;buyId='';render();return}
@@ -1555,7 +1584,9 @@ document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
  else if('fridge' in d){setToestel(t.checked?'koelkast':(SB?'':ik()))}
  else if(d.fin){const f=fin(),k=d.fin,v=t.value;if(k==='start'){if(/^\d{4}-\d{2}$/.test(v))f.start=v}else if(k==='verhuis'){if(/^\d{4}-\d{2}-\d{2}$/.test(v))f.verhuis=v}else if(k.startsWith('inleg.')){const b=bedragVan(v);f.inleg[k.slice(6)]=b===''?0:b}else if(k==='begin'||k==='doel'){const b=bedragVan(v);f[k]=b===''?0:b}}
  else if(d.finv){const[id,k]=d.finv.split('|'),x=fin().vast.find(y=>y.id===id);if(!x)return;if(k==='n')x.n=t.value.trim().slice(0,60)||x.n;else if(k==='b'){const b=bedragVan(t.value);x.b=b===''?0:b}else if(k==='vanaf'&&/^\d{4}-\d{2}$|^$/.test(t.value))x.vanaf=t.value}
- else if(d.hbudget){const x=huisL().find(y=>y.id===d.hbudget);if(x)x.budget=bedragVan(t.value)}
+ else if(d.hbudget){const x=huisL().find(y=>y.id===d.hbudget);if(x){x.budget=bedragVan(t.value);delete x.prijsVan}}
+ else if(d.hkorting){const x=huisL().find(y=>y.id===d.hkorting);if(x){const k=bedragVan(t.value);x.korting=k===''?'':Math.min(90,k)}}
+ else if(d.hlink){const x=huisL().find(y=>y.id===d.hlink);if(x){const u=safe(t.value.trim());x.link=u;delete hpMsg[x.id];if(u){render();haalPrijs(x.id);return}else if(t.value.trim())hpMsg[x.id]='Een link begint met https://'}}
  else if('couplestart' in d){if(/^\d{4}-\d{2}-\d{2}$/.test(t.value)&&t.value<=TODAY)S.couple={start:t.value}}
  else if('suggkamer' in d)suggKamer=KAMERS.includes(t.value)?t.value:'Keuken';
  else return;render()});
@@ -1584,7 +1615,7 @@ document.addEventListener('submit',e=>{const f=e.target,k=f.dataset.form;if(!k)r
   if(old){old.d=dv;old.t=t}else{const id=Date.now();S.events.push({id,d:dv,t,who:u.voor==='wij'?'Koen':'Iedereen',w:(u.voor==='wij'?'Met z\'n tweeën: ':'Uitje: ')+u.n,rep:''});u.plan={ev:id}}uitPlan=''}
  else if(k==='uit'){const v=val('uitn');if(!v)return;if(!Array.isArray(S.uitjes))S.uitjes=[];const l=val('uitl');S.uitjes.push({id:'u'+Date.now(),n:v,voor:val('uitv')==='wij'?'wij':'gezin',waar:WAAR[val('uitw')]?val('uitw'):'buiten',kost:Math.max(0,Math.min(3,+val('uitk')||0)),link:safe(l),done:''})}
  else if(k==='couple'){const v=val('cstart');if(!/^\d{4}-\d{2}-\d{2}$/.test(v)||v>TODAY)return;S.couple={start:v}}
- else if(k==='huis'){const v=val('hn');if(!v)return;if(!Array.isArray(S.huis))S.huis=[];const km=KAMERS.includes(val('hk'))?val('hk'):'Andere';S.huis.push({id:'a'+newId(),n:v[0].toUpperCase()+v.slice(1),kamer:km,budget:bedragVan(val('hb')),link:safe(val('hl')),gekocht:''});suggKamer=km}
+ else if(k==='huis'){const v=val('hn');if(!v)return;if(!Array.isArray(S.huis))S.huis=[];const km=KAMERS.includes(val('hk'))?val('hk'):'Andere';S.huis.push({id:'a'+newId(),n:v[0].toUpperCase()+v.slice(1),kamer:km,budget:bedragVan(val('hb')),link:safe(val('hl')),gekocht:''});suggKamer=km;const nw=S.huis[S.huis.length-1];if(nw.link)setTimeout(()=>haalPrijs(nw.id),0)}
  else if(k==='chore'){const v=val('chtask');if(!v)return;S.chores.push({who:val('chwho'),task:v,done:false})}
  else if(k==='pack'){const v=val('pack-'+f.dataset.kid);if(!v)return;S.pack.push({who:f.dataset.kid,it:v,done:false})}
  else if(k==='note'){const v=val('note');if(!v)return;S.notes.unshift({d:ymd(new Date()),t:v})}
