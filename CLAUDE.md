@@ -73,7 +73,7 @@ Uit de doorlichting van 18 december 2026 (op vraag van Koen; eerst 1–5):
 4. Werken zonder internet: laatste `S` en de nog niet verstuurde wijzigingen in localStorage, `sw.js` bewaart de app zelf, versturen bij `online`. Nu opent de app niet zonder verbinding en gaat een wijziging verloren als je offline de app sluit.
 5. Liefjes-kaart op de koelkast enkel als "x dagen samen" (geen berichtjes, humeur, "Ik mis je" of afstandskaart). Nu verbergt `isFridge()` enkel Financiën, vegen en locatie delen.
 6. Instellingen op de koelkast achter een eenvoudige code.
-7. Overzicht korter (nu ± 4,5 schermen op een gsm): lege kaarten weglaten, Vandaag/Huiswerk/Boodschappen samen in één tegel "Vandaag"; "Vraag het aan de hub" minder prominent.
+7. Overzicht korter (nu ± 4,5 schermen op een gsm): lege kaarten weglaten (gedaan 19 december 2026: Vandaag enkel met afspraken, Huiswerk enkel met open huiswerk, Boodschappen enkel met iets op de lijst of op de winkeldag, Samen thuis enkel met open activiteiten), nog te doen: Vandaag/Huiswerk/Boodschappen samen in één tegel "Vandaag"; "Vraag het aan de hub" minder prominent.
 8. Tabbalk onderaan op de gsm: Overzicht, Eten, Agenda, Samen + "Meer" (nu 10 tabbladen in een schuifrij bovenaan).
 9. Uitjes korter (nu ± 8000 px, 118 knoppen): 6 ideeën met filters (gezin, wij twee, gratis) + "Meer tonen". Instellingen (± 4100 px, 38 velden) inklapbaar per blok.
 10. Meer meldingen via `api/afvalmelding.js` (één melding om 17u): afspraken van morgen, "morgen wisseldag: meegeeflijst", garantie die bijna afloopt.
@@ -119,7 +119,7 @@ Meldingen op het exacte uur (18 december 2026): Vercel Cron op Hobby loopt maar 
 
 Eén SQL-bestand (op vraag van Koen): alle databankaanpassingen van de roadmap (back-up, persoonlijke financiën, Enkel voor mij, Withings, voice notes en pdf in de opslag, ICS-link per kind, Supabase Cron) samen in één herhaalbaar bestand, zodat Koen maar één keer SQL hoeft te runnen; daarna de onderdelen één voor één bouwen. Samen met de back-up maken.
 
-Gedaan op 19 december 2026: meer gevoelens in de humeurkiezer, per soort en met laatst gekozen.
+Gedaan op 19 december 2026: meer gevoelens in de humeurkiezer, per soort en met laatst gekozen; lege kaarten op het Overzicht verborgen (Vandaag, Huiswerk, Boodschappen, Samen thuis).
 
 Gedaan op 18 december 2026: melding de avond voor de afvalophaling, volgorde van Eten (Prepdag, Ideeën, Weekmenu, Boodschappen, Voorraad), wisseltegel met elk kind, Maybelle blijvend juist op het Overzicht (uitzonderingsformulier zonder vooraf ingevulde datum), meldingen blijven aan, knop "Ik mis je", melding bij een nieuwe foto, fijne moment met foto in één keer bewaren en daarna onder Eerder, dagen samen enkel bij foto's van ons twee (♥), afvalophaling van Limburg.net op het Overzicht en in de fotolijst, rustigere fotolijst met dagen samen op de dag van de foto, meer en eenvoudigere recepten (Lekker van bij ons, Eef Kookt Zo, synoniemen, "invriezen"), boodschappenlijst netjes op één lijn (vinkje, naam + hoeveelheid, "voor …", prijs, vergrootglas zonder achtergrond; klassen `.glist`/`.gi`), nieuw blok "Niet vergeten mee te nemen", slimmere hoeveelheden in `groceries()` (`eiDeel`: eigeel/eiwit/ei → eieren per doosje van 6, per recept het maximum van geel en wit; `koop()`: citroensap/rasp → citroenen, teentjes → bol knoflook, takjes → bosje, snufje → zonder hoeveelheid), en een naam die enkel een eenheid is (`kaal()`, bv. "Zak") wordt nooit getoond of gezocht: de lijst vraagt "welk product?" en past het recept aan.
 

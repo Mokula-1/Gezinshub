@@ -722,11 +722,11 @@ function vThuis(){
  ${afvalTegel()}
  ${liefjesHTML()}
  ${thaw}
- <section class="card m"><h2>Vandaag</h2>${evs.length?`<ul class="list">${evs.map(e=>evRow(e,false)).join('')}</ul>`:'<p>Vandaag niets gepland.</p>'}<a class="btn" href="#agenda" style="align-self:flex-start">Agenda</a></section>
+ ${evs.length?`<section class="card m"><h2>Vandaag</h2><ul class="list">${evs.map(e=>evRow(e,false)).join('')}</ul><a class="btn" href="#agenda" style="align-self:flex-start">Agenda</a></section>`:''}
  ${hwHome()}
- <section class="card y"><h2>Boodschappen</h2>${(m=>m?`<span class="pill" style="align-self:flex-start;background:var(--card)">🛒 Vandaag boodschappen doen</span>`:'')([THIS,NEXT,W2].find(m=>winkelOf(m)===TODAY))}${open?`<p style="margin:0"><b style="font:600 30px Fredoka,sans-serif">${open}</b> <span style="font-weight:700">${open===1?'product':'producten'} op de lijst</span></p>${g.some(x=>x.cat===F&&!x.done)?'<span class="pill" style="align-self:flex-start">🧊 Diepvrieszak meenemen</span>':''}`:'<p style="margin:0;font-weight:700">Alles is in huis.</p>'}<a class="btn" href="#boodschappen" style="align-self:flex-start">Naar de lijst</a></section>
+ ${open||[THIS,NEXT,W2].some(m=>winkelOf(m)===TODAY)?`<section class="card y"><h2>Boodschappen</h2>${(m=>m?`<span class="pill" style="align-self:flex-start;background:var(--card)">🛒 Vandaag boodschappen doen</span>`:'')([THIS,NEXT,W2].find(m=>winkelOf(m)===TODAY))}${open?`<p style="margin:0"><b style="font:600 30px Fredoka,sans-serif">${open}</b> <span style="font-weight:700">${open===1?'product':'producten'} op de lijst</span></p>${g.some(x=>x.cat===F&&!x.done)?'<span class="pill" style="align-self:flex-start">🧊 Diepvrieszak meenemen</span>':''}`:'<p style="margin:0;font-weight:700">Alles is in huis.</p>'}<a class="btn" href="#boodschappen" style="align-self:flex-start">Naar de lijst</a></section>`:''}
   ${finTegel()}
- <section class="card l"><h2>Samen thuis</h2><p style="margin:0;font-weight:700">${openC?openC+(openC===1?' activiteit':' activiteiten')+' om samen te doen':'Alles is gedaan voor vandaag.'}</p><a class="btn" href="#taken" style="align-self:flex-start">Naar Samen</a></section>
+ ${openC?`<section class="card l"><h2>Samen thuis</h2><p style="margin:0;font-weight:700">${openC+(openC===1?' activiteit':' activiteiten')} om samen te doen</p><a class="btn" href="#taken" style="align-self:flex-start">Naar Samen</a></section>`:''}
  <section class="card"><h2>Vraag het aan de hub</h2><form class="talk" data-form="talk"><label for="talk" class="hint" style="flex-basis:100%">Typ bijvoorbeeld “melk op de lijst”, “nieuw weekmenu” of “wat eten we?”</label><input id="talk" autocomplete="off" placeholder="Typ je vraag…"><button type="submit">Versturen</button></form>
  ${talkReply?`<p class="reply" role="status">${esc(talkReply)}</p>`:''}</section>
  </div>`}
@@ -1145,6 +1145,7 @@ function hwHTML(){const L=hwList(),open=L.filter(h=>!h.done).sort((a,b)=>String(
  ${TODAY<SCHOOL.Maybelle?'<p class="hint" style="margin:0">Maybelle komt er vanaf 1 september 2027 bij, als ze naar het eerste leerjaar gaat.</p>':''}
  ${done.length?`<h3>Klaar</h3>${done.map(hwRow).join('')}`:''}</section>`}
 function hwHome(){const open=hwList().filter(h=>!h.done).sort((a,b)=>String(a.due||'9').localeCompare(String(b.due||'9')));
+ if(!open.length)return'';
  return`<section class="card y"><div class="row" style="justify-content:space-between"><h2>Huiswerk</h2>${open.length?`<span class="pill">${open.length} te doen</span>`:''}</div>${open.length?`<ul class="list">${open.slice(0,4).map(h=>{const n=h.due?dd(h.due,TODAY):9;return`<li class="li"><span class="mini" style="background:${col(h.who)};color:${fg(h.who)}" aria-hidden="true">${esc(ini(h.who||'?'))}</span><span class="grow"><b>${esc(h.t)}</b><br><span class="hint${n<=1?' soon':''}">${esc(h.who)} · ${esc(dueTxt(h.due))}</span></span></li>`}).join('')}</ul>${open.length>4?`<p class="hint" style="margin:0">En nog ${open.length-4}.</p>`:''}`:'<p style="margin:0;font-weight:700">Geen huiswerk.</p>'}<button type="button" data-act="gohw" style="align-self:flex-start">${open.length?'Naar het huiswerk':'Huiswerk toevoegen'}</button></section>`}
 
 // ---------- Uitjes ----------
