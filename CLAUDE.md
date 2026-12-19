@@ -61,6 +61,7 @@ Uit de brainstorm van 17 december 2026:
 - Ons huis, later: kastickets als pdf (de opslag neemt nu enkel jpg; pdf vraagt een aanpassing in schema.sql), en een melding als een garantie bijna afloopt.
 - Foto's van het gezin in de rondjes in plaats van letters: voorlopig niet, de kleurtjes werken goed (17 december 2026).
 - Weekmenu kijkt eerst in de Voorraad (genoteerd 18 december 2026): liggen er al bakjes van een vorige prepdag, dan toont een dag "Uit de koelkast/diepvries" in plaats van "Vers koken", en gaat dat gerecht niet op de boodschappenlijst of in het prepplan. Nu volgt het weekmenu enkel de gekozen prepdag.
+- Wie eet er niet mee (op vraag van Koen, 19 december 2026): per dag in het weekmenu aanduiden dat een volwassene niet mee-eet (bv. maandag Saartje uit eten). "x aan tafel" en de hoeveelheden (boodschappen, prepplan) passen zich aan; wie alleen thuis is, krijgt een voorstel voor zichzelf (een portie uit de diepvries/Voorraad of iets snels voor één), zodat hij toch eten voorzien heeft. Anders dan "✈︎ Weg" (dan eet niemand thuis).
 - Ons Kookboek (Ferm) staat niet online: een recept uit het eigen boek overnemen met een foto van de bladzijde (Tesseract leest de ingrediënten, zoals bij kastickets), alleen voor eigen gebruik.
 - "Ons fijne moment" koppelen aan de agenda.
 - "Ons fijne moment" wordt een herinneringsfeed: week per week terugkijken, en de momenten tonen op het Overzicht en in de fotolijst. (Eigen foto of stockfoto bij een moment zit er al in.)
