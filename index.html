@@ -1512,9 +1512,9 @@ function dayEditor(ds){const d=parse(ds);
 function vWissel(){
  const up=(Array.isArray(S.exc)?S.exc:[]).filter(e=>(e.to||e.from)>=TODAY).sort((a,b)=>a.from.localeCompare(b.from));
  return `<div class="grid">
+ <section class="card" style="grid-column:1/-1">${monthHTML()}${dayEditor(calSel)}</section>
  <section class="card p">${cdMJ()}</section>
  <section class="card l">${cdMB()}</section>
- <section class="card" style="grid-column:1/-1">${monthHTML()}${dayEditor(calSel)}</section>
  ${up.length?`<section class="card s"><h2>Komende uitzonderingen</h2><ul class="list">${up.slice(0,6).map(e=>`<li class="li"><span class="grow"><b>${esc(names(e.who))}</b> ${e.here?'thuis':'niet thuis'}<br><span class="hint">${esc(nice(parse(e.from)))}${e.to&&e.to!==e.from?' tot en met '+esc(nice(parse(e.to))):''}</span></span></li>`).join('')}</ul><a class="btn" href="#instellingen" style="align-self:flex-start">Aanpassen</a></section>`:''}
  <section class="card"><h2>Mee te geven</h2>${KIDS.map(k=>{const its=S.pack.map((p,j)=>[p,j]).filter(([p])=>p.who===k.n);return`<div><div class="row"><span class="mini" style="background:${k.c};color:${k.t}" aria-hidden="true">${ini(k.n)}</span><h3>${k.n}</h3></div>
  ${its.map(([p,j])=>`<label class="chk${p.done?' done':''}"><input type="checkbox" data-pack="${j}"${p.done?' checked':''}><span>${esc(p.it)}</span><button class="icon" type="button" data-delp="${j}" aria-label="${esc(p.it)} verwijderen">×</button></label>`).join('')||'<p class="hint">Niets op de lijst.</p>'}
