@@ -267,6 +267,7 @@ button,.btn{border-radius:14px}
 .hbtn{background:var(--card);color:var(--pinkInk);border:1.5px solid var(--line2)}
 .thema{border-width:1.5px;border-radius:14px}
 .bnav{display:none}
+.hobkids{display:grid;grid-template-columns:repeat(auto-fit,minmax(74px,1fr));gap:6px}.hobkid{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:56px;padding:10px 4px;border-radius:16px;background:var(--sub);color:var(--ink);border:1.5px solid var(--line);text-align:center;font-weight:700}.hobkid>span:last-child{display:flex;flex-direction:column;min-width:0;line-height:1.2}.hobkid .hint{font-size:12px}.hobkid[aria-expanded=true]{background:var(--pinkSoft);border-color:var(--pink);color:var(--pinkInk)}
 .mlist{display:flex;flex-direction:column;padding:4px 14px;gap:0}
 .mlist a{display:flex;align-items:center;gap:12px;min-height:64px;padding:8px 2px;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line)}.mlist a:last-child{border-bottom:0}
 .mlist .mt{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font:600 17px Fredoka,sans-serif;color:#3A1F2B;flex:none}
@@ -1068,7 +1069,8 @@ function vAgenda(){
  <label class="hint">Dag<input type="date" id="evd" value="${TODAY}"></label><label class="hint">Uur<input type="time" id="evt" value="16:00"></label>
  <label class="hint">Wie<select id="evwho">${['Iedereen',...ALL.map(p=>p.n)].map(n=>`<option>${n}</option>`).join('')}</select></label>
  <label class="hint">Wat<input id="evw" placeholder="bv. Verjaardag oma"></label><label class="hint">Herhalen<select id="evrep">${Object.entries(REP).map(([k,t])=>`<option value="${k}">${t}</option>`).join('')}</select></label><button type="submit" style="align-self:end">Toevoegen</button></form></section>
- <section class="card"><h2>Hobby's van de kinderen</h2>${KIDS.map(k=>`<div><div class="row"><span class="mini" style="background:${k.c};color:${k.t}" aria-hidden="true">${ini(k.n)}</span><h3>${k.n}</h3></div>
+ <section class="card"><h2>Hobby's van de kinderen</h2><div class="hobkids" role="group" aria-label="Kies een kind">${KIDS.map(k=>{const n=hobs(k.n).length;return`<button type="button" class="hobkid" data-hobkid="${k.n}" aria-expanded="${hobKid===k.n}"${hobKid===k.n?' aria-controls="hobp"':''}><span class="mini" style="background:${k.c};color:${k.t}" aria-hidden="true">${ini(k.n)}</span><span><b>${k.n}</b><span class="hint">${n?n+(n===1?' hobby':" hobby's"):'nog geen'}</span></span></button>`}).join('')}</div>
+ ${KIDS.filter(k=>k.n===hobKid).map(k=>`<div id="hobp">
  <ul class="list" style="margin-block:8px">${hobs(k.n).map((h,j)=>`<li class="li"><span class="grow"><b>${esc(h.n)}</b><br><span class="hint">${esc(hobLabel(h))}</span></span><button class="icon" type="button" data-delh="${k.n}|${j}" aria-label="${esc(h.n)} verwijderen">×</button></li>`).join('')||'<li class="hint">Nog geen hobby ingevuld.</li>'}</ul>
  <form data-form="hob" data-kid="${k.n}" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px">
  <label class="hint">Wat<input id="hob-${k.n}" placeholder="bv. Ballet"></label>
@@ -1599,7 +1601,7 @@ function finInst(){if(!magGeld())return'';const f=fin(),vastNu=f.vast.filter(v=>
  <button type="button" class="soft" data-act="vastnieuw" style="align-self:flex-start">+ Vaste kost</button>
  <span class="hint">De doelen rekent de app zelf uit. Na de verhuis: voeg internet, gas, water… toe met hun startmaand.</span></section>`}
 // Uitzonderingen per kind (Maybelle / Millie en Jerom), dicht tot je op de naam tikt. Losse dagen na elkaar worden één periode.
-let excOpen={};
+let excOpen={},hobKid='';
 const kort2=ds=>{const d=parse(ds);return`${DAYS[d.getDay()].slice(0,2)} ${d.getDate()} ${MONTHS[d.getMonth()].slice(0,3)}`};
 function excGroep(G){const L=(Array.isArray(S.exc)?S.exc:[]).filter(e=>e&&Array.isArray(e.who)&&e.who.some(k=>G.includes(k))).map(e=>({...e,w:e.who.filter(k=>G.includes(k)).sort().join(','),to:e.to||e.from})).sort((a,b)=>a.from.localeCompare(b.from)||a.w.localeCompare(b.w));
  const out=[];for(const e of L){const p=out.find(o=>o.w===e.w&&o.here===e.here&&ymd(addDays(parse(o.to),1))>=e.from&&o.from<=e.from);if(p){if(e.to>p.to)p.to=e.to;p.ids.push(e.id)}else out.push({w:e.w,here:!!e.here,from:e.from,to:e.to,ids:[e.id]})}
@@ -1712,6 +1714,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(d.delbij!=null){const w=wk(),a=JSON.stringify(w);if(w.bij)delete w.bij[d.delbij];setUndo('Bijgerecht verwijderd.',()=>{S.weeks[plan]=JSON.parse(a)});render();return}
  if(d.weg!=null){const w=wk(),i=+d.weg;if(!(i>=0&&i<7))return;if(!w.weg||typeof w.weg!=='object')w.weg={};if(w.weg[i])delete w.weg[i];else w.weg[i]=true;render();return}
  if(d.excopen){excOpen[d.excopen]=!excOpen[d.excopen];render();return}
+ if(d.hobkid){if(KIDS.some(k=>k.n===d.hobkid)){hobKid=hobKid===d.hobkid?'':d.hobkid;render()}return}
  if(d.delexc){const ids=d.delexc.split(','),a=JSON.stringify(S.exc);S.exc=S.exc.filter(e=>!ids.includes(e.id));setUndo('Uitzondering verwijderd.',()=>{S.exc=JSON.parse(a)});render();return}
  if(d.delexcoud){const G=d.delexcoud==='mb'?['Maybelle']:['Millie','Jerom'],a=JSON.stringify(S.exc);S.exc=S.exc.filter(e=>!(Array.isArray(e.who)&&e.who.some(k=>G.includes(k))&&(e.to||e.from)<TODAY));setUndo('Voorbije uitzonderingen gewist.',()=>{S.exc=JSON.parse(a)});render();return}
  if(d.hedit){huisEdit=huisEdit===d.hedit||buyId===d.hedit?'':d.hedit;if(buyId===d.hedit)buyId='';render();return}
