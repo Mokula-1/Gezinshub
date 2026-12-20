@@ -96,6 +96,18 @@ Nieuwe ideeën van Claude, op de roadmap gezet door Koen (18 december 2026; favo
 - Oppasblad: bedtijden, eten en telefoonnummers op één pagina.
 - Voice note voor elkaar (op vraag van Koen, 18 december 2026): in de Liefjes-kaart kort inspreken (MediaRecorder, max. ± 1 minuut), opslaan in de privé bucket zoals tekeningen, melding naar de ander, afspelen in het gesprekje; nooit op de koelkast. Vraagt een aanpassing in schema.sql (de bucket neemt nu enkel jpg).
 
+Foodprep voor de weken van Millie en Jerom (20 december 2026, op vraag van Koen): in hun weken (na de verhuis week om week) moet Koen ver rijden voor school, dus 's avonds weinig tijd om vers te koken. Het eten volgt vanzelf de regeling:
+- Drukke en rustige weken vanzelf markeren in het weekmenu (uit `here()`/de regeling, uitzonderingen tellen mee). Drukke week: ma–vr enkel opwarmen uit koelkast/diepvries, prepdag het weekend ervoor.
+- Diepvriesteller op het Overzicht/weekmenu: "Voor de drukke week: 3 van 5 avonden klaar".
+- Labels bij recepten: "opwarmen in 15 min", "kan in de diepvries" (bestaat al: `vriesbaar()`), "kindvriendelijk"; op drukke avonden enkel die, favorieten van Millie en Jerom eerst (duimpje).
+- Hobby's tellen mee: op een avond met een hobby het snelste gerecht.
+- Rustige week: voorstel om dubbel te koken en de helft in te vriezen.
+- Brooddozen (Koen wil dit zeker, ook op het Overzicht): in de drukke week een tegel met wat er in de brooddozen voor school moet (beleg, fruit, koekjes), met wat ervoor op de boodschappenlijst moet.
+- Porties: Jerom telt als een halve portie.
+- Ontdooi-melding de avond ervoor (samen met de meldingen op het exacte uur).
+- Nog te vragen aan Koen: wie kookt in de drukke weken, hoeveel avonden echt geen tijd, hoe groot de diepvries is.
+- Volgorde: eerst weken markeren + diepvriesteller + labels (geen SQL), dan dubbel koken en brooddozen, later de ontdooi-melding.
+
 Voor ons samengestelde gezin (18 december 2026, op de roadmap gezet door Koen; favorieten: feestdagen per jaar, rustige wisselavond, dagen met z'n drieën):
 - Persoonlijke financiën, afgeschermd van elkaar: Koen en Saartje houden de kosten van hun eigen kinderen gescheiden. Elk ziet enkel zijn eigen uitgaven en kosten van de eigen kinderen (school, kampen, dokter), met per kind een overzicht om met de andere ouder te verrekenen. Koen ziet die van Saartje niet en omgekeerd. NIET in `hub_docs` (dat leest elk gezinslid): een eigen tabel met RLS `owner = auth.uid()` voor lezen én schrijven, los van de gezamenlijke pot `fin`; nooit op de koelkast, nooit voor de kinderen.
 - Feestdagen per even en oneven jaar (Kerst, Nieuwjaar, Moederdag, Vaderdag, verjaardagen van de kinderen) als vaste regel in de regelingen.
