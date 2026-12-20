@@ -1067,7 +1067,7 @@ const AGKL={uitje:'#2F9E62',afspraak:'var(--pink)'};
 function agMaand(){const first=new Date(now.getFullYear(),now.getMonth()+agOff,1),y=first.getFullYear(),m=first.getMonth(),start=addDays(first,-((first.getDay()+6)%7)),cells=[];
  for(let i=0;i<42;i++){const d=addDays(start,i);if(i>=35&&d.getMonth()!==m)break;cells.push(d)}
  const sel=agDag(agSel),sd=parse(agSel);
- return`<section class="card"><div class="row" style="justify-content:space-between"><h2>Maandoverzicht</h2><span class="hint">hobby's, uitjes en afspraken</span></div>
+ return`<section class="card"><div class="row" style="justify-content:space-between"><h2>Maandoverzicht</h2><span class="hint" style="flex-basis:100%">hobby's, uitjes en afspraken</span></div>
  <div class="row" style="justify-content:space-between"><button class="icon" type="button" data-agcal="-1" aria-label="Vorige maand">‹</button><h3 style="text-transform:capitalize">${MONTHS[m]} ${y}</h3><button class="icon" type="button" data-agcal="1" aria-label="Volgende maand">›</button></div>
  <div class="month agm" role="grid" aria-label="Wat we doen in ${MONTHS[m]} ${y}">${WK.map(w=>`<span class="mh" aria-hidden="true">${w}</span>`).join('')}${cells.map(d=>{const ds=ymd(d),L=agDag(ds);return`<button type="button" class="mday${d.getMonth()!==m?' other':''}${ds===TODAY?' now':''}${ds===agSel?' sel':''}" data-agday="${ds}" aria-pressed="${ds===agSel}" aria-label="${nice(d)}: ${L.length?L.length+(L.length===1?' ding':' dingen'):'niets gepland'}"><span>${d.getDate()}</span><span class="dots">${L.slice(0,4).map(e=>`<i class="cd" style="--c:${e.soort==='hobby'?col(e.who):AGKL[e.soort]}"></i>`).join('')}</span></button>`}).join('')}</div>
  <div class="row" style="gap:14px"><span class="hint" style="display:inline-flex;align-items:center;gap:6px"><i class="cd" style="--c:${KIDS[0].c}"></i>hobby (kleur van het kind)</span><span class="hint" style="display:inline-flex;align-items:center;gap:6px"><i class="cd" style="--c:${AGKL.uitje}"></i>uitje</span><span class="hint" style="display:inline-flex;align-items:center;gap:6px"><i class="cd" style="--c:${AGKL.afspraak}"></i>afspraak</span></div>
@@ -1512,7 +1512,7 @@ function dayEditor(ds){const d=parse(ds);
 function vWissel(){
  const up=(Array.isArray(S.exc)?S.exc:[]).filter(e=>(e.to||e.from)>=TODAY).sort((a,b)=>a.from.localeCompare(b.from));
  return `<div class="grid">
- <section class="card" style="grid-column:1/-1">${monthHTML()}${dayEditor(calSel)}</section>
+ <section class="card" style="grid-column:1/-1"><div class="row" style="justify-content:space-between"><h2>Maandoverzicht</h2><span class="hint" style="flex-basis:100%">wie is er thuis</span></div>${monthHTML()}${dayEditor(calSel)}</section>
  <section class="card p">${cdMJ()}</section>
  <section class="card l">${cdMB()}</section>
  ${up.length?`<section class="card s"><h2>Komende uitzonderingen</h2><ul class="list">${up.slice(0,6).map(e=>`<li class="li"><span class="grow"><b>${esc(names(e.who))}</b> ${e.here?'thuis':'niet thuis'}<br><span class="hint">${esc(nice(parse(e.from)))}${e.to&&e.to!==e.from?' tot en met '+esc(nice(parse(e.to))):''}</span></span></li>`).join('')}</ul><a class="btn" href="#instellingen" style="align-self:flex-start">Aanpassen</a></section>`:''}
