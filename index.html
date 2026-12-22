@@ -286,6 +286,7 @@ button,.btn{border-radius:14px}
 .wiemee{display:flex;flex-direction:column;gap:6px}.chips2 button[aria-pressed=true]{background:var(--sub);color:var(--soft);text-decoration:line-through}.chips2 .mini{display:inline-grid;width:22px;height:22px;font-size:10px;margin-right:6px}.wiemee .chips2 button{display:inline-flex;align-items:center}.chips2 .wegk[aria-pressed=false]{color:var(--soft);text-decoration:none}
 .chips2{display:flex;flex-wrap:wrap;gap:6px}.chips2 button{min-height:40px;padding:6px 12px;border-radius:999px;font-size:14px;background:var(--card);color:var(--pinkInk);border:1.5px solid var(--line2)}
 .fdtag{background:#FFF1C9;color:#7A5200}.feest,.feestnew{display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:16px;background:var(--card);border:1px solid var(--line)}.feestnew{background:transparent;border:0;padding:0}.gangen{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}.gangen li{display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:14px;background:var(--sub)}.feest label .hint{display:block;margin-bottom:2px}
+.stepr{display:inline-flex;gap:2px}.soepr{flex-wrap:wrap}.soepr .stepr{flex-basis:100%;align-items:center;gap:10px}
 .kidp{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:16px;background:var(--sub)}.kidp .li{background:var(--card)}.kkop{justify-content:space-between;align-items:center;margin-top:6px}.kkop h3{margin:0}.kform{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;padding:10px;border-radius:14px;background:var(--card);border:1px solid var(--line)}button.sm{min-height:40px;padding:4px 12px;font-size:14px}
 .shopv{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:16px;background:var(--card)}.shopv .hint{margin:0}.shopc{display:flex;flex-wrap:wrap;gap:6px}.shopc button{min-height:40px;padding:6px 12px;border-radius:999px;font-size:14px;background:var(--sub);color:var(--soft);border:1.5px solid var(--line);text-decoration:line-through}.shopc button[aria-pressed=true]{background:var(--pinkSoft);color:var(--pinkInk);border-color:var(--pink);text-decoration:none}.shopv .linkish{align-self:flex-start}
 .storesel{display:flex;align-items:center;gap:8px;font-weight:800}.storesel select{width:auto;flex:1;max-width:220px}
@@ -638,11 +639,16 @@ function tafel(ds){if(wegOp(ds))return{n:0,txt:'Jullie zijn weg'};const nm=nietM
  no.forEach(k=>{const l=partOn(k,ds)?.lab||'';(by[l]??=[]).push(k)});
  const vw=['Koen','Saartje'].filter(n=>!nm.includes(n)),wie=[...vw,...eat];return{n:wie.length,niet:nm,txt:(wie.length?names(wie):'Niemand')+Object.entries(by).map(([l,ks])=>` · ${names(ks)} ${l}`).join('')+(nm.length?` · ${names(nm)} ${nm.length===1?'eet':'eten'} niet mee`:'')}}
 // Wat er echt gekookt wordt: hetzelfde gerecht op twee dagen is één grote pot.
+// Soep voor de diepvries (Koen, 22 december 2026): weeks[m].soep = [{id, r (recept-id), por}]. Komt op de boodschappenlijst en in het prepplan
+// (ook een webrecept dat anders "vers" zou zijn), en gaat na "Zet de bakjes in de voorraad" met alle porties naar de diepvries.
+const soepL=(m=plan)=>{const v=wk(m).soep;return Array.isArray(v)?v.filter(x=>x&&x.id&&x.r&&+x.por>0):[]};
+const inPrep=o=>(o.soep||!o.r.live)&&!o.vers;
 function cook(m=plan){const g=new Map(),w=wk(m);
  [...w.menu.map((v,i)=>[v,i]),...Object.entries(w.bij&&typeof w.bij==='object'?w.bij:{}).map(([i,v])=>[v,+i])].forEach(([v,i])=>{const r=v&&!/^[se]:/.test(v)&&rec(v);if(!r||wegOp(dayOf(m,i))||feestM(m,i))return;const vers=(i>4||voorPrep(m,i))&&!r.live,key=vers?r.id+'|vers':r.id,c=countOn(dayOf(m,i)),ex=0,o=g.get(key)||{r,por:0,fresh:0,days:[],vers};
   o.por+=c+ex;o.fresh+=c;o.days.push({i,c,ex});g.set(key,o)});
  // Op de prepdag (de zondag ervoor) eet je vers van één gerecht van deze week: dat maak je groter.
  for(let i=0;i<7;i++){const f=feestM(m,i);if(!f||wegOp(dayOf(m,i)))continue;const n=Math.max(1,+f.gasten||countOn(dayOf(m,i)));f.g.forEach(x=>{const r=x.r&&rec(x.r);if(!r)return;const key=r.id+'|feest'+i,o=g.get(key)||{r,por:0,fresh:0,days:[],vers:true,feest:true};o.por+=n;o.fresh+=n;o.days.push({i,c:n,ex:0});g.set(key,o)})}
+ soepL(m).forEach(x=>{const r=rec(x.r);if(!r)return;g.set(r.id+'|soep'+x.id,{r,por:x.por,fresh:x.por,days:[],vers:false,soep:x.id})});
  const pe=w.prepEat&&g.get(w.prepEat);if(pe&&!pe.r.live&&!pe.vers){const c=countOn(prepOf(m));pe.por+=c;pe.fresh+=c;pe.prepEat=c}
  return[...g.values()].sort((a,b)=>b.r.w-a.r.w)}
 const qOf=(o,x)=>scaleQ(x[1],x[2],(x[4]?o.fresh:o.por)/5);
@@ -847,16 +853,16 @@ const clock=min=>{const[h,m]=(S.prepStart||'14:00').split(':').map(Number),t=h*6
 const dur=t=>t<60?`${t} min`:`${Math.floor(t/60)}u${String(t%60).padStart(2,'0')}`;
 // Eén kok: het werk komt na elkaar, sudderen en oven lopen ondertussen door. Wat het langst suddert, gaat eerst.
 function prepPlan(){
- const cs=cook().filter(o=>!o.r.live&&!o.vers),st=[];if(!cs.length)return{st,tot:0};
+ const cs=cook().filter(inPrep),st=[];if(!cs.length)return{st,tot:0};
  let t=0,end=0;const veg=new Map();
- cs.forEach(o=>o.r.i.forEach(x=>{if(x[3]!==G||x[4])return;const v=veg.get(x[0])||{n:x[0],by:[]};v.by.push([qOf(o,x),x[2],o.r.n]);veg.set(x[0],v)}));
+ cs.forEach(o=>o.r.i.forEach(x=>{if(x[3]!==G||x[4])return;const v=veg.get(x[0])||{n:x[0],by:[]};v.by.push([qOf(o,x),x[2],o.soep?o.r.n+' (diepvries)':o.r.n]);veg.set(x[0],v)}));
  if(veg.size){const a=Math.max(5,cs.length*4);st.push({k:'cut',h:'Groenten snijden',at:t,a,w:0,veg:[...veg.values()]});t+=a}
- cs.forEach(o=>{st.push({k:o.r.id,h:o.r.n,at:t,a:o.r.a,w:o.r.w,o});t+=o.r.a;end=Math.max(end,t+o.r.w)});
+ cs.forEach(o=>{st.push({k:o.soep?'soep-'+o.soep:o.r.id,h:o.soep?o.r.n+' · voor de diepvries':o.r.n,at:t,a:o.r.a,w:o.r.w,o});t+=o.r.a;end=Math.max(end,t+o.r.w)});
  const at=Math.max(t,end);st.push({k:'pack',h:'Verdelen en labelen',at,a:15,w:0});return{st,tot:at+15}}
 function tubs(m=plan){const w=wk(m),out=[];
- cook(m).filter(o=>!o.r.live&&!o.vers).forEach(o=>o.days.forEach(d=>{const loc=vriesDag(m,d.i)&&o.r.fz?LOC.diepvries:LOC.koelkast;
+ cook(m).filter(inPrep).forEach(o=>{if(o.soep){out.push({rid:o.r.id,n:o.r.n,por:o.por,loc:LOC.diepvries,for:null});return}o.days.forEach(d=>{const loc=vriesDag(m,d.i)&&o.r.fz?LOC.diepvries:LOC.koelkast;
   if(!w.eaten[d.i])out.push({rid:o.r.id,n:o.r.n,por:d.c,loc,for:dayOf(m,d.i)});
-  if(d.ex)out.push({rid:o.r.id,n:o.r.n,por:d.ex,loc:LOC.diepvries,for:null})}));
+  if(d.ex)out.push({rid:o.r.id,n:o.r.n,por:d.ex,loc:LOC.diepvries,for:null})})});
  return out.sort((a,b)=>(a.for||'9').localeCompare(b.for||'9'))}
 const useBy=loc=>ymd(addDays(now,loc===LOC.diepvries?90:3));
 const WEKEN=()=>[[THIS,'Deze week'],[NEXT,'Volgende week'],[W2,'Over 2 weken'],[W3,'Over 3 weken']];
@@ -864,7 +870,7 @@ const WEKEN=()=>[[THIS,'Deze week'],[NEXT,'Volgende week'],[W2,'Over 2 weken'],[
 const weekBar=()=>{const L=WEKEN(),i=Math.max(0,L.findIndex(x=>x[0]===plan)),[m,t]=L[i];return`<div class="wkbar" role="group" aria-label="Welke week"><button type="button" class="icon" data-plan="${i>0?L[i-1][0]:''}" aria-label="Vorige week"${i>0?'':' disabled'}>‹</button><span><b>${t}</b> · ${(a=>{const z=addDays(a,6);return a.getMonth()===z.getMonth()?`${a.getDate()}–${short(z)}`:`${short(a)} – ${short(z)}`})(parse(m))}</span><button type="button" class="icon" data-plan="${i<3?L[i+1][0]:''}" aria-label="Volgende week"${i<3?'':' disabled'}>›</button></div>`};
 
 // Prepdag en winkeldag kiezen: staat bovenaan het weekmenu én bovenaan het tabblad Prepdag (eerst bepalen wanneer we preppen).
-function prepKiezer(){const w=wk(),cs=cook(),pd=prepOf(plan),wd=winkelOf(plan),pcs=cs.filter(o=>!o.r.live&&!o.vers),pe=pcs.find(o=>o.r.id===w.prepEat);
+function prepKiezer(){const w=wk(),cs=cook(),pd=prepOf(plan),wd=winkelOf(plan),pcs=cs.filter(o=>!o.soep&&!o.r.live&&!o.vers),pe=pcs.find(o=>o.r.id===w.prepEat);
 const tp=tafel(pd),zelf=!S.weeks[plan]?.prepDag,kand=Array.from({length:12},(_,n)=>ymd(addDays(parse(plan),n-7))).filter(d=>d>=TODAY||d===pd);
   const lab=d=>`${kortD(d)} · ${wegOp(d)?'jullie zijn weg':rustig(d)?'rustig':`${names([0,6].includes(parse(d).getDay())?overdag(d):avond(d))} thuis`}`;
   const st=wegOp(pd)?{t:'Op de prepdag zijn jullie weg. Kies een andere dag.',w:1}:rustig(pd)?{t:'Rustig: met z\'n tweeën.',w:0}:{t:`${names([0,6].includes(parse(pd).getDay())?overdag(pd):avond(pd))} thuis.${(r=>r?` Rustiger: ${kortD(r)}.`:'')(kand.find(d=>d!==pd&&rustig(d)))}`,w:1};
@@ -891,6 +897,18 @@ function wieMee(i,day,weg){if(weg)return`<button type="button" class="wegk" data
  const alleen=t.n===1?wie.find(n=>!nm.includes(n)):'',st=S.stock.filter(x=>!x.for&&(+x.por||0)>=1).slice(0,3);
  return`<div class="wiemee"><span class="hint">Wie eet er niet mee?</span><div class="chips2" role="group" aria-label="Wie eet er niet mee">${wie.map(n=>`<button type="button" data-nietmee="${i}|${n}" aria-pressed="${nm.includes(n)}"><span class="mini" style="background:${col(n)};color:${fg(n)}" aria-hidden="true">${ini(n)}</span>${n}${nm.includes(n)?' · weg':''}</button>`).join('')}<button type="button" class="wegk" data-weg="${i}" aria-pressed="false">✈︎ Iedereen weg</button></div>
  ${alleen?`<p class="hint" style="margin:0">Enkel ${esc(alleen)} eet thuis. ${st.length?'Uit de voorraad: '+esc(st.map(x=>x.n).join(', '))+'.':'Iets snels voor één, of een portie uit de diepvries.'}</p>`:''}</div>`}
+let soepOpen=false;
+function soepHTML(){const L=soepL(),pd=prepOf(plan),rs=allR(),soep=rs.filter(r=>/soep|velout|bouillon|potage/i.test(r.n)),rest=rs.filter(r=>!soep.includes(r));
+ const vries=S.stock.filter(x=>x.loc===LOC.diepvries&&/soep|velout|potage/i.test(x.n||'')&&(+x.por||0)>0);
+ return`<section class="card m"><div class="row" style="justify-content:space-between"><h2>Soep voor de diepvries</h2>${soepOpen?'':'<button type="button" class="ghost sm" data-act="soepopen">+ Soep</button>'}</div>
+ ${L.length?`<ul class="list">${L.map(x=>{const r=rec(x.r);return`<li class="li soepr"><span class="grow"><b>${esc(r?r.n:'Soep')}</b><br><span class="hint">koken op de prepdag (${esc(kortD(pd))})</span></span><button class="icon" type="button" data-delsoep="${esc(x.id)}" aria-label="${esc(r?r.n:'Soep')} verwijderen">×</button><span class="stepr"><button class="icon" type="button" data-soeppor="${esc(x.id)}|-2" aria-label="Minder porties">−</button><b>${x.por} porties</b><button class="icon" type="button" data-soeppor="${esc(x.id)}|2" aria-label="Meer porties">+</button></span></li>`}).join('')}</ul>`
+  :`<p class="hint" style="margin:0">Kook een grote pot soep mee op de prepdag. De ingrediënten komen op de boodschappenlijst, en na het koken gaan alle porties naar de diepvries.</p>`}
+ ${soepOpen?`<form data-form="soep" class="kform">
+  <label class="hint" style="grid-column:1/-1">Welke soep?<select id="soepr" required>${soep.length?`<optgroup label="Soepen">${soep.map(r=>`<option value="${esc(r.id)}">${esc(r.n)}</option>`).join('')}</optgroup>`:''}<optgroup label="Andere recepten">${rest.map(r=>`<option value="${esc(r.id)}">${esc(r.n)}</option>`).join('')}</optgroup></select></label>
+  <label class="hint">Porties<input type="number" id="soepp" inputmode="numeric" min="2" max="40" step="1" value="8"></label>
+  <div class="row" style="align-self:end;gap:8px"><button type="submit">Toevoegen</button><button type="button" class="ghost" data-act="soepopen">Sluiten</button></div>
+  <p class="hint" style="margin:0;grid-column:1/-1">${soep.length?'Nog een andere soep?':'Nog geen soep bij jullie recepten.'} <button type="button" class="linkish" data-act="soepzoek">Soep zoeken bij Recepten</button></p></form>`:''}
+ ${vries.length?`<p class="hint" style="margin:0">In de diepvries: ${esc(vries.map(x=>`${x.n} (${porties(+x.por)})`).join(', '))}.</p>`:''}</section>`}
 let menuOpen=-1,prepOpen=false,stockOpen=false,shopOpen=false;
 // De stappen van een week: kiezen, vastzetten, winkelen, preppen. Bovenaan het menu staat enkel de knop voor de stap die nu aan de beurt is.
 function flowStap(){const w=wk(),empty=w.menu.slice(0,5).filter((v,i)=>!v&&dayOf(plan,i)>=TODAY&&!wegOp(dayOf(plan,i))&&!feestM(plan,i)).length;
@@ -932,6 +950,7 @@ function vMenu(){
   ${warn?`<span class="hint warn">${warn}</span>`:''}
   <div class="row">${!weg&&me&&!me.fries&&!me.rest?`<button type="button" class="ghost" data-kokdag="${day}">Koken</button>`:''}</div>${vast||fm?'':wieMee(i,day,weg)}</div>`:''}</li>`}).join('')}</ul>
  <p class="hint" style="margin:0">Tik op een dag om het gerecht te kiezen. Hoeveel er aan tafel zitten, volgt de regeling: klopt een dag niet, <a href="#agenda/wissels" style="color:inherit">pas het aan in Wissels</a>.</p></section>
+ ${soepHTML()}
  ${vStock()}`}
 
 function ingList(o,sel=()=>true){return`<ul class="ing">${o.r.i.filter(sel).map(x=>`<li><b>${fmt(qOf(o,x),x[2])}</b> ${esc(x[0].toLowerCase())}</li>`).join('')}</ul>`}
@@ -1935,6 +1954,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(d.delgang){const[i,id]=d.delgang.split('|'),f=feestM(plan,+i);if(f){const a=JSON.stringify(f.g);f.g=f.g.filter(g=>g.id!==id);setUndo('Gang verwijderd.',()=>{const ff=feestM(plan,+i);if(ff)ff.g=JSON.parse(a)});render()}return}
  if(d.delfeest!=null){const w=wk(),i=+d.delfeest,a=JSON.stringify(w.feest?.[i]);if(w.feest)delete w.feest[i];setUndo('Feestmenu verwijderd.',()=>{const ww=wk();(ww.feest??={})[i]=JSON.parse(a)});render();return}
  if(d.feestbewaar!=null){const f=feestM(plan,+d.feestbewaar);if(f){if(!Array.isArray(S.feesten))S.feesten=[];const vorig=JSON.stringify(S.feesten);const naam=f.naam||'Feestmenu',x={id:newId(),naam,jaar:plan.slice(0,4),gasten:+f.gasten||0,g:f.g.map(g=>({s:g.s,r:g.r||'',t:g.t||''}))},j=S.feesten.findIndex(o=>o&&o.naam===naam);if(j>=0)S.feesten[j]=x;else S.feesten.push(x);setUndo('Bewaard: '+naam+'.',()=>{S.feesten=JSON.parse(vorig)})}render();return}
+ if(d.act==='soepopen'){soepOpen=!soepOpen;render();return}
+ if(d.act==='soepzoek'){soepOpen=false;sub='recepten';idee.q='soep invriezen';idee.max=12;render();try{loadNames();planWeb()}catch(e){}toTop();return}
+ if(d.soeppor){const[id,dx]=d.soeppor.split('|'),x=soepL().find(y=>y.id===id);if(x){x.por=Math.min(40,Math.max(2,(+x.por||8)+(+dx||0)));render()}return}
+ if(d.delsoep){const w=wk(),a=JSON.stringify(w.soep||[]);w.soep=soepL().filter(x=>x.id!==d.delsoep);setUndo('Soep verwijderd.',()=>{wk().soep=JSON.parse(a)});render();return}
  if(d.mday!=null){const i=+d.mday;menuOpen=menuOpen===i?-1:i;render();return}
  if(d.kokdag){if(/^\d{4}-\d{2}-\d{2}$/.test(d.kokdag)){kokD=d.kokdag;sub='koken';render();toTop()}return}
  if(d.kokprep){if(WEKEN().some(x=>x[0]===d.kokprep)){plan=d.kokprep;kokD='prep';sub='koken';render();toTop()}return}
@@ -2110,6 +2133,7 @@ document.addEventListener('input',e=>{const t=e.target,k=t.dataset?.draft;if(t.i
 document.addEventListener('submit',e=>{const f=e.target,k=f.dataset.form;if(!k)return;e.preventDefault();const val=id=>($('#'+CSS.escape(id))?.value||'').trim();
  if(k==='zoek'){$('#zoek').blur();return}
  if(k==='buy'){saveBuy(f);return}
+ if(k==='soep'){const r=val('soepr'),n=Math.round(+val('soepp'));if(!rec(r)||!(n>=2&&n<=40))return;const w=wk();if(!Array.isArray(w.soep))w.soep=[];w.soep.push({id:newId(),r,por:n});soepOpen=false;render();return}
  if(k==='bd'){const n=val('bdn').slice(0,40),d=val('bdd');if(!n||!/^\d{4}-\d{2}-\d{2}$/.test(d))return;if(!Array.isArray(S.verjaardagen))S.verjaardagen=[];
   S.verjaardagen.push({id:newId(),n,md:d.slice(5),y:$('#bdy')?.checked?0:+d.slice(0,4),idee:val('bdi').slice(0,80)});render();return}
  if(k==='studie'){const kid=f.dataset.kid,from=val('stv'),to=val('stt'),re=/^\d{4}-\d{2}-\d{2}$/;if(!KIDS.some(x=>x.n===kid)||!re.test(from))return;
