@@ -1809,9 +1809,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(d.nofoto){const m=momOf(d.nofoto);if(!m)return;dropFoto(m.ph);delete m.ph;render();return}
  if(d.delmom){const a=JSON.stringify(S.moments);S.moments=S.moments.filter(m=>m.id!==d.delmom);if(pick?.id===d.delmom)pick=null;setUndo('Moment verwijderd.',()=>{S.moments=JSON.parse(a)});render();return}
  if(d.act==='gohw'){location.hash='agenda';setTimeout(()=>{const el=$('#huiswerk');if(el){el.scrollIntoView({block:'start'});$('#hwt')?.focus({preventScroll:true})}},60);return}
- if(d.shopr!=null){const w=wk(),niet=nietNu();w.nietNu=niet.includes(d.shopr)?niet.filter(x=>x!==d.shopr):[...niet,d.shopr];render();return}
+ // De keuze staat onder de lijst: als de lijst korter of langer wordt, blijft het blokje op dezelfde plaats op het scherm staan.
+ const blijf=f=>{const y=$('#shopv')?.getBoundingClientRect().top;f();render();const n=$('#shopv');if(n&&y!=null)window.scrollBy({top:n.getBoundingClientRect().top-y,behavior:'instant'})};
+ if(d.shopr!=null){blijf(()=>{const w=wk(),niet=nietNu();w.nietNu=niet.includes(d.shopr)?niet.filter(x=>x!==d.shopr):[...niet,d.shopr]});return}
  if(d.act==='shopopen'){shopOpen=!shopOpen;render();if(shopOpen)setTimeout(()=>$('#shopv')?.scrollIntoView({block:'center',behavior:'smooth'}),30);return}
- if(d.act==='shopalles'){wk().nietNu=[];render();return}
+ if(d.act==='shopalles'){blijf(()=>{wk().nietNu=[]});return}
  if(d.mday!=null){const i=+d.mday;menuOpen=menuOpen===i?-1:i;render();return}
  if(d.kokdag){if(/^\d{4}-\d{2}-\d{2}$/.test(d.kokdag)){kokD=d.kokdag;sub='koken';render();toTop()}return}
  if(d.kokprep){if(WEKEN().some(x=>x[0]===d.kokprep)){plan=d.kokprep;kokD='prep';sub='koken';render();toTop()}return}
