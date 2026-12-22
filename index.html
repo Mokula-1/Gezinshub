@@ -1849,7 +1849,7 @@ function vGeld(){if(!magGeld())return vThuis();const f=fin(),st=finStand(),R=fin
 // Instellingen van de pot: in het tabblad Instellingen, nooit op de koelkast.
 function finInst(){if(!magGeld())return'';const f=fin(),vastNu=f.vast.filter(v=>v.vanaf).reduce((t,v)=>t+(+v.b||0),0),num=v=>{const n=+v||0;return esc((n%1?n.toFixed(2):String(n)).replace('.',','))};
  const eu=(attr,v,lab)=>`<span class="eur"><input inputmode="decimal" ${attr} value="${num(v)}" aria-label="${lab} in euro"></span>`;
- return`<section class="card"><h2>Onze pot</h2>
+ return`<section class="card"><h2>Vaste kosten</h2>
  <div class="fset">
  <label><span>Gestart in</span><input type="month" data-fin="start" value="${esc(f.start)}"></label>
  <label><span>Al gespaard vooraf</span>${eu('data-fin="begin"',f.begin,'Al gespaard vooraf')}</label>
@@ -1899,7 +1899,7 @@ function vInst(){
   ${irow('samen',iic('hart'),'Samen sinds',S.couple?.start?kortDatum(S.couple.start):'')}`)}
  ${grp('Ons huis',`${irow('afval',iic('afval'),'Afvalophaling',[a.straat,a.nr].filter(Boolean).join(' ')||'Adres invullen')}
   ${irow('winkels',iic('kar'),'Winkels',`${WINKELS.length} winkels`)}`)}
- ${f?grp('Geld · enkel voor jullie twee',irow('pot',iic('pot'),'Onze pot','',`${+f.inleg.Koen===+f.inleg.Saartje?eur0(f.inleg.Koen)+' elk per maand':eur0(f.inleg.Koen)+' + '+eur0(f.inleg.Saartje)+' per maand'} · ${f.vast.length} vaste ${f.vast.length===1?'kost':'kosten'}`)):''}
+ ${f?grp('Geld · enkel voor jullie twee',irow('pot',iic('pot'),'Vaste kosten','',`${f.vast.length} ${f.vast.length===1?'kost':'kosten'} · ${eur0(f.vast.reduce((t,v)=>t+(+v.b||0),0))} per maand`)):''}
  ${HH?grp('Account',`<div class="irow">${iic('code')}<span class="grow">Gezinscode<b class="icode">${esc(HH.invite_code)}</b></span><button type="button" class="soft ikl" data-act="copycode">${codeCopied?'Gekopieerd':'Kopieer'}</button></div>
   <button type="button" class="irow" data-act="logout">${iic('uit')}<span class="grow">Uitloggen<span class="hint">${esc(ME?.email||'')}</span></span></button>`):''}
  </div>`}
