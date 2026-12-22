@@ -56,12 +56,12 @@ Werkwijze van Koen en Saartje: ideeën eerst op deze roadmap, dan blok per blok 
 Uit de brainstorm van 17 december 2026:
 - Na de verhuis de weken van Millie en Jerom zo leggen dat ze samen met Maybelle zijn (wissel op zondag, dezelfde weekends als Maybelle). Agenda daarop afstemmen.
 - Werkagenda's van Koen en Saartje tonen op het Overzicht (Google Calendar), pas nadat Koen de agenda in Studio herwerkt heeft.
-- Collect&Go (Colruyt): geen publieke API, dus geen automatisch mandje (inloggen namens jou mag niet en breekt). Wel gebouwd: zoekknop per product en prijzen van kastickets.
+- Collect&Go (Colruyt): geen publieke API, dus geen automatisch mandje (inloggen namens jou mag niet en breekt). Wel gebouwd (afgevinkt op de roadmap 22 december 2026): zoekknop per product, prijzen van kastickets en een vergelijking tussen de winkels.
 - Kinderen kiezen zelf waarmee ze helpen op het gezinsbord; voor Jerom grote prentjes.
 - Weekmenu: tikken op een dag toont sinds 21 december 2026 wie er thuis is, het gerecht en Koken. Restjeskermis (een avond uit de diepvries) eventueel later als eigen keuze.
 - Ons huis, later: kastickets als pdf (de opslag neemt nu enkel jpg; pdf vraagt een aanpassing in schema.sql), en een melding als een garantie bijna afloopt.
 - Foto's van het gezin in de rondjes in plaats van letters: voorlopig niet, de kleurtjes werken goed (17 december 2026).
-- Weekmenu kijkt eerst in de Voorraad (genoteerd 18 december 2026): liggen er al bakjes van een vorige prepdag, dan toont een dag "Uit de koelkast/diepvries" in plaats van "Vers koken", en gaat dat gerecht niet op de boodschappenlijst of in het prepplan. Nu volgt het weekmenu enkel de gekozen prepdag.
+- Weekmenu kijkt vanzelf in de Voorraad (genoteerd 18 december 2026; met de hand kan al: "Uit de voorraad" in de keuzelijst van een dag, dat komt niet op de boodschappenlijst): liggen er al bakjes van een vorige prepdag, dan toont een dag "Uit de koelkast/diepvries" in plaats van "Vers koken", en gaat dat gerecht niet op de boodschappenlijst of in het prepplan. Nu volgt het weekmenu enkel de gekozen prepdag.
 - (Gebouwd 22 december 2026, zie Menu) Wie eet er niet mee (op vraag van Koen, 19 december 2026): per dag in het weekmenu aanduiden dat een volwassene niet mee-eet (bv. maandag Saartje uit eten). "x aan tafel" en de hoeveelheden (boodschappen, prepplan) passen zich aan; wie alleen thuis is, krijgt een voorstel voor zichzelf (een portie uit de diepvries/Voorraad of iets snels voor één), zodat hij toch eten voorzien heeft. Anders dan "✈︎ Weg" (dan eet niemand thuis).
 - (Gebouwd 22 december 2026, zie Eten) Menu voor één dag, zeker op feestdagen (op vraag van Koen, 21 december 2026): op één dag meerdere gangen (aperitief, voorgerecht, soep, hoofdgerecht, dessert), elk met een eigen recept en een eigen aantal gasten (bezoek telt mee, niet enkel `tafel()`). Alles samen op de boodschappenlijst, Koken toont de gangen in volgorde met wat je vooraf kan klaarmaken, en een feestmenu blijft bewaard om volgend jaar opnieuw te gebruiken. In de gegevens bv. `weeks[m].gangen[i]` naast het gewone gerecht; geen SQL nodig.
 - Ons Kookboek (Ferm) staat niet online: een recept uit het eigen boek overnemen met een foto van de bladzijde (Tesseract leest de ingrediënten, zoals bij kastickets), alleen voor eigen gebruik.
@@ -87,7 +87,7 @@ Nieuwe ideeën van Claude, op de roadmap gezet door Koen (18 december 2026; favo
 - Verhuislijst met aftellen naar eind juli (gemeente, school, bank, verzekeringen, energie en internet, Groeipakket, post doorsturen), per maand en met wie het doet.
 - Onderhoudskalender voor het huis (verwarmingsketel, rookmelders, zonnepanelen, dakgoten) met meldingen via de dagelijkse oproep.
 - Weekoverleg op zondag: één scherm met de komende week (thuis, menu, afspraken, wissels, afval, verjaardagen).
-- Vlaamse schoolvakanties vanzelf in de agenda (gebouwd 22 december 2026, ook de feestdagen); pedagogische studiedagen per kind gebouwd op 22 december 2026 (kaart Studiedagen in Agenda); nog te doen: de vakanties eventueel ook in Wissels.
+- Vlaamse schoolvakanties vanzelf in de agenda (gebouwd 22 december 2026, ook de feestdagen); pedagogische studiedagen per kind gebouwd op 22 december 2026 (kaart Pedagogische studiedagen in Agenda); nog te doen: de vakanties eventueel ook in Wissels.
 - Avonden zonder kinderen tonen (uit de regelingen) met een uitje uit "Wij twee".
 - Meegeeflijst vult zich met hobby's in de week bij de andere ouder (zwemles → zwemzak).
 - Terugkerende klusjes voor de volwassenen, zonder punten: wie het oppakt, tikt erop.
@@ -151,7 +151,7 @@ Eerder gepland:
 3. Keto voor Koen: per gerecht een keto-variant (bv. zelfde saus op courgetti) en een apart blok "Koen keto" in de boodschappenlijst.
 4. Foto bij elke maaltijd in het "vanavond"-vak (stockfoto's), en stockfoto's in de fotolijst.
 5. Koppeling met Studio (alleen lezen): shoots in de gezinsagenda, waarschuwing bij een shoot op een kinderweekend of wisseldag, bewerkingsdeadlines als "drukke week", snelle diepvriesmaaltijd op shootdagen.
-6. Boodschappen eventueel naar Google Keep (lastig: geen gewone API voor privé-accounts; een afvinklijst in de app zelf kan beter zijn).
+6. (Beslist) Geen Google Keep: de afvinklijst in de app zelf wordt gebruikt.
 7. Na de verhuis: slim huis via Home Assistant (Philips Hue in de woonkamer, eventueel IKEA voor gang en badkamer; Somfy-zonwering, rolluiken, automatische poort, zonnepanelen) en meldingen op de LaMetric-klok. In de hub alleen eenvoudige knoppen en tegels.
 8. Later: een eigen weergave voor de kinderen; nieuwe accounts afsluiten zodra Koen en Saartje allebei binnen zijn.
 9. Verre toekomst (genoteerd 18 december 2026): eigen accounts voor de kinderen zodra ze een gsm hebben (Millie rond 12–14 jaar). Ze zien nooit Financiën (eerst `fin` naar een tabel met strengere regels verhuizen, zie Financiën). Op de afstandskaart ook de rondjes van de kinderen tonen, met dezelfde ruwe locatie (± 1 km) en alleen als ze delen aanzetten.
