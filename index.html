@@ -280,6 +280,7 @@ button,.btn{border-radius:14px}
 .chev{flex:none;color:var(--soft);font-size:20px;transition:transform .15s}.open>.chev,.mrow.open .chev,.kop.open .chev{transform:rotate(90deg)}
 .mdet{display:flex;flex-direction:column;gap:8px;padding:0 12px 12px 56px}@media(max-width:380px){.mdet{padding-left:12px}}
 .kop{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;width:100%;cursor:pointer;min-height:44px;color:var(--ink)}.kop:focus-visible{outline:3px solid var(--pink);outline-offset:2px}.kop h2{margin:0}
+.cd[data-s]{border-radius:2px;transform:rotate(45deg)}.stook{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:6px 14px}.stook legend{margin-bottom:4px}.stook .chk{display:inline-flex;align-items:center;gap:6px;min-height:40px;font-weight:700}.stook input{width:20px;height:20px;accent-color:var(--pink)}
 .agm .mday.vak{background:color-mix(in srgb,#2F9E62 14%,var(--card))}.agm .mday.fd>span:first-child{color:var(--pinkInk);font-weight:900;text-decoration:underline;text-decoration-color:var(--pink);text-decoration-thickness:2px;text-underline-offset:3px}.vaksw{display:inline-block;width:14px;height:14px;border-radius:4px;background:color-mix(in srgb,#2F9E62 14%,var(--card));border:1px solid var(--line)}.fdsw{display:inline-block;width:14px;height:3px;border-radius:2px;background:var(--pink)}.agfd{margin:0 0 4px;font-weight:900;color:var(--pinkInk)}
 .chips2{display:flex;flex-wrap:wrap;gap:6px}.chips2 button{min-height:40px;padding:6px 12px;border-radius:999px;font-size:14px;background:var(--card);color:var(--pinkInk);border:1.5px solid var(--line2)}
 .fdtag{background:#FFF1C9;color:#7A5200}.feest,.feestnew{display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:16px;background:var(--card);border:1px solid var(--line)}.feestnew{background:transparent;border:0;padding:0}.gangen{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}.gangen li{display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:14px;background:var(--sub)}.feest label .hint{display:block;margin-bottom:2px}
@@ -391,7 +392,7 @@ const SUGG={Keuken:['Koelkast','Diepvriezer','Vaatwasser','Oven','Microgolfoven'
 // aankopen uit Ons huis en gescande kastickets (na nakijken) gaan er ook af. Nooit zichtbaar op de koelkast.
 const FIN0=()=>({start:'2026-12',begin:0,inleg:{Koen:1800,Saartje:1800},stort:{},vast:[{id:'v1',n:'Hypothecaire lening',b:2089.60,vanaf:'2027-03'},{id:'v2',n:'Schuldsaldoverzekering',b:91.33,vanaf:'2027-03'},{id:'v3',n:'Brandverzekering',b:30.76,vanaf:'2027-03'}],tx:[],verhuis:'2027-07-31',doel:17000});
 const HUIS0=[['a1','Wasmachine','Wasplaats'],['a2','Droogkast','Wasplaats'],['a3','Koelkast','Keuken'],['a4','Bed','Onze slaapkamer'],['a5','Zetel','Woonkamer']].map(([id,n,kamer])=>({id,n,kamer,budget:'',link:'',gekocht:''}));
-const DEF=()=>({fixes:{},feesten:[],weekFrom:'',mjMode:'weekend',mjWAnchor:'2026-12-18',mjAnchor:ymd(addDays(now,-DOW)),mbAnchor:'2026-12-18',exc:[],weeks:{},tips:{},stock:[],recipes:[],hidden:[],timers:{},prepStart:'14:00',store:'Albert Heijn',
+const DEF=()=>({fixes:{},feesten:[],studie:[],weekFrom:'',mjMode:'weekend',mjWAnchor:'2026-12-18',mjAnchor:ymd(addDays(now,-DOW)),mbAnchor:'2026-12-18',exc:[],weeks:{},tips:{},stock:[],recipes:[],hidden:[],timers:{},prepStart:'14:00',store:'Albert Heijn',
 order:{},bring:{},extra:[],
 prijzen:{},
 zoeklinks:{},
@@ -531,7 +532,10 @@ const okWd=w=>Number.isInteger(w)&&w>=0&&w<=6;
 const timeTxt=h=>h.t?(h.t2?`${h.t}–${h.t2}`:h.t):'';
 const hobLabel=h=>okWd(h.wd)?`elke ${DAYS[h.wd]}${h.t?' · '+timeTxt(h):''}`:'nog geen vaste dag';
 function hobbyOn(ds){const w=parse(ds).getDay(),out=[];KIDS.forEach(k=>hobs(k.n).forEach(h=>{if(h.wd===w&&h.n&&here(k.n,ds))out.push({d:ds,t:h.t||'',t2:h.t2||'',who:k.n,w:h.n,hob:true})}));return out}
-const evRow=(e,del)=>`<li class="li"><time>${esc(e.t)}</time><span class="mini" style="background:${col(e.who)};color:${fg(e.who)}" aria-hidden="true">${esc(ini(e.who||'?'))}</span><span class="grow"><b>${esc(e.w)}</b> <span class="hint">${esc(e.who)}${e.hob?` · ${e.t2?'tot '+esc(e.t2)+' · ':''}elke week`:''}${e.series?' · '+esc(REP[e.rep].toLowerCase()):''}${e.away?` · ${awayAt(e.who)}`:''}</span></span>${e.hob?'<span class="hint" style="padding-right:12px" aria-label="Wekelijkse hobby">↻</span>':del?`<button class="icon" type="button" data-delev="${esc(e.id)}" aria-label="${esc(e.w)} verwijderen${e.series?' (alle keren)':''}">×</button>`:''}</li>`;
+// Pedagogische studiedagen en andere vrije dagen van school, per kind (Koen, 22 december 2026). S.studie = [{id, who:[namen], from, to, n}].
+const studieL=()=>(Array.isArray(S.studie)?S.studie:[]).filter(x=>x&&Array.isArray(x.who)&&/^\d{4}-\d{2}-\d{2}$/.test(x.from||''));
+const studieOp=ds=>studieL().filter(x=>x.from<=ds&&ds<=(x.to||x.from)).flatMap(x=>x.who.filter(w=>KIDS.some(k=>k.n===w)).map(w=>({d:ds,t:'',who:w,w:x.n||'Pedagogische studiedag',studie:true})));
+const evRow=(e,del)=>`<li class="li"><time>${esc(e.t)}</time><span class="mini" style="background:${col(e.who)};color:${fg(e.who)}" aria-hidden="true">${esc(ini(e.who||'?'))}</span><span class="grow"><b>${esc(e.w)}</b> <span class="hint">${esc(e.who)}${e.hob?` · ${e.t2?'tot '+esc(e.t2)+' · ':''}elke week`:''}${e.series?' · '+esc(REP[e.rep].toLowerCase()):''}${e.away?` · ${awayAt(e.who)}`:''}</span></span>${e.studie?'<span class="hint" style="padding-right:12px">geen school</span>':e.hob?'<span class="hint" style="padding-right:12px" aria-label="Wekelijkse hobby">↻</span>':del?`<button class="icon" type="button" data-delev="${esc(e.id)}" aria-label="${esc(e.w)} verwijderen${e.series?' (alle keren)':''}">×</button>`:''}</li>`;
 const names=a=>a.length>1?a.slice(0,-1).join(', ')+' en '+a[a.length-1]:a[0];
 function nextChange(only){const pick=ds=>kidsOn(ds).filter(k=>!only||only.includes(k)),cur=pick(TODAY);for(let n=1;n<=31;n++){const ds=ymd(addDays(now,n)),s=pick(ds);if(s.join()!==cur.join())return{n,ds,come:s.filter(k=>!cur.includes(k)),go:cur.filter(k=>!s.includes(k))}}return null}
 function changeText(c){const b=[],gm=c.go.filter(k=>k!=='Maybelle'),gp=c.go.filter(k=>k==='Maybelle');
@@ -800,7 +804,7 @@ function afvalInst(){const a=afvalA(),c=afvalC(),kom=(c?.items||[]).filter(i=>i.
  ${c?.err?`<p class="hint warn" role="alert" style="margin:0">${esc(AFOUT[c.err]||'Limburg.net is momenteel niet bereikbaar. Probeer het later opnieuw.')}</p>`:c?(dagen.length?`<ul class="list">${dagen.map(d=>`<li><span><b>${esc(nice(parse(d)))}</b> · ${esc(enLijst(afvalOp(d)))}</span></li>`).join('')}</ul>`:'<p class="hint" style="margin:0">Geen ophalingen gevonden in de komende drie maanden.</p>'):''}
  ${a.vanaf&&a.vanaf>TODAY?`<p class="hint" style="margin:0">Op het Overzicht vanaf ${esc(nice(parse(a.vanaf)))} ${a.vanaf.slice(0,4)}.</p>`:''}</section>`}
 function vThuis(){
- const tn=meal(THIS,IDX),tm=IDX===6?meal(NEXT,0):meal(THIS,IDX+1),eaten=wk(THIS).eaten[IDX],evs=[...evOn(TODAY),...hobbyOn(TODAY)].sort((a,b)=>String(a.t).localeCompare(String(b.t)));
+ const tn=meal(THIS,IDX),tm=IDX===6?meal(NEXT,0):meal(THIS,IDX+1),eaten=wk(THIS).eaten[IDX],evs=[...studieOp(TODAY),...studieOp(ymd(addDays(now,1))).map(e=>({...e,t:'morgen'})),...evOn(TODAY),...hobbyOn(TODAY)].sort((a,b)=>(a.studie?0:1)-(b.studie?0:1)||String(a.t).localeCompare(String(b.t)));
  const g=groceries(),open=g.filter(x=>!x.done).length,openC=(Array.isArray(S.board)?S.board:[]).filter(c=>!c.done).length;
  const thaw=tm?.loc===LOC.diepvries?`<section class="card s"><div class="lab">Vanavond niet vergeten</div><h3>Haal de ${esc(tm.n.toLowerCase())} uit de diepvries voor morgen.</h3>${tm.st?`<button type="button" data-thaw="${esc(tm.st.id)}" style="align-self:flex-start">Ligt in de koelkast</button>`:''}</section>`:'';
  const how=tn?.weg?'Geen avondeten thuis':tn?.vers&&!eaten?`Vers koken · ${(+tn.r.a||0)+(+tn.r.w||0)} min`:eaten?'Opgegeten.':tn?.fries?'Vrije avond':tn?.rest?'Prepdag: vanavond eten we de restjes':tn?.prep?'Prepdag: vanavond eten we vers van het prepgerecht':!tn?'Kies een gerecht in het weekmenu':tn.loc?`Uit de ${tn.loc}${tn.r?.v?' · '+tn.r.v:''}`:'';
@@ -1195,15 +1199,15 @@ ${(()=>{const l=shopGerechten(),niet=nietNu(),aan=l.filter(([k])=>!niet.includes
 
 let agOff=0,agSel=TODAY;
 function agDag(ds){const uit=new Map(uitL().filter(u=>u.plan?.ev).map(u=>[u.plan.ev,u]));
- return[...evOn(ds).map(e=>({...e,soort:uit.has(e.id)?'uitje':'afspraak'})),...hobbyOn(ds).map(e=>({...e,soort:'hobby'}))].sort((a,b)=>(a.t||'').localeCompare(b.t||''))}
+ return[...evOn(ds).map(e=>({...e,soort:uit.has(e.id)?'uitje':'afspraak'})),...hobbyOn(ds).map(e=>({...e,soort:'hobby'})),...studieOp(ds).map(e=>({...e,soort:'studie'}))].sort((a,b)=>(a.t||'').localeCompare(b.t||''))}
 const AGKL={uitje:'#2F9E62',afspraak:'var(--pink)'};
 function agMaand(){const first=new Date(now.getFullYear(),now.getMonth()+agOff,1),y=first.getFullYear(),m=first.getMonth(),start=addDays(first,-((first.getDay()+6)%7)),cells=[];
  for(let i=0;i<42;i++){const d=addDays(start,i);if(i>=35&&d.getMonth()!==m)break;cells.push(d)}
  const sel=agDag(agSel),sd=parse(agSel);
- return`<section class="card"><div class="row" style="justify-content:space-between"><h2>Maandoverzicht</h2><span class="hint" style="flex-basis:100%">hobby's, uitjes, afspraken, feestdagen en schoolvakanties</span></div>
+ return`<section class="card"><div class="row" style="justify-content:space-between"><h2>Maandoverzicht</h2><span class="hint" style="flex-basis:100%">hobby's, uitjes, afspraken, studiedagen, feestdagen en schoolvakanties</span></div>
  <div class="row" style="justify-content:space-between"><button class="icon" type="button" data-agcal="-1" aria-label="Vorige maand">‹</button><h3 style="text-transform:capitalize">${MONTHS[m]} ${y}</h3><button class="icon" type="button" data-agcal="1" aria-label="Volgende maand">›</button></div>
- <div class="month agm" role="grid" aria-label="Wat we doen in ${MONTHS[m]} ${y}">${WK.map(w=>`<span class="mh" aria-hidden="true">${w}</span>`).join('')}${cells.map(d=>{const ds=ymd(d),L=agDag(ds);const vk=vakOp(ds),fd=fdOp(ds);return`<button type="button" class="mday${d.getMonth()!==m?' other':''}${ds===TODAY?' now':''}${ds===agSel?' sel':''}${vk?' vak':''}${fd?' fd':''}" data-agday="${ds}" aria-pressed="${ds===agSel}" aria-label="${nice(d)}${fd?', '+fd:''}${vk?', '+vk.n:''}: ${L.length?L.length+(L.length===1?' ding':' dingen'):'niets gepland'}"><span>${d.getDate()}</span><span class="dots">${L.slice(0,4).map(e=>`<i class="cd" style="--c:${e.soort==='hobby'?col(e.who):AGKL[e.soort]}"></i>`).join('')}</span></button>`}).join('')}</div>
- <div class="row" style="gap:14px"><span class="hint" style="display:inline-flex;align-items:center;gap:6px"><i class="cd" style="--c:${KIDS[0].c}"></i>hobby (kleur van het kind)</span><span class="hint" style="display:inline-flex;align-items:center;gap:6px"><i class="cd" style="--c:${AGKL.uitje}"></i>uitje</span><span class="hint" style="display:inline-flex;align-items:center;gap:6px"><i class="cd" style="--c:${AGKL.afspraak}"></i>afspraak</span><span class="hint" style="display:inline-flex;align-items:center;gap:6px"><i class="vaksw"></i>schoolvakantie</span><span class="hint" style="display:inline-flex;align-items:center;gap:6px"><i class="fdsw"></i>feestdag</span></div>
+ <div class="month agm" role="grid" aria-label="Wat we doen in ${MONTHS[m]} ${y}">${WK.map(w=>`<span class="mh" aria-hidden="true">${w}</span>`).join('')}${cells.map(d=>{const ds=ymd(d),L=agDag(ds);const vk=vakOp(ds),fd=fdOp(ds);return`<button type="button" class="mday${d.getMonth()!==m?' other':''}${ds===TODAY?' now':''}${ds===agSel?' sel':''}${vk?' vak':''}${fd?' fd':''}" data-agday="${ds}" aria-pressed="${ds===agSel}" aria-label="${nice(d)}${fd?', '+fd:''}${vk?', '+vk.n:''}: ${L.length?L.length+(L.length===1?' ding':' dingen'):'niets gepland'}"><span>${d.getDate()}</span><span class="dots">${L.slice(0,4).map(e=>`<i class="cd" style="--c:${e.soort==='hobby'||e.soort==='studie'?col(e.who):AGKL[e.soort]}"${e.soort==='studie'?' data-s="1"':''}></i>`).join('')}</span></button>`}).join('')}</div>
+ <div class="row" style="gap:14px"><span class="hint" style="display:inline-flex;align-items:center;gap:6px"><i class="cd" style="--c:${KIDS[0].c}"></i>hobby (kleur van het kind)</span><span class="hint" style="display:inline-flex;align-items:center;gap:6px"><i class="cd" data-s="1" style="--c:${KIDS[0].c}"></i>studiedag</span><span class="hint" style="display:inline-flex;align-items:center;gap:6px"><i class="cd" style="--c:${AGKL.uitje}"></i>uitje</span><span class="hint" style="display:inline-flex;align-items:center;gap:6px"><i class="cd" style="--c:${AGKL.afspraak}"></i>afspraak</span><span class="hint" style="display:inline-flex;align-items:center;gap:6px"><i class="vaksw"></i>schoolvakantie</span><span class="hint" style="display:inline-flex;align-items:center;gap:6px"><i class="fdsw"></i>feestdag</span></div>
  <div><div class="cat"><span>${agSel===TODAY?'Vandaag':nice(sd)[0].toUpperCase()+nice(sd).slice(1)}</span></div>
  ${(()=>{const fd=fdOp(agSel),vk=vakOp(agSel);return(fd?`<p class="agfd">${esc(fd)}</p>`:'')+(vk?`<p class="hint" style="margin:0 0 6px">${esc(vk.n)}${vk.from!==vk.to?` · ${short(parse(vk.from))} – ${short(parse(vk.to))}`:''}</p>`:'')})()}
  ${sel.length?`<ul class="list">${sel.map(e=>evRow(e,false)).join('')}</ul>`:'<p class="hint" style="margin:0">Niets gepland.</p>'}</div>
@@ -1228,7 +1232,20 @@ function vAgenda(){
  <label class="hint">Tot<input type="time" id="hobt2-${k.n}"></label>
  <button type="submit" style="align-self:end">Hobby toevoegen</button></form></div>`).join('')}
  <p class="hint" style="margin:0">Hobby's verschijnen automatisch in de agenda en op het Overzicht, op de dagen dat het kind thuis is.</p></section>
+ ${studieHTML()}
  ${hwHTML()}</div>`}
+function studieHTML(){const op=k=>studieL().filter(x=>x.who.includes(k)&&(x.to||x.from)>=TODAY).sort((a,b)=>a.from.localeCompare(b.from));
+ const dat=x=>x.to&&x.to!==x.from?`${nice(parse(x.from))} – ${nice(parse(x.to))}`:nice(parse(x.from));
+ return`<section class="card"><h2>Studiedagen</h2><p class="hint" style="margin:0">Pedagogische studiedagen en andere dagen zonder school, per kind. Schoolvakanties staan er al vanzelf in.</p>
+ <div class="hobkids" role="group" aria-label="Kies een kind">${KIDS.map(k=>{const n=op(k.n).length;return`<button type="button" class="hobkid" data-stkid="${k.n}" aria-expanded="${stKid===k.n}"${stKid===k.n?' aria-controls="stp"':''}><span class="mini" style="background:${k.c};color:${k.t}" aria-hidden="true">${ini(k.n)}</span><span><b>${k.n}</b><span class="hint">${n?n+' gepland':'nog geen'}</span></span></button>`}).join('')}</div>
+ ${KIDS.filter(k=>k.n===stKid).map(k=>`<div id="stp">
+ <ul class="list" style="margin-block:8px">${op(k.n).map(x=>`<li class="li"><span class="grow"><b>${esc(cap(dat(x)))}</b><br><span class="hint">${esc(x.n||'Pedagogische studiedag')}${x.who.length>1?' · ook '+esc(names(x.who.filter(w=>w!==k.n))):''}</span></span><button class="icon" type="button" data-delstudie="${esc(x.id)}" aria-label="Studiedag ${esc(dat(x))} verwijderen">×</button></li>`).join('')||'<li class="hint">Nog geen studiedag gepland.</li>'}</ul>
+ <form data-form="studie" data-kid="${k.n}" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px">
+ <label class="hint">Dag<input type="date" id="stv" required min="${TODAY}"></label>
+ <label class="hint">Tot (optioneel)<input type="date" id="stt" min="${TODAY}"></label>
+ <label class="hint" style="grid-column:1/-1">Wat (optioneel)<input id="stn" placeholder="Pedagogische studiedag" maxlength="50"></label>
+ ${KIDS.length>1?`<fieldset class="stook" style="grid-column:1/-1"><legend class="hint">Ook voor (zelfde school)</legend>${KIDS.filter(o=>o.n!==k.n).map(o=>`<label class="chk"><input type="checkbox" name="stook" value="${o.n}">${o.n}</label>`).join('')}</fieldset>`:''}
+ <button type="submit" style="align-self:end">Studiedag toevoegen</button></form></div>`).join('')}</section>`}
 
 function vTaken(){
  if(!Array.isArray(S.board))S.board=[];if(!Array.isArray(S.moments))S.moments=[];
@@ -1751,7 +1768,7 @@ function finInst(){if(!magGeld())return'';const f=fin(),vastNu=f.vast.filter(v=>
  <button type="button" class="soft" data-act="vastnieuw" style="align-self:flex-start">+ Vaste kost</button>
  <span class="hint">De doelen rekent de app zelf uit. Na de verhuis: voeg internet, gas, water… toe met hun startmaand.</span></section>`}
 // Uitzonderingen per kind (Maybelle / Millie en Jerom), dicht tot je op de naam tikt. Losse dagen na elkaar worden één periode.
-let excOpen={},hobKid='';
+let excOpen={},hobKid='',stKid='';
 const kort2=ds=>{const d=parse(ds);return`${DAYS[d.getDay()].slice(0,2)} ${d.getDate()} ${MONTHS[d.getMonth()].slice(0,3)}`};
 function excGroep(G){const L=(Array.isArray(S.exc)?S.exc:[]).filter(e=>e&&Array.isArray(e.who)&&e.who.some(k=>G.includes(k))).map(e=>({...e,w:e.who.filter(k=>G.includes(k)).sort().join(','),to:e.to||e.from})).sort((a,b)=>a.from.localeCompare(b.from)||a.w.localeCompare(b.w));
  const out=[];for(const e of L){const p=out.find(o=>o.w===e.w&&o.here===e.here&&ymd(addDays(parse(o.to),1))>=e.from&&o.from<=e.from);if(p){if(e.to>p.to)p.to=e.to;p.ids.push(e.id)}else out.push({w:e.w,here:!!e.here,from:e.from,to:e.to,ids:[e.id]})}
@@ -1887,6 +1904,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(d.agcal){agOff=Math.max(-12,Math.min(24,agOff+(+d.agcal||0)));const f=new Date(now.getFullYear(),now.getMonth()+agOff,1);agSel=agOff===0?TODAY:ymd(f);render();return}
  if(d.agday){if(/^\d{4}-\d{2}-\d{2}$/.test(d.agday)){agSel=d.agday;render()}return}
  if(d.agsub){if(AGSUBS.some(x=>x[0]===d.agsub)){agSub=d.agsub;render();scrollTo(0,0)}return}
+ if(d.stkid){if(KIDS.some(k=>k.n===d.stkid)){stKid=stKid===d.stkid?'':d.stkid;render()}return}
+ if(d.delstudie){const a=JSON.stringify(S.studie||[]);S.studie=studieL().filter(x=>x.id!==d.delstudie);setUndo('Studiedag verwijderd.',()=>{S.studie=JSON.parse(a)});render();return}
  if(d.hobkid){if(KIDS.some(k=>k.n===d.hobkid)){hobKid=hobKid===d.hobkid?'':d.hobkid;render()}return}
  if(d.delexc){const ids=d.delexc.split(','),a=JSON.stringify(S.exc);S.exc=S.exc.filter(e=>!ids.includes(e.id));setUndo('Uitzondering verwijderd.',()=>{S.exc=JSON.parse(a)});render();return}
  if(d.delexcoud){const G=d.delexcoud==='mb'?['Maybelle']:['Millie','Jerom'],a=JSON.stringify(S.exc);S.exc=S.exc.filter(e=>!(Array.isArray(e.who)&&e.who.some(k=>G.includes(k))&&(e.to||e.from)<TODAY));setUndo('Voorbije uitzonderingen gewist.',()=>{S.exc=JSON.parse(a)});render();return}
@@ -2041,6 +2060,9 @@ document.addEventListener('input',e=>{const t=e.target,k=t.dataset?.draft;if(t.i
 document.addEventListener('submit',e=>{const f=e.target,k=f.dataset.form;if(!k)return;e.preventDefault();const val=id=>($('#'+CSS.escape(id))?.value||'').trim();
  if(k==='zoek'){$('#zoek').blur();return}
  if(k==='buy'){saveBuy(f);return}
+ if(k==='studie'){const kid=f.dataset.kid,from=val('stv'),to=val('stt'),re=/^\d{4}-\d{2}-\d{2}$/;if(!KIDS.some(x=>x.n===kid)||!re.test(from))return;
+  const who=[kid,...[...f.querySelectorAll('input[name=stook]:checked')].map(c=>c.value).filter(v=>KIDS.some(x=>x.n===v)&&v!==kid)];
+  if(!Array.isArray(S.studie))S.studie=[];S.studie.push({id:newId(),who,from,to:re.test(to)&&to>from?to:'',n:val('stn').slice(0,50)});render();return}
  if(k==='stock'){if(pick){pick.q=val('stockq');pick.res=null;stockZoek()}return}if(k==='link'){openLink(val('lnk'));return}
  if(k==='talk'){const v=val('talk');if(!v)return;talkReply=talk(v)}
  else if(k==='item'){const v=val('item');if(!v)return;addExtra(v)}
