@@ -295,6 +295,35 @@ button,.btn{border-radius:14px}
 .kokdagen{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.kokdagen button{min-height:56px;padding:4px 0;border-radius:14px;background:var(--sub);color:var(--ink);border:1.5px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:12px;position:relative}.kokdagen b{font:600 18px Fredoka,sans-serif}.kokdagen button[aria-pressed=true]{background:var(--pinkSoft);border-color:var(--pink);color:var(--pinkInk)}.kokdagen i{position:absolute;bottom:5px;width:5px;height:5px;border-radius:50%;background:var(--pink)}
 .kokt{font:600 clamp(24px,6vw,32px)/1.15 Fredoka,sans-serif}.kokl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px;font-size:18px}.kv{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer}.kv input{width:24px;height:24px;accent-color:var(--pink);flex:none}.kv.on span{text-decoration:line-through;color:var(--soft)}.kstap{display:flex;flex-direction:column;gap:6px;padding:14px;border-radius:16px;background:var(--sub)}.kstap h3{margin:0}.kstap p{margin:0;font-size:18px;line-height:1.5;white-space:pre-line}
 .hobkids{display:grid;grid-template-columns:repeat(auto-fit,minmax(74px,1fr));gap:6px}.hobkid{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:56px;padding:10px 4px;border-radius:16px;background:var(--sub);color:var(--ink);border:1.5px solid var(--line);text-align:center;font-weight:700}.hobkid>span:last-child{display:flex;flex-direction:column;min-width:0;line-height:1.2}.hobkid .hint{font-size:12px}.hobkid[aria-expanded=true]{background:var(--pinkSoft);border-color:var(--pink);color:var(--pinkInk)}
+.inst{grid-template-columns:minmax(0,1fr);max-width:640px;margin:0 auto;gap:8px}
+.inst>.card:not(.ilist){margin-top:4px}
+.igrp{font:700 13px Nunito,sans-serif;color:var(--soft);margin:14px 6px 2px;letter-spacing:.02em}
+.ilist{padding:0;gap:0;overflow:hidden}
+.ilist2{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.irow{display:flex;align-items:center;gap:12px;min-height:58px;padding:8px 16px;color:var(--ink);text-decoration:none;border:0;border-top:1px solid var(--line);background:none;width:100%;text-align:left;font:inherit;border-radius:0;box-shadow:none;cursor:pointer;margin:0}
+.irow:first-child{border-top:0}
+button.irow:hover,a.irow:hover{background:var(--sub)}
+.irow .grow{min-width:0;font-weight:700}
+.irow .grow .hint{display:block;font-weight:600;margin:0;overflow-wrap:anywhere}
+.inst .hint a{color:var(--pink);font-weight:700}
+.irow .iv{color:var(--soft);font-size:14px;font-weight:600;text-align:right;max-width:46%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.irow .ich{color:var(--soft);flex:none}
+.iic{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:var(--pinkSoft);color:var(--pinkInk);flex:none}
+.iic.iav{background:none;display:flex;width:auto;min-width:36px}
+.iic.iav .mini{width:30px;height:30px;font-size:13px;border:2px solid var(--card)}
+.iic.iav .mini+.mini{margin-left:-6px}
+.ime b{font-size:17px}
+.icode{display:block;font:600 18px Fredoka,sans-serif;letter-spacing:.06em}
+.ikl{min-height:36px;padding:4px 12px;font-size:14px}
+.iback{display:inline-flex;align-items:center;gap:4px;color:var(--pink);font-weight:700;text-decoration:none;min-height:44px;align-self:flex-start;padding-right:8px}
+input.sw{appearance:none;-webkit-appearance:none;width:50px;height:30px;min-height:0;border-radius:15px;background:var(--line);position:relative;flex:none;cursor:pointer;transition:background .15s;border:0;padding:0;margin:0}
+input.sw::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .15s}
+input.sw:checked{background:var(--pink)}
+input.sw:checked::after{transform:translateX(20px)}
+input.sw:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.mbreg li{display:flex;flex-direction:column;gap:2px;padding:6px 0;border-bottom:1px solid var(--line)}
+.mbreg li:last-child{border-bottom:0}
+.mbreg span{color:var(--soft)}
 .mlist{display:flex;flex-direction:column;padding:4px 14px;gap:0}
 .mlist a{display:flex;align-items:center;gap:12px;min-height:64px;padding:8px 2px;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line)}.mlist a:last-child{border-bottom:0}
 .mlist .mt{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font:600 17px Fredoka,sans-serif;color:#3A1F2B;flex:none}
@@ -760,8 +789,8 @@ const view=()=>{let h=location.hash.slice(1).split('/')[0];if(h==='boodschappen'
 const magGeld=()=>!isFridge();const tabsZicht=()=>TABS.filter(t=>t[0]!=='geld'||magGeld());
 // Het subtabblad van Eten staat in het adres (#eten/boodschappen), zodat vernieuwen op dezelfde plek blijft.
 let agSub='agenda';const AGSUBS=[['agenda','Agenda'],['wissels','Wissels']];
-const hashSub=()=>{const[h,sb0]=location.hash.slice(1).split('/');if(h==='agenda'&&AGSUBS.some(x=>x[0]===sb0))agSub=sb0;if(h!=='eten')return;const sb={ideeen:'recepten',prep:'koken',voorraad:'menu',weekmenu:'menu'}[sb0]||sb0;if(sb0==='prep')kokD='prep';if(sb0==='voorraad')stockOpen=true;if(sb&&SUBS.some(x=>x[0]===sb))sub=sb;else if(!sb)etenStart()};
-function famHTML(){const on=kidsOn(TODAY);return `<div class="fam">${ALL.map(p=>{const aw=KIDS.includes(p)&&!on.includes(p.n);return`<div class="who${aw?' away':''}"><span class="av" style="background:${p.c};color:${p.t}">${ini(p.n)}</span>${p.n}${aw?`<span class="hint">${awayAt(p.n)}${excFor(p.n,TODAY)?' · <a href="#instellingen">uitzondering</a>':''}</span>`:KIDS.includes(p)&&untilOn(p.n,TODAY)?`<span class="hint">${esc(untilOn(p.n,TODAY))}</span>`:''}</div>`}).join('')}</div>`}
+const hashSub=()=>{const[h,sb0]=location.hash.slice(1).split('/');if(h==='instellingen')instSub=ISUBS.includes(sb0)?sb0:'';if(h==='agenda'&&AGSUBS.some(x=>x[0]===sb0))agSub=sb0;if(h!=='eten')return;const sb={ideeen:'recepten',prep:'koken',voorraad:'menu',weekmenu:'menu'}[sb0]||sb0;if(sb0==='prep')kokD='prep';if(sb0==='voorraad')stockOpen=true;if(sb&&SUBS.some(x=>x[0]===sb))sub=sb;else if(!sb)etenStart()};
+function famHTML(){const on=kidsOn(TODAY);return `<div class="fam">${ALL.map(p=>{const aw=KIDS.includes(p)&&!on.includes(p.n);return`<div class="who${aw?' away':''}"><span class="av" style="background:${p.c};color:${p.t}">${ini(p.n)}</span>${p.n}${aw?`<span class="hint">${awayAt(p.n)}${excFor(p.n,TODAY)?' · <a href="#agenda/wissels">uitzondering</a>':''}</span>`:KIDS.includes(p)&&untilOn(p.n,TODAY)?`<span class="hint">${esc(untilOn(p.n,TODAY))}</span>`:''}</div>`}).join('')}</div>`}
 function cdMJ(){const c=nextChange(['Millie','Jerom']);
  return c?`<div class="lab">Wissel Millie en Jerom</div><div class="big">Nog ${c.n} ${c.n===1?'nachtje':'nachtjes'}</div><div class="moons" aria-hidden="true">${MOON.repeat(Math.min(c.n,7))}</div><p style="margin:0;font-weight:700">Op ${DAYS[parse(c.ds).getDay()]} ${parse(c.ds).getDate()} ${MONTHS[parse(c.ds).getMonth()]}: ${changeText(c)}.</p>`:`<div class="lab">Wissel Millie en Jerom</div><div class="big">Geen wissel</div><p style="margin:0;font-weight:700">De komende maand verandert er niets.</p>`}
 function cdMB(){const c=nextChange(['Maybelle']),p=partOn('Maybelle',TODAY),hereNow=here('Maybelle',TODAY);
@@ -814,12 +843,11 @@ function afvalNu(){if(!afvalAan())return null;const morgen=ymd(addDays(parse(TOD
 function afvalTegel(){if(!afvalAan())return'';afvalLaad();const a=afvalNu();if(!a)return'';
  return`<section class="card${a.dring?' y':''}"><div class="lab">${esc(a.zin.toUpperCase())}</div><div style="font:600 26px/1.15 Fredoka,sans-serif">🗑️ ${esc(a.wat)}</div>${a.wanneer?`<p class="hint" style="margin:0">${esc(a.wanneer[0].toUpperCase()+a.wanneer.slice(1))}</p>`:''}</section>`}
 function afvalInst(){const a=afvalA(),c=afvalC(),kom=(c?.items||[]).filter(i=>i.d>=TODAY),dagen=[...new Set(kom.map(i=>i.d))].slice(0,4);
- return`<section class="card m"><h2>Afvalophaling</h2><p class="hint" style="margin:0">Ophaaldagen van Limburg.net. Op het Overzicht en in de fotolijst staat wat je de avond ervoor buiten zet.</p>
+ return`<section class="card"><h2>Afvalophaling</h2><p class="hint" style="margin:0">Limburg.net · op het Overzicht en in de fotolijst.</p>
  <div class="fset"><label><span>Gemeente</span><input data-afval="gemeente" value="${esc(a.gemeente)}" autocomplete="off"></label><label><span>Straat</span><input data-afval="straat" value="${esc(a.straat)}" autocomplete="off"></label>
  <label><span>Huisnummer</span><input data-afval="nr" inputmode="numeric" value="${esc(a.nr)}"></label><label><span>Bus (optioneel)</span><input data-afval="bus" value="${esc(a.bus)}"></label>
  <label class="breed"><span>Tonen vanaf (optioneel)</span><input type="date" data-afval="vanaf" value="${esc(a.vanaf)}"></label></div>
- <label class="chk"><input type="checkbox" data-afval="meld"${S.afval?.meld!==false?' checked':''}><span>Melding de dag ervoor (tussen 17 en 18u)</span></label>
- ${SB?`<button type="button" class="soft" data-act="afvalmeldtest" style="align-self:flex-start">Testmelding afval</button>${afvalTestTxt?`<p class="hint" role="status" style="margin:0">${esc(afvalTestTxt)}</p>`:''}`:''}
+ <p class="hint" style="margin:0">Melding de avond ervoor: ${S.afval?.meld!==false?'aan':'uit'} · <a href="#instellingen/meldingen">Meldingen</a></p>
  <button type="button" class="soft" data-act="afvaltest" style="align-self:flex-start"${afvalBezig?' disabled':''}>${afvalBezig?'Bezig…':'Ophaaldagen nakijken'}</button>
  ${c?.err?`<p class="hint warn" role="alert" style="margin:0">${esc(AFOUT[c.err]||'Limburg.net is momenteel niet bereikbaar. Probeer het later opnieuw.')}</p>`:c?(dagen.length?`<ul class="list">${dagen.map(d=>`<li><span><b>${esc(nice(parse(d)))}</b> · ${esc(enLijst(afvalOp(d)))}</span></li>`).join('')}</ul>`:'<p class="hint" style="margin:0">Geen ophalingen gevonden in de komende drie maanden.</p>'):''}
  ${a.vanaf&&a.vanaf>TODAY?`<p class="hint" style="margin:0">Op het Overzicht vanaf ${esc(nice(parse(a.vanaf)))} ${a.vanaf.slice(0,4)}.</p>`:''}</section>`}
@@ -1723,12 +1751,16 @@ function dayEditor(ds){const d=parse(ds);
   <span class="seg" role="group" aria-label="Waar is ${k.n}?"><button type="button" data-dayset="${k.n}|1" aria-pressed="${h}">Thuis</button><button type="button" data-dayset="${k.n}|0" aria-pressed="${!h}">${other}</button></span></div>`}).join('')}
  <p class="hint" style="margin:0">Tik op een dag in de kalender om te kiezen waar elk kind die dag is. Dat geldt alleen voor die dag; een vakantie of langere ruil zet je bij Uitzonderingen in Instellingen.</p></div>`}
 function vWissel(){
- const up=(Array.isArray(S.exc)?S.exc:[]).filter(e=>(e.to||e.from)>=TODAY).sort((a,b)=>a.from.localeCompare(b.from));
  return `<div class="grid">
  <section class="card" style="grid-column:1/-1"><div class="row" style="justify-content:space-between"><h2>Maandoverzicht</h2><span class="hint" style="flex-basis:100%">wie is er thuis</span></div>${monthHTML()}${dayEditor(calSel)}</section>
  <section class="card p">${cdMJ()}</section>
  <section class="card l">${cdMB()}</section>
- ${up.length?`<section class="card s"><h2>Komende uitzonderingen</h2><ul class="list">${up.slice(0,6).map(e=>`<li class="li"><span class="grow"><b>${esc(names(e.who))}</b> ${e.here?'thuis':'niet thuis'}<br><span class="hint">${esc(nice(parse(e.from)))}${e.to&&e.to!==e.from?' tot en met '+esc(nice(parse(e.to))):''}</span></span></li>`).join('')}</ul><a class="btn" href="#instellingen" style="align-self:flex-start">Aanpassen</a></section>`:''}
+ <section class="card s" id="uitz"><h2>Uitzonderingen</h2><p class="hint" style="margin:0">Vakantie, een ruil, een extra weekend. Gaat voor op de gewone regeling.</p>
+ ${excHTML()}
+ ${excForm?`<form data-form="exc" style="display:flex;flex-direction:column;gap:8px">
+ <fieldset class="row" style="border:0;padding:0;margin:0"><legend class="hint">Wie</legend>${KIDS.map(k=>`<label class="chk"><input type="checkbox" id="exc-${k.n}"><span>${k.n}</span></label>`).join('')}</fieldset>
+ <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px"><label class="hint">Van<input type="date" id="excf" required></label><label class="hint">Tot en met<input type="date" id="exct"></label><label class="hint">Waar<select id="exch" required><option value="" disabled selected>Kies…</option><option value="1">Thuis</option><option value="0">Niet thuis</option></select></label></div>
+ <div class="row"><button type="submit">Uitzondering toevoegen</button><button type="button" class="ghost" data-act="excnieuw">Annuleren</button></div></form>`:`<button type="button" class="soft" data-act="excnieuw" style="align-self:flex-start">+ Uitzondering</button>`}</section>
  <section class="card"><h2>Mee te geven</h2>${KIDS.map(k=>{const its=S.pack.map((p,j)=>[p,j]).filter(([p])=>p.who===k.n);return`<div><div class="row"><span class="mini" style="background:${k.c};color:${k.t}" aria-hidden="true">${ini(k.n)}</span><h3>${k.n}</h3></div>
  ${its.map(([p,j])=>`<label class="chk${p.done?' done':''}"><input type="checkbox" data-pack="${j}"${p.done?' checked':''}><span>${esc(p.it)}</span><button class="icon" type="button" data-delp="${j}" aria-label="${esc(p.it)} verwijderen">×</button></label>`).join('')||'<p class="hint">Niets op de lijst.</p>'}
  <form class="row" data-form="pack" data-kid="${k.n}"><input id="pack-${k.n}" aria-label="Iets meegeven voor ${k.n}" placeholder="bv. Zwemzak"><button type="submit">+</button></form></div>`}).join('')}
@@ -1817,7 +1849,7 @@ function vGeld(){if(!magGeld())return vThuis();const f=fin(),st=finStand(),R=fin
 // Instellingen van de pot: in het tabblad Instellingen, nooit op de koelkast.
 function finInst(){if(!magGeld())return'';const f=fin(),vastNu=f.vast.filter(v=>v.vanaf).reduce((t,v)=>t+(+v.b||0),0),num=v=>{const n=+v||0;return esc((n%1?n.toFixed(2):String(n)).replace('.',','))};
  const eu=(attr,v,lab)=>`<span class="eur"><input inputmode="decimal" ${attr} value="${num(v)}" aria-label="${lab} in euro"></span>`;
- return`<section class="card s"><h2>Onze pot</h2>
+ return`<section class="card"><h2>Onze pot</h2>
  <div class="fset">
  <label><span>Gestart in</span><input type="month" data-fin="start" value="${esc(f.start)}"></label>
  <label><span>Al gespaard vooraf</span>${eu('data-fin="begin"',f.begin,'Al gespaard vooraf')}</label>
@@ -1830,7 +1862,7 @@ function finInst(){if(!magGeld())return'';const f=fin(),vastNu=f.vast.filter(v=>
  <button type="button" class="soft" data-act="vastnieuw" style="align-self:flex-start">+ Vaste kost</button>
  <span class="hint">De doelen rekent de app zelf uit. Na de verhuis: voeg internet, gas, water… toe met hun startmaand.</span></section>`}
 // Uitzonderingen per kind (Maybelle / Millie en Jerom), dicht tot je op de naam tikt. Losse dagen na elkaar worden één periode.
-let excOpen={},hobKid='';
+let excOpen={},hobKid='',codeCopied=false,excForm=false;
 const kort2=ds=>{const d=parse(ds);return`${DAYS[d.getDay()].slice(0,2)} ${d.getDate()} ${MONTHS[d.getMonth()].slice(0,3)}`};
 function excGroep(G){const L=(Array.isArray(S.exc)?S.exc:[]).filter(e=>e&&Array.isArray(e.who)&&e.who.some(k=>G.includes(k))).map(e=>({...e,w:e.who.filter(k=>G.includes(k)).sort().join(','),to:e.to||e.from})).sort((a,b)=>a.from.localeCompare(b.from)||a.w.localeCompare(b.w));
  const out=[];for(const e of L){const p=out.find(o=>o.w===e.w&&o.here===e.here&&ymd(addDays(parse(o.to),1))>=e.from&&o.from<=e.from);if(p){if(e.to>p.to)p.to=e.to;p.ids.push(e.id)}else out.push({w:e.w,here:!!e.here,from:e.from,to:e.to,ids:[e.id]})}
@@ -1841,36 +1873,57 @@ function excHTML(){const groepen=[['mb','Maybelle',['Maybelle']],['mj','Millie e
   ${open?`<div class="excl">${kom.map(e=>{const wie=G.length>1&&e.w.split(',').length<G.length?e.w.split(',').join(' en ')+' · ':'',per=e.from===e.to?kort2(e.from):`${kort2(e.from)} – ${kort2(e.to)}`;
    return`<div class="excr"><span class="grow"><b>${esc(per)}</b>${wie?`<span class="hint">${esc(wie.replace(/ · $/,''))}</span>`:''}</span><span class="pill ${e.here?'ja':'nee'}">${e.here?'Thuis':'Niet thuis'}</span><button class="icon" type="button" data-delexc="${esc(e.ids.join(','))}" aria-label="Uitzondering ${esc(t)} ${esc(per)} verwijderen">×</button></div>`}).join('')||'<p class="hint" style="margin:0">Geen geplande uitzonderingen.</p>'}
   ${oud?`<button type="button" class="ghost" data-delexcoud="${k}" aria-label="${oud} voorbije ${oud===1?'uitzondering':'uitzonderingen'} van ${esc(t)} verwijderen" style="align-self:flex-start">Voorbije wissen (${oud})</button>`:''}</div>`:''}</div>`}).join('')}</div>`}
+// Instellingen (23 december 2026, op vraag van Koen): één lijst zoals de instellingen van een gsm. Een tik opent een eigen scherm (#instellingen/<deel>).
+// Op de lijst enkel schakelaars, geen invulvakken. Uitzonderingen staan in Agenda › Wissels.
+let instSub='';const ISUBS=['ik','meldingen','samen','mj','mb','afval','winkels','pot'];
+const IIC={bel:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>',pin:'<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',kast:'<rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path d="M5 10h14M8.5 6v1.5M8.5 13v3"/>',wissel:'<path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5"/>',hart:'<path d="M12 20s-7.5-4.6-9.2-9.2A5 5 0 0 1 12 7.2a5 5 0 0 1 9.2 3.6C19.5 15.4 12 20 12 20z"/>',afval:'<path d="M4 7h16M10 11v6M14 11v6M5.5 7l1 13h11l1-13M9 7V4h6v3"/>',kar:'<circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/><path d="M3 4h2.5l2.2 11h10.6L20.5 8H7"/>',pot:'<path d="M5 11a7 6 0 0 1 14 0v3a7 6 0 0 1-14 0z"/><path d="M9 8.5h6M12 5v3"/>',code:'<rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',uit:'<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10"/>'};
+const iic=k=>`<span class="iic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IIC[k]}</svg></span>`;
+const ichev='<svg class="ich" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
+const irow=(s,ic,t,v,sub)=>`<a class="irow" href="#instellingen/${s}">${ic}<span class="grow">${t}${sub?`<span class="hint">${esc(sub)}</span>`:''}</span>${v?`<span class="iv">${esc(v)}</span>`:''}${ichev}</a>`;
+const isw=(attr,on,ic,t,sub)=>`<label class="irow">${ic}<span class="grow">${t}${sub?`<span class="hint">${esc(sub)}</span>`:''}</span><input type="checkbox" class="sw" ${attr}${on?' checked':''}></label>`;
+const minis=G=>`<span class="iic iav" aria-hidden="true">${G.map(n=>`<span class="mini" style="background:${col(n)};color:${fg(n)}">${ini(n)}</span>`).join('')}</span>`;
+const excGepland=()=>excGroep(['Maybelle']).filter(e=>e.to>=TODAY).length+excGroep(['Millie','Jerom']).filter(e=>e.to>=TODAY).length;
+const kortDatum=d=>{const p=parse(d);return`${p.getDate()} ${['jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'][p.getMonth()]} ${p.getFullYear()}`};
 function vInst(){
- return `<div class="grid">
- <section class="card l"><h2>Dit toestel en liefjes</h2>
- <label class="hint" for="iksel">Wie ben jij${SB&&ME?` (${esc(ME.email||'')})`:''}?</label><select id="iksel" data-iksel><option value=""${ik()?'':' selected'}>Nog niet gekozen</option><option${ik()==='Koen'?' selected':''}>Koen</option><option${ik()==='Saartje'?' selected':''}>Saartje</option></select>
- <label class="chk"><input type="checkbox" data-fridge${isFridge()?' checked':''}><span>Dit toestel is de koelkast</span></label>
- ${ik()&&!isFridge()?`<label class="chk"><input type="checkbox" data-deel${deelAan()?' checked':''}><span>Deel mijn afstand met ${ander(ik())}</span></label><p class="hint" style="margin:0">Ruwe locatie (± 1 km), alleen bijgewerkt bij het openen van de app. Verbruikt geen batterij. Uitzetten wist je locatie meteen.</p>`:''}
- ${pushKan()?`<label class="chk"><input type="checkbox" data-push${pushOn?' checked':''}><span>Meldingen op dit toestel (bv. een nieuw berichtje)</span></label>${pushOn?`<button type="button" class="soft" data-act="pushtest" style="align-self:flex-start">Stuur een testmelding</button>${pushTest?`<p class="hint" role="status" style="margin:0">${esc(pushTest)}</p>`:''}`:''}${pushErr?`<p class="hint warn" role="alert" style="margin:0">${esc(pushErr)}</p>`:''}`:SB?'<p class="hint" style="margin:0">Meldingen krijgen? Installeer de hub als app op je gsm en open hem van daaruit.</p>':''}
- <p class="hint" style="margin:0">Je humeur en je berichtjes gaan altijd van wie er ingelogd is. Op de koelkast gaat na 5 minuten zonder aanraking de fotolijst aan, en deelt hij nooit een locatie.</p>
- <label class="hint" for="couplestart">Samen sinds</label><input type="date" id="couplestart" data-couplestart max="${TODAY}" value="${esc(S.couple?.start||'')}"></section>
- ${finInst()}
- ${afvalInst()}
- <section class="card y"><h2>Winkels</h2><p class="hint" style="margin:0">De zoekknop bij elk product opent de winkel. Zoek op de site van je winkel naar <b>melk</b>, kopieer het adres van die pagina en plak het hier: dan gaat de knop voortaan rechtstreeks naar die winkel. Leeg = zoeken via Google op die site.</p>
- ${WINKELS.map(w=>`<label class="hint">${esc(w)}<input type="url" inputmode="url" data-zoeklink="${esc(w)}" value="${esc(S.zoeklinks?.[w]||'')}" placeholder="${esc(ZOEK0[w]||'Google op '+DOMEIN[w])}"></label>`).join('')}
- <p class="hint" style="margin:0">Gekende prijzen: ${WINKELS.map(w=>`${esc(w)} ${Object.keys(S.prijzen?.[w]||{}).length}`).join(' · ')}</p>
- ${Object.values(S.prijzen||{}).some(x=>Object.keys(x).length)?'<button type="button" class="ghost" data-delprijzen="1" aria-label="Alle bewaarde prijzen verwijderen" style="align-self:flex-start">Alle prijzen wissen</button>':''}</section>
- <section class="card"><h2>Millie en Jerom</h2>
- <label class="hint" for="mjmode">Regeling</label><select id="mjmode" data-mjmode><option value="weekend"${S.mjMode==='weekend'?' selected':''}>Om het andere weekend (vrijdag tot en met zondag)</option><option value="week"${S.mjMode==='week'?' selected':''}>Week om week, wissel op zondag</option></select>
- ${S.mjMode==='weekend'?`<label class="hint" for="weekfrom">Vanaf wanneer week om week? (verhuisdatum, wissel op zondag)</label><input type="date" id="weekfrom" data-weekfrom value="${esc(S.weekFrom||'')}">`:''}
- ${S.mjMode==='week'?`<label class="chk"><input type="checkbox" data-mj${ruleHere('Millie',TODAY)?' checked':''}><span>Millie en Jerom zijn deze week thuis</span></label>`:`<label class="chk"><input type="checkbox" data-mjw${ruleHere('Millie',FRI)?' checked':''}><span>Millie en Jerom zijn ${DOW>=5||DOW===0?'dit':'komend'} weekend thuis</span></label>`}</section>
- <section class="card"><h2>Maybelle</h2>
- <p style="margin:0">Elke zondag vanaf 18u thuis, en op maandag en dinsdag. Is ze het weekend thuis, dan gaat ze woensdagochtend naar school en daarna naar papa. Is ze het weekend bij papa, dan is ze woensdag thuis tot 18u. Donderdag is ze bij papa.</p>
- <label class="chk"><input type="checkbox" data-mb${ruleHere('Maybelle',FRI)?' checked':''}><span>Maybelle is ${DOW>=5||DOW===0?'dit':'komend'} weekend thuis</span></label></section>
- <section class="card s"><h2>Uitzonderingen</h2><p class="hint" style="margin:0">Vakantie, een ruil, een extra weekend… Een uitzondering gaat voor op de gewone regeling.</p>
- ${excHTML()}
- <form data-form="exc" style="display:flex;flex-direction:column;gap:8px">
- <fieldset class="row" style="border:0;padding:0;margin:0"><legend class="hint">Wie</legend>${KIDS.map(k=>`<label class="chk"><input type="checkbox" id="exc-${k.n}"><span>${k.n}</span></label>`).join('')}</fieldset>
- <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px"><label class="hint">Van<input type="date" id="excf" required></label><label class="hint">Tot en met<input type="date" id="exct"></label><label class="hint">Waar<select id="exch" required><option value="" disabled selected>Kies…</option><option value="1">Thuis</option><option value="0">Niet thuis</option></select></label></div>
- <button type="submit" style="align-self:flex-start">Uitzondering toevoegen</button></form></section>
- ${HH?`<section class="card"><h2>Ons gezin</h2><p style="margin:0"><b>${esc(HH.name)}</b><br><span class="hint">Ingelogd als ${esc(ME?.email)}</span></p><p style="margin:0">Gezinscode om iemand toe te voegen: <b style="font:600 22px Fredoka,sans-serif;letter-spacing:.06em">${esc(HH.invite_code)}</b></p><button class="soft" data-act="logout" type="button" style="align-self:flex-start">Uitloggen</button></section>`:''}
+ if(instSub&&!(instSub==='pot'&&!magGeld()))return`<div class="grid inst"><a class="iback" href="#instellingen"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>Instellingen</a>${instDeel(instSub)}</div>`;
+ const me=ik(),a=afvalA(),f=magGeld()?fin():null,n=excGepland(),pushTxt=pushKan()?(pushOn?'Aan':'Uit'):'Niet op dit toestel';
+ const grp=(t,rows)=>rows.trim()?`<h2 class="igrp">${t}</h2><section class="card ilist">${rows}</section>`:'';
+ return`<div class="grid inst">
+ <section class="card ilist"><a class="irow ime" href="#instellingen/ik">${me?minis([me]):iic('hart')}<span class="grow"><b>${me?esc(me):'Wie ben jij?'}</b><span class="hint">${SB&&ME?.email?esc(ME.email)+' · ':''}dit toestel</span></span>${ichev}</a></section>
+ ${grp('Dit toestel',`${SB||pushKan()?irow('meldingen',iic('bel'),'Meldingen',pushTxt):''}
+  ${me&&!isFridge()?isw('data-deel',deelAan(),iic('pin'),'Afstand delen',`± 1 km, met ${ander(me)}`):''}
+  ${isw('data-fridge',isFridge(),iic('kast'),'Dit is de koelkast','')}`)}
+ ${grp('Ons gezin',`${irow('mj',minis(['Millie','Jerom']),'Millie en Jerom','',S.mjMode==='week'?'Week om week':'Om het andere weekend')}
+  ${irow('mb',minis(['Maybelle']),'Maybelle','','Vaste regeling')}
+  <button type="button" class="irow" data-act="naarexc">${iic('wissel')}<span class="grow">Uitzonderingen</span><span class="iv">${n?n+' gepland':'Geen gepland'}</span>${ichev}</button>
+  ${irow('samen',iic('hart'),'Samen sinds',S.couple?.start?kortDatum(S.couple.start):'')}`)}
+ ${grp('Ons huis',`${irow('afval',iic('afval'),'Afvalophaling',[a.straat,a.nr].filter(Boolean).join(' ')||'Adres invullen')}
+  ${irow('winkels',iic('kar'),'Winkels',`${WINKELS.length} winkels`)}`)}
+ ${f?grp('Geld · enkel voor jullie twee',irow('pot',iic('pot'),'Onze pot','',`${+f.inleg.Koen===+f.inleg.Saartje?eur0(f.inleg.Koen)+' elk per maand':eur0(f.inleg.Koen)+' + '+eur0(f.inleg.Saartje)+' per maand'} · ${f.vast.length} vaste ${f.vast.length===1?'kost':'kosten'}`)):''}
+ ${HH?grp('Account',`<div class="irow">${iic('code')}<span class="grow">Gezinscode<b class="icode">${esc(HH.invite_code)}</b></span><button type="button" class="soft ikl" data-act="copycode">${codeCopied?'Gekopieerd':'Kopieer'}</button></div>
+  <button type="button" class="irow" data-act="logout">${iic('uit')}<span class="grow">Uitloggen<span class="hint">${esc(ME?.email||'')}</span></span></button>`):''}
  </div>`}
+function instDeel(s){
+ if(s==='ik')return`<section class="card"><h2>Wie ben jij?</h2><label class="hint" for="iksel">Op dit toestel${SB&&ME?` (${esc(ME.email||'')})`:''}</label><select id="iksel" data-iksel><option value=""${ik()?'':' selected'}>Nog niet gekozen</option><option${ik()==='Koen'?' selected':''}>Koen</option><option${ik()==='Saartje'?' selected':''}>Saartje</option></select><p class="hint" style="margin:0">Je humeur en je berichtjes gaan altijd van wie er ingelogd is.</p></section>`;
+ if(s==='meldingen')return`<section class="card"><h2>Meldingen</h2><div class="ilist2">
+  ${pushKan()?isw('data-push',pushOn,iic('bel'),'Op deze gsm','Berichtjes, humeur, foto’s'):''}
+  ${isw('data-afval="meld"',S.afval?.meld!==false,iic('afval'),'Afval buitenzetten','De avond ervoor, tussen 17 en 18u · voor het hele gezin')}</div>
+  ${!pushKan()&&SB?'<p class="hint" style="margin:0">Meldingen op deze gsm? Installeer de hub als app en open hem van daaruit.</p>':''}
+  ${pushKan()&&pushOn?`<button type="button" class="soft" data-act="pushtest" style="align-self:flex-start">Stuur een testmelding</button>${pushTest?`<p class="hint" role="status" style="margin:0">${esc(pushTest)}</p>`:''}`:''}${pushErr?`<p class="hint warn" role="alert" style="margin:0">${esc(pushErr)}</p>`:''}</section>`;
+ if(s==='samen')return`<section class="card"><h2>Samen sinds</h2><label class="hint" for="couplestart">Begin van jullie relatie</label><input type="date" id="couplestart" data-couplestart max="${TODAY}" value="${esc(S.couple?.start||'')}"><p class="hint" style="margin:0">Voor de dagen samen in de Liefjes-kaart en de fotolijst.</p></section>`;
+ if(s==='mj')return`<section class="card"><h2>Millie en Jerom</h2>
+  <label class="hint" for="mjmode">Regeling</label><select id="mjmode" data-mjmode><option value="weekend"${S.mjMode==='weekend'?' selected':''}>Om het andere weekend (vr–zo)</option><option value="week"${S.mjMode==='week'?' selected':''}>Week om week, wissel op zondag</option></select>
+  ${S.mjMode==='weekend'?`<label class="hint" for="weekfrom">Week om week vanaf</label><input type="date" id="weekfrom" data-weekfrom value="${esc(S.weekFrom||'')}">`:''}
+  ${S.mjMode==='week'?`<label class="chk"><input type="checkbox" data-mj${ruleHere('Millie',TODAY)?' checked':''}><span>Deze week thuis</span></label>`:`<label class="chk"><input type="checkbox" data-mjw${ruleHere('Millie',FRI)?' checked':''}><span>${DOW>=5||DOW===0?'Dit':'Komend'} weekend thuis</span></label>`}</section>`;
+ if(s==='mb')return`<section class="card"><h2>Maybelle</h2><ul class="list mbreg">
+  <li><b>Zo 18u, ma, di</b><span>thuis</span></li><li><b>Woensdag</b><span>na een weekend thuis: na school naar papa, anders thuis tot 18u</span></li><li><b>Donderdag</b><span>bij papa</span></li><li><b>Weekend</b><span>om het andere weekend thuis, vanaf vr 15u</span></li></ul>
+  <label class="chk"><input type="checkbox" data-mb${ruleHere('Maybelle',FRI)?' checked':''}><span>${DOW>=5||DOW===0?'Dit':'Komend'} weekend thuis</span></label></section>`;
+ if(s==='afval')return afvalInst();
+ if(s==='winkels')return`<section class="card"><h2>Winkels</h2><p class="hint" style="margin:0">Zoek op de site van je winkel naar <b>melk</b> en plak dat adres hier. Leeg = zoeken via Google.</p>
+  ${WINKELS.map(w=>`<label class="hint">${esc(w)}<input type="url" inputmode="url" data-zoeklink="${esc(w)}" value="${esc(S.zoeklinks?.[w]||'')}" placeholder="${esc(ZOEK0[w]||'Google op '+DOMEIN[w])}"></label>`).join('')}
+  ${Object.values(S.prijzen||{}).some(x=>Object.keys(x).length)?`<p class="hint" style="margin:0">Gekende prijzen: ${WINKELS.map(w=>`${esc(w)} ${Object.keys(S.prijzen?.[w]||{}).length}`).join(' · ')}</p><button type="button" class="ghost" data-delprijzen="1" aria-label="Alle bewaarde prijzen verwijderen" style="align-self:flex-start">Alle prijzen wissen</button>`:''}</section>`;
+ if(s==='pot')return finInst();
+ return''}
 function vRegels(){
  const bg=['var(--pinkSoft)','var(--yellow)','var(--mint)','var(--lav)','var(--peach)'];
  return `<section class="card" style="background:transparent;padding:0"><h2>Onze afspraken</h2>
@@ -1970,6 +2023,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   if(nu.length)w.nietMee[i]=nu;else delete w.nietMee[i];
   if(countOn(dayOf(plan,i))===0){delete w.nietMee[i];if(!w.weg||typeof w.weg!=='object')w.weg={};w.weg[i]=true}render();return}
  if(d.weg!=null){const w=wk(),i=+d.weg;if(!(i>=0&&i<7))return;if(!w.weg||typeof w.weg!=='object')w.weg={};if(w.weg[i])delete w.weg[i];else w.weg[i]=true;render();return}
+ if(d.act==='copycode'){const c=HH?.invite_code||'';navigator.clipboard?.writeText(c).then(()=>{codeCopied=true;render();setTimeout(()=>{codeCopied=false;if(view()==='instellingen')render()},2500)}).catch(()=>{});return}
+ if(d.act==='naarexc'){agSub='wissels';location.hash='agenda/wissels';setTimeout(()=>$('#uitz')?.scrollIntoView({block:'start'}),60);return}
+ if(d.act==='excnieuw'){excForm=!excForm;render();if(excForm)setTimeout(()=>$('#exc-Millie')?.focus(),30);return}
  if(d.excopen){excOpen[d.excopen]=!excOpen[d.excopen];render();return}
  if(d.agcal){agOff=Math.max(-12,Math.min(24,agOff+(+d.agcal||0)));const f=new Date(now.getFullYear(),now.getMonth()+agOff,1);agSel=agOff===0?TODAY:ymd(f);render();return}
  if(d.agday){if(/^\d{4}-\d{2}-\d{2}$/.test(d.agday)){agSel=d.agday;render()}return}
@@ -2165,7 +2221,7 @@ document.addEventListener('submit',e=>{const f=e.target,k=f.dataset.form;if(!k)r
  else if(k==='pack'){const v=val('pack-'+f.dataset.kid);if(!v)return;S.pack.push({who:f.dataset.kid,it:v,done:false})}
  else if(k==='note'){const v=val('note');if(!v)return;S.notes.unshift({d:ymd(new Date()),t:v})}
  else if(k==='rule'){const v=val('rulet');if(!v)return;S.rules.push({ic:f.querySelector('input[name=ruleic]:checked')?.value||'hart',t:v})}
- else if(k==='exc'){const who=KIDS.filter(x=>$('#exc-'+x.n)?.checked).map(x=>x.n);if(!who.length)return;let a=val('excf'),b=val('exct');if(!a&&!b)return;a=a||b;b=b||a;if(b<a)[a,b]=[b,a];S.exc.push({id:'x'+newId(),who,from:a,to:b,here:val('exch')==='1'})}
+ else if(k==='exc'){const who=KIDS.filter(x=>$('#exc-'+x.n)?.checked).map(x=>x.n);if(!who.length)return;let a=val('excf'),b=val('exct');if(!a&&!b)return;excForm=false;a=a||b;b=b||a;if(b<a)[a,b]=[b,a];S.exc.push({id:'x'+newId(),who,from:a,to:b,here:val('exch')==='1'})}
  render();const again=f.querySelector('input:not([type=date]):not([type=time]),textarea');if(again&&again.id&&k!=='talk'){const el=$('#'+CSS.escape(again.id));el?.focus()}});
 
 const sky=(id,a,b)=>`<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="1600" height="900" fill="url(#${id})"/>`;
