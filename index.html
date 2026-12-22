@@ -1277,7 +1277,7 @@ function kinderenHTML(){const stOp=k=>studieL().filter(x=>x.who.includes(k)&&(x.
  <label class="hint">Wat<input id="hwt" placeholder="bv. Tafels van 7 oefenen" required></label>
  <label class="hint">Tegen wanneer<input type="date" id="hwd" value="${ymd(addDays(now,1))}"></label>
  <div class="row" style="align-self:end;gap:8px"><button type="submit">Huiswerk toevoegen</button><button type="button" class="ghost" data-kidform="">Sluiten</button></div></form>`:''}`
- :k.n in SCHOOL?`<p class="hint" style="margin:0">Huiswerk komt er vanaf ${esc(nice(parse(SCHOOL[k.n])))} ${SCHOOL[k.n].slice(0,4)} bij.</p>`:''}
+ :k.n in SCHOOL?`<p class="hint" style="margin:0">Huiswerk komt er vanaf september ${SCHOOL[k.n].slice(0,4)} bij, als ${k.n} naar het eerste leerjaar gaat.</p>`:`<p class="hint" style="margin:0">Vul bij Verjaardagen de verjaardag van ${k.n} in (met het jaar), dan komt Huiswerk er vanzelf bij vanaf het eerste leerjaar.</p>`}
  </div>`}).join('')}
  <p class="hint" style="margin:0">Hobby's en studiedagen staan ook in het maandoverzicht en op het Overzicht.</p></section>`}
 let bdOpen=false;
@@ -1380,8 +1380,13 @@ function ideasHTML(){const L=IDEAS.filter(([c])=>ideaCat==='alle'||c===ideaCat).
 
 // ---------- Huiswerk ----------
 // Maybelle gaat naar het eerste leerjaar vanaf 1 september 2027; dan komt zij er ook bij.
-const SCHOOL={Millie:'',Maybelle:'2027-09-01'};
-const hwKids=()=>KIDS.filter(k=>k.n in SCHOOL&&TODAY>=SCHOOL[k.n]);
+// Huiswerk vanaf het eerste leerjaar (Koen, 22 december 2026): in Vlaanderen op 1 september van het jaar waarin het kind 6 wordt.
+// Staat de verjaardag van het kind (met jaar) bij Verjaardagen, dan rekent de app het zelf uit; anders de vaste datum hieronder (Millie zit al op school).
+const SCHOOL0={Millie:'',Maybelle:'2027-09-01'};
+const bdVan=n=>{const m=n.toLowerCase();return bdL().find(x=>{const v=x.n.trim().toLowerCase();return(v===m||v===m+'e'||v.startsWith(m+' '))&&x.y>1990})};
+const schoolVan=n=>{const b=bdVan(n);if(b)return`${b.y+6}-09-01`;return n in SCHOOL0?SCHOOL0[n]:null};
+const SCHOOL=new Proxy({},{has:(_,n)=>schoolVan(n)!=null,get:(_,n)=>schoolVan(n)});
+const hwKids=()=>KIDS.filter(k=>{const d=schoolVan(k.n);return d!=null&&TODAY>=d});
 const hwList=()=>Array.isArray(S.homework)?S.homework:[];
 const dueTxt=ds=>{if(!ds)return'';const n=dd(ds,TODAY);return n<0?`was voor ${nice(parse(ds))}`:n===0?'voor vandaag':n===1?'voor morgen':`voor ${nice(parse(ds))}`};
 function hwRow(h){const n=h.due?dd(h.due,TODAY):9;return`<label class="chk${h.done?' done':''}"><input type="checkbox" data-hw="${esc(h.id)}"${h.done?' checked':''}><span class="mini" style="background:${col(h.who)};color:${fg(h.who)}" aria-hidden="true">${esc(ini(h.who||'?'))}</span><span class="grow"><b>${esc(h.t)}</b><br><span class="hint${!h.done&&n<=1?' soon':''}">${esc(h.who)} · ${esc(dueTxt(h.due))}</span></span><button class="icon" type="button" data-delhw="${esc(h.id)}" aria-label="${esc(h.t)} verwijderen">×</button></label>`}
