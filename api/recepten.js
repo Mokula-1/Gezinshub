@@ -73,6 +73,12 @@ function receptHtml(html){
  const ing=[...stuk.matchAll(/<li[^>]*>([\s\S]*?)<\/li>/gi)].map(m=>tekst(m[1])).filter(s=>s&&s.length<120);if(!ing.length)return null;
  const kop=tekst(na.slice(0,i)),pers=(kop.match(/(\d+)\s*(?:personen|pers\.?|porties)/i)||[])[1],min=(kop.match(/(\d+)\s*min/i)||[])[1];
  return{name:n,recipeIngredient:ing,image:meta('image'),recipeYield:pers||'4',totalTime:min?`PT${min}M`:''}}
+// Bereiding overnemen mag enkel bij sites die bewaren voor eigen gebruik uitdrukkelijk toelaten (Leuke Recepten, Eef Kookt Zo; op vraag van Koen,
+// 26 december 2026). Voor alle andere sites blijft het bij de link naar de bron.
+const BEREIDING_MAG=/(^|\.)(leukerecepten\.nl|eefkooktzo\.nl)$/i;
+function stappen(x){const uit=[],st=[x];let n=0;while(st.length&&n++<500){const v=st.shift();if(!v)continue;if(typeof v==='string'){const t=tekst(v).trim();if(t)uit.push(t);continue}
+ if(Array.isArray(v)){st.unshift(...v);continue}if(typeof v==='object'){if(v.itemListElement){if(v.name&&lijst(v['@type']).includes('HowToSection'))uit.push(tekst(v.name).trim()+':');st.unshift(...lijst(v.itemListElement))}else if(v.text)uit.push(tekst(v.text).trim());else if(v.name)uit.push(tekst(v.name).trim())}}
+ return uit.filter(Boolean).map((t,i)=>t.replace(/\s+/g,' ')).join('\n').slice(0,6000)}
 async function recept(adres){
  let h='';try{h=new URL(adres).hostname}catch(e){}if(!await beurt(h,25000))throw new Fout('traag',503);
  const {url,t}=await haal(adres),x=receptUit(t)||receptHtml(t);if(!x)throw new Fout('geen-recept',422);
@@ -80,8 +86,8 @@ async function recept(adres){
  const foto=lijst(x.image).map(f=>typeof f==='string'?f:f?.url).find(f=>/^https:\/\//.test(f||''))||'';
  const aantal=(lijst(x.recipeYield).map(String).join(' ').match(/\d+/g)||[]).map(Number).find(q=>q>0&&q<=20)||4;
  let a=minuten(x.prepTime),w=minuten(x.cookTime);const tot=minuten(x.totalTime);if(!a&&!w)a=tot;else if(!a){a=w;w=0}
- const schoon=url.split(/[?#]/)[0];
- return{id:sleutel(schoon),n,url:schoon,img:foto,s:aantal,a:Math.min(240,a)||20,w:Math.min(600,w),i,soort:lijst(x.recipeCategory).map(tekst).join(', '),kw:tekst(lijst(x.keywords).join(', '))}}
+ const schoon=url.split(/[?#]/)[0];let p='';try{if(BEREIDING_MAG.test(new URL(schoon).hostname))p=stappen(x.recipeInstructions)}catch(e){}
+ return{id:sleutel(schoon),n,url:schoon,img:foto,p,s:aantal,a:Math.min(240,a)||20,w:Math.min(600,w),i,soort:lijst(x.recipeCategory).map(tekst).join(', '),kw:tekst(lijst(x.keywords).join(', '))}}
 
 let namen=null,namenOp=0;
 async function alle(){
@@ -151,4 +157,4 @@ module.exports=async(req,res)=>{
   if(q.has('url'))return stuur(200,{item:await recept(q.get('url'))});
   stuur(400,{fout:'vraag'});
  }catch(e){if(!(e instanceof Fout))console.error(e);stuur(e.status||502,{fout:e instanceof Fout?e.message:'bron'})}};
-module.exports.test={zoekSites,receptHtml,beurt,bronnen,regel,recept,week,alle,haal,lid};
+module.exports.test={stappen,BEREIDING_MAG,zoekSites,receptHtml,beurt,bronnen,regel,recept,week,alle,haal,lid};

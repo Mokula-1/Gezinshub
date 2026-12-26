@@ -152,6 +152,8 @@ summary{gap:10px}summary small{display:block;color:var(--soft);font-weight:600;f
 .bar{height:10px;border-radius:99px;background:var(--sub);overflow:hidden}.bar i{display:block;height:100%;background:var(--sun)}
 .tips{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(210px,100%),1fr));gap:12px}.tip{padding:0;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:22px;overflow:hidden;text-align:left;line-height:1.25}.tip img{display:block;width:100%;height:130px;object-fit:cover;background:var(--pinkSoft)}.tip span{padding:10px 14px 12px}.tip small,.hit small{display:block;color:var(--soft);font-weight:600;font-size:13px;margin-top:2px}
 .hit{width:100%;background:var(--bg);color:var(--ink);justify-content:flex-start;text-align:left;padding:8px 14px;line-height:1.25}.foto{width:100%;max-height:260px;object-fit:cover;border-radius:20px;background:var(--pinkSoft)}.put{justify-content:space-between;background:var(--bg);color:var(--ink);border:2px solid var(--line);width:100%;text-align:left;padding:8px 14px;line-height:1.25}.put .hint{text-align:right}.put.on{background:var(--pinkSoft);border-color:var(--pink)}
+.bereid{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:8px;line-height:1.45}
+.bereid .bkop{list-style:none;margin-left:-22px;font-weight:800}
 .gerl{display:flex;flex-direction:column;gap:6px}
 .gerr{display:flex;align-items:center;gap:10px;background:var(--sub);border-radius:14px;padding:6px 6px 6px 12px}
 .gerr .grow{min-width:0;font-weight:700;overflow:hidden;text-overflow:ellipsis}
@@ -1066,7 +1068,7 @@ const bron=u=>safe(u)?`<a href="${esc(u)}" target="_blank" rel="noopener norefer
 const FOUT={login:'Log opnieuw in en probeer het opnieuw.','mag-niet':'Deze website laat het ophalen van recepten niet toe. Je kunt het recept zelf invullen.','geen-recept':'Op deze pagina staat geen herkenbaar recept met ingrediënten. Je kunt het zelf invullen.',adres:'Dat is geen geldige link. Kopieer het volledige adres, met https:// vooraan.',traag:'De website reageert te traag. Probeer het later opnieuw.',bron:'De receptenwebsite is momenteel niet bereikbaar. Probeer het later opnieuw.'};
 const foutTekst=e=>FOUT[e.message]||FOUT.bron;
 async function api(q){if(!SB)throw Error('login');const{data}=await SB.auth.getSession(),r=await fetch('api/recepten?'+q,{headers:{authorization:'Bearer '+(data.session?.access_token||'')}}),j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.fout||'bron');return j}
-const tipRec=t=>({id:t.id,n:t.n,a:t.a,w:t.w,i:parseIng(t.i.join('\n'),Math.max(1,t.s)),p:'',v:'',fz:vriesbaar(t.n),live:true,url:t.url,img:t.img});
+const tipRec=t=>({id:t.id,n:t.n,a:t.a,w:t.w,i:parseIng(t.i.join('\n'),Math.max(1,t.s)),p:typeof t.p==='string'?t.p.slice(0,6000):'',v:'',fz:vriesbaar(t.n),live:true,url:t.url,img:t.img});
 async function loadTips(ronde){const m=plan;if(idee.busy)return;idee.busy=m;render();
  try{const{items}=await api(`week=${m}&ronde=${ronde%20}`);S.tips[m]={r:ronde%20,l:items.map(({id,n,url,img,s,a,w,i})=>({id,n,url,img,s,a,w,i}))};delete idee.fail[m]}catch(e){idee.fail[m]=foutTekst(e)}
  idee.busy='';safeRender()}
@@ -1162,6 +1164,7 @@ function vIdee(){
    <p class="hint" style="margin:0">${op.length&&!idee.pers?`Op het menu: ${op.map(([d,i])=>`${d.toLowerCase()} ${parse(dayOf(plan,i)).getDate()} · ${countOn(dayOf(plan,i))} aan tafel`).join(', ')}.`:op.length?`Op het menu voor ${opN} ${opN===1?'persoon':'personen'} · <button type="button" class="linkish" data-act="ipersmenu">volg het menu</button>`:'Zet je het op het menu, dan volgt dit wie er die dag aan tafel zit.'}</p>
    ${ingList({r,por:n,fresh:n})}`})()}
   <p class="hint" style="margin:0">${idee.s?`Het originele recept is voor ${+idee.s} ${+idee.s===1?'persoon':'personen'}. `:''}De boodschappenlijst volgt wie er die dag aan tafel zit. Kijk de hoeveelheden na: soms leest de hub iets verkeerd.</p>
+  ${r.p?`<h3>Bereiding</h3><ol class="bereid">${String(r.p).split('\n').filter(l=>l.trim()).map(l=>/:$/.test(l)?`<li class="bkop">${esc(l)}</li>`:`<li>${esc(l)}</li>`).join('')}</ol>`:r.url?'<p class="hint" style="margin:0">De bereiding staat op de website van het recept.</p>':''}
   <div class="row">${own?'':'<button type="button" data-act="keepidee">Bewaar bij jullie recepten</button>'}<button type="button" class="ghost" data-act="editidee">Aanpassen</button></div></section>`}
  const t=S.tips[plan],f=idee.fail[plan];
  return`<section class="card s"><h2>Waar heb je zin in?</h2><form data-form="zoek" role="search"><label class="sr" for="zoek">Zoek een recept</label><input id="zoek" type="search" enterkeyhint="search" autocomplete="off" value="${esc(idee.q)}" placeholder="bv. klassieke lasagne, vol-au-vent met frietjes"></form><div id="hits" aria-live="polite" class="list">${hits()}</div></section>
