@@ -192,6 +192,15 @@ summary{gap:10px}summary small{display:block;color:var(--soft);font-weight:600;f
 .soon{color:var(--pinkInk);font-weight:800}
 .pbox{display:flex;flex-direction:column;gap:6px;background:var(--sub);border-radius:16px;padding:10px 12px;min-width:0}
 .pbox .soft{background:var(--pinkSoft);color:var(--pinkInk)}
+.bonr{display:grid;grid-template-columns:22px minmax(0,1fr) 46px 0 76px;gap:6px;align-items:center;min-width:0}
+.bonr>input[type=checkbox]{width:22px;height:22px;margin:0}
+.bonr>[data-bonq]{text-align:center;padding-left:4px;padding-right:4px}
+.bonr>[data-bonp]{text-align:right}
+.bonr .bonx{overflow:hidden;width:0}
+.bonh{margin:0}.bonh span:nth-child(3){text-align:center}.bonh span:last-child{text-align:right}
+@media (max-width:420px){.bonr{grid-template-columns:22px 46px auto 86px 1fr;row-gap:4px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+ .bonr>[data-bonn]{grid-column:2/-1}.bonr>[data-bonq]{grid-column:2}.bonr .bonx{width:auto;color:var(--soft);font-weight:700}.bonr>[data-bonp]{grid-column:4}
+ .bonh{display:none}}
 .bonp{display:flex;flex-direction:column;gap:8px;border-top:2px dashed var(--line);padding-top:10px;min-width:0}
 #ask{border:0;border-radius:24px;padding:22px;max-width:min(360px,calc(100vw - 32px));background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.25)}#ask::backdrop{background:rgba(40,10,25,.45)}
 .liefjes{grid-column:1/-1}.lbig{font:600 clamp(30px,6vw,44px)/1.05 Fredoka,sans-serif;color:var(--pinkInk)}
@@ -1210,13 +1219,22 @@ const SKIP=/totaal|subtot|btw|b\.t\.w|bancontact|payconiq|visa|maestro|mastercar
 function leesBon(text){const out=[];let winkel='',totaal=0;
  for(const raw of String(text).split('\n')){const l=raw.replace(/[|]/g,' ').replace(/\s+/g,' ').trim();if(/sub/i.test(l)||!/(^|\s)(totaal|te betalen|total)\b/i.test(l))continue;const m=l.match(/(\d{1,4})[.,](\d{2})\s*[A-Z€*]{0,2}$/);if(m){const v=+(m[1]+'.'+m[2]);if(v>totaal&&v<5000)totaal=v}}
  if(/colruyt|okay|bio-?planet/i.test(text))winkel='Colruyt';else if(/lidl/i.test(text))winkel='Lidl';else if(/aldi/i.test(text))winkel='Aldi';else if(/albert\s*heijn|\bah\b/i.test(text))winkel='Albert Heijn';else if(/jumbo/i.test(text))winkel='Jumbo';
- for(const raw of String(text).split('\n')){const l=raw.replace(/[|]/g,' ').replace(/\s+/g,' ').trim();if(l.length<4||SKIP.test(l))continue;
+ // Aantallen (26 december 2026, op vraag van Koen): "KWARK 3 x 1,29 3,87", "KWARK 1,29 x 3 3,87", een losse regel "3 x 1,29" boven of onder het product,
+ // en bij Albert Heijn/Jumbo het aantal vooraan ("3 KWARK 1,29 3,87"). We bewaren de prijs per stuk; q = aantal.
+ const num=t=>+String(t).replace(',','.'),bijna=(a,b)=>Math.abs(a-b)<0.03,AHf=/Albert Heijn|Jumbo/.test(winkel);let wacht=null;
+ for(const raw of String(text).split('\n')){const l=raw.replace(/[|]/g,' ').replace(/\s+/g,' ').trim();if(l.length<3||SKIP.test(l))continue;
+  const ql=l.match(/^(\d{1,2})\s*(?:st(?:uks?)?\.?)?\s*[xX*]\s*€?\s*(\d{1,4}[.,]\d{2})(?:\s+€?\s*\d{1,4}[.,]\d{2})?\s*[A-Z€*]{0,2}$/)||l.match(/^€?\s*(\d{1,4}[.,]\d{2})\s*[xX*]\s*(\d{1,2})(?:\s+€?\s*\d{1,4}[.,]\d{2})?\s*[A-Z€*]{0,2}$/);
+  if(ql){const omg=/^\d{1,2}\s*(?:st|\s|[xX*])/.test(l)&&!/^\d{1,4}[.,]\d{2}/.test(l),q=+(omg?ql[1]:ql[2]),u=num(omg?ql[2]:ql[1]);if(q>1&&q<=50&&u>0){const v=out[out.length-1];if(v&&v.q===1&&(bijna(v.p,q*u)||bijna(v.p,u))){v.q=q;v.p=u}else wacht={q,u}}continue}
   const m=l.match(/^(.*?)[\s€]+(-?\d{1,4})[.,](\d{2})\s*[A-Z€*]{0,2}$/);if(!m)continue;
-  const naam=m[1].replace(/\s+\d+([.,]\d+)?\s*(kg|g)\s*x\s*[\d.,]+\s*(€?\/\s*kg)?$/i,'').trim(),p=+(m[2]+'.'+m[3]);
-  const qx=naam.match(/^(\d+)\s*[xX*]\s*(\d+[.,]\d{2})$/);
-  if(qx&&out.length){out[out.length-1].p=+qx[2].replace(',','.');continue}
-  if(!/[a-z]{3}/i.test(naam)||p<=0||p>500)continue;
-  out.push({n:naam.replace(/^\d+\s+(?=[a-z])/i,'').slice(0,60),p,on:true})}
+  let naam=m[1].replace(/\s+\d+([.,]\d+)?\s*(kg|g)\s*x\s*[\d.,]+\s*(€?\/\s*kg)?$/i,'').trim(),p=+(m[2]+'.'+m[3]),q=1,u=0,x;
+  if(x=naam.match(/^(.*?)\s+(\d{1,2})\s*(?:st(?:uks?)?\.?)?\s*[xX*]\s*€?\s*(\d{1,4}[.,]\d{2})$/)){naam=x[1];q=+x[2];u=num(x[3])}
+  else if(x=naam.match(/^(.*?)\s+€?\s*(\d{1,4}[.,]\d{2})\s*[xX*]\s*(\d{1,2})$/)){naam=x[1];u=num(x[2]);q=+x[3]}
+  else{const n0=naam;if(AHf&&(x=naam.match(/^(\d{1,2})\s+(?=\S*[a-z]{2})(.*)$/i))&&+x[1]>=1&&+x[1]<=30){q=+x[1];naam=x[2]}
+   if(x=naam.match(/^(.*?)\s+€?\s*(\d{1,4}[.,]\d{2})$/)){naam=x[1];u=num(x[2]);if(q===1&&u>0){const r=Math.round(p/u);if(r>1&&r<=50&&bijna(r*u,p))q=r}}
+   if(q>1&&!(u&&bijna(q*u,p))){q=1;u=0;naam=n0}}
+  if(wacht&&q===1&&bijna(wacht.q*wacht.u,p)){q=wacht.q;u=wacht.u}wacht=null;
+  if(!u||!(q>1))u=q>1?p/q:p;if(!/[a-z]{3}/i.test(naam)||p<=0||p>500)continue;
+  out.push({n:naam.replace(/^\d+\s+(?=[a-z])/i,'').slice(0,60),p:Math.round(u*100)/100,q:q>1&&q<=50?q:1,on:true})}
  return{winkel,totaal,lijnen:out.slice(0,80)}}
 async function scanBon(file){if(!file)return;bon={busy:true,pct:0,winkel:S.store,lijnen:[],err:''};render();
  try{const T=await loadTess();const img=await new Promise((ok,no)=>{const i=new Image(),u=URL.createObjectURL(file);i.onload=()=>{ok(i);URL.revokeObjectURL(u)};i.onerror=()=>no(new Error('foto'));i.src=u});
@@ -1228,9 +1246,10 @@ function bonHTML(){if(!bon)return'';if(bon.busy)return`<div class="bonp"><p styl
  return`<div class="bonp"><b>Gelezen van het kasticket</b>
  <label class="hint">Winkel<select id="bonw">${WINKELS.map(w=>`<option${w===bon.winkel?' selected':''}>${esc(w)}</option>`).join('')}</select></label>
  ${bon.err?`<p class="hint warn" role="alert" style="margin:0">${esc(bon.err)}</p>`:''}
- ${bon.lijnen.map((x,j)=>`<div class="row" style="flex-wrap:nowrap;gap:6px"><input type="checkbox" data-bonon="${j}"${x.on?' checked':''} aria-label="${esc(x.n)} bewaren" style="width:22px;height:22px;flex:none"><input data-bonn="${j}" value="${esc(x.n)}" aria-label="Product" style="flex:1 1 auto;min-width:0"><input data-bonp="${j}" value="${x.p.toFixed(2).replace('.',',')}" inputmode="decimal" aria-label="Prijs" style="flex:0 0 76px;text-align:right"></div>`).join('')}
- <p class="hint" style="margin:0">Controleer de namen en prijzen en vink uit wat niet klopt. De foto wordt niet bewaard.</p>
- ${magGeld()?(()=>{const som=Math.round(bon.lijnen.reduce((t,x)=>t+x.p,0)*100)/100,tt=bon.totaal||som,aan=(()=>{try{return localStorage.getItem('gezinshub-bonpot')!=='uit'}catch(e){return true}})();
+ ${bon.lijnen.length?`<div class="bonr bonh hint" aria-hidden="true"><span></span><span>Product</span><span>Aantal</span><span></span><span>Per stuk</span></div>`:''}
+ ${bon.lijnen.map((x,j)=>`<div class="bonr"><input type="checkbox" data-bonon="${j}"${x.on?' checked':''} aria-label="${esc(x.n)} bewaren"><input data-bonn="${j}" value="${esc(x.n)}" aria-label="Product"><input data-bonq="${j}" value="${x.q||1}" inputmode="numeric" aria-label="Aantal van ${esc(x.n)}"><span class="bonx" aria-hidden="true">×</span><input data-bonp="${j}" value="${x.p.toFixed(2).replace('.',',')}" inputmode="decimal" aria-label="Prijs per stuk van ${esc(x.n)}"></div>`).join('')}
+ <p class="hint" style="margin:0">Controleer naam, aantal en prijs per stuk en vink uit wat niet klopt. De foto wordt niet bewaard.</p>
+ ${magGeld()?(()=>{const som=Math.round(bon.lijnen.reduce((t,x)=>t+(x.on?x.p*(x.q||1):0),0)*100)/100,tt=bon.totaal||som,aan=(()=>{try{return localStorage.getItem('gezinshub-bonpot')!=='uit'}catch(e){return true}})();
   return`<div class="row" style="align-items:end;gap:8px"><label class="hint" style="flex:0 0 130px">Totaal van het ticket (€)<input id="bontot" inputmode="decimal" value="${tt?tt.toFixed(2).replace('.',','):''}" style="text-align:right"></label><span class="hint" style="flex:1 1 140px">${bon.totaal?'Gelezen bij "Totaal".':'Som van de regels: controleer dit met het ticket.'}</span></div>
   <label class="chk"><input type="checkbox" id="bonpot"${aan?' checked':''}><span>Betaald met de gezamenlijke rekening: van onze pot aftrekken</span></label>`})():''}
  <div class="row">${bon.lijnen.length||bon.totaal?`<button type="button" data-act="bonsave">Bewaren</button>`:''}<button type="button" class="ghost" data-act="boncancel">Annuleren</button></div></div>`}
@@ -2171,7 +2190,8 @@ function onChange(e){const t=e.target,d=t.dataset;
  else if(d.hw){const h=hwList().find(x=>x.id===d.hw);if(!h)return;h.done=t.checked?TODAY:''}
  else if('regen' in d)uitRegen=t.checked;
  else if('bonfile' in d){const f=t.files?.[0];t.value='';scanBon(f);return}
- else if('bonon' in d||'bonn' in d||'bonp' in d){return}
+ else if('bonon' in d||'bonn' in d||'bonp' in d||'bonq' in d){const x=bon?.lijnen[+(d.bonon??d.bonn??d.bonp??d.bonq)];if(!x)return;
+  if('bonon' in d)x.on=t.checked;else if('bonn' in d)x.n=t.value.slice(0,60);else if('bonp' in d){const v=parseFloat(t.value.replace(',','.'));if(v>0&&v<500)x.p=v}else{const v=parseInt(t.value,10);x.q=v>=1&&v<=50?v:1;t.value=x.q}return}
  else if('zoeklink' in d){const v=t.value.trim(),w=d.zoeklink;if(!v){delete S.zoeklinks[w]}else if(safe(v)&&v.includes('{q}'))S.zoeklinks[w]=v;else if(safe(v)&&/melk/i.test(v))S.zoeklinks[w]=v.replace(/melk/i,'{q}');else{t.setCustomValidity('Plak het adres van een zoekpagina met het woord melk erin.');t.reportValidity();return}}
  else if('buyfile' in d){buyFile=t.files?.[0]||null;buyErr='';const sp=t.nextElementSibling;if(sp)sp.textContent=buyFile?(buyFile.name||'Foto gekozen'):'Mag ook later';return}
  else if('iksel' in d){setIk(t.value)}
