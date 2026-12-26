@@ -323,6 +323,7 @@ button,.btn{border-radius:14px}
 .igrp{font:700 13px Nunito,sans-serif;color:var(--soft);margin:14px 6px 2px;letter-spacing:.02em}
 .ilist{padding:0;gap:0;overflow:hidden}
 .ilist2{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.bklist .irow[aria-expanded=true] .ich{transform:rotate(90deg)}.bkv{padding:4px 12px 12px;gap:6px;border-top:1px solid var(--line)}.bkv li{display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:12px;background:var(--sub)}.bkv .grow{min-width:0;font-weight:700}.bkv .grow .hint{display:block;margin:0;font-weight:600}.bkv button{flex:none;min-height:40px;padding:0 12px;background:var(--card);color:var(--pinkInk);border:1.5px solid var(--line2)}
 .irow{display:flex;align-items:center;gap:12px;min-height:58px;padding:8px 16px;color:var(--ink);text-decoration:none;border:0;border-top:1px solid var(--line);background:none;width:100%;text-align:left;font:inherit;border-radius:0;box-shadow:none;cursor:pointer;margin:0}
 .irow:first-child{border-top:0}
 button.irow:hover,a.irow:hover{background:var(--sub)}
@@ -490,37 +491,58 @@ function merge3(b,l,r){
  return l}
 function absorb(rows,first){let changed=false;
  for(const r of rows){const k=r.key,t=Date.parse(r.updated_at)||0;if(!SYNC_KEYS.includes(k)||r.value==null||t<(stamp[k]||0))continue;
-  const j=J(r.value),b=inflight[k]===j?r.value:synced[k]===undefined?undefined:JSON.parse(synced[k]),m=first?r.value:merge3(b,S[k],r.value);
+  const j=J(r.value),b=inflight[k]===j?r.value:synced[k]===undefined?undefined:JSON.parse(synced[k]),m=(typeof first==='function'?first(k):first)?r.value:merge3(b,S[k],r.value);
   synced[k]=j;stamp[k]=t;if(J(m)!==J(S[k])){S[k]=m;changed=true}}
- return changed}
+ if(loaded)cacheLater();return changed}
 const dirty=()=>SYNC_KEYS.filter(k=>J(S[k])!==synced[k]);
 const later=ms=>{clearTimeout(pushT);pushT=setTimeout(push,ms)};
 // Pas opslaan als de echte gegevens binnen zijn, anders overschrijven de beginwaarden ze.
-const save=()=>{if(!SB){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}if(HH&&loaded)later(400)};
+const save=()=>{if(!SB){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}if(HH&&loaded){cacheLater();later(400)}};
+// Werken zonder internet: de laatste gegevens en wat nog niet verstuurd is, blijven op dit toestel (localStorage, per account).
+// synced (laatst bekende versie uit de databank) gaat mee, zodat merge3 later de wijzigingen van hier en van de ander samenvoegt.
+const CKEY='gezinshub-cache';let uitgelogd=false,offline=false,uitCache=false,kanaal=null,cacheT=null;
+function schrijfCache(){clearTimeout(cacheT);cacheT=null;if(!SB||!HH||!ME||!loaded||uitgelogd)return;
+ const base={},schoon=[];SYNC_KEYS.forEach(k=>{if(synced[k]===undefined)return;if(J(S[k])===synced[k])schoon.push(k);else base[k]=synced[k]});
+ try{localStorage.setItem(CKEY,JSON.stringify({v:1,t:Date.now(),hh:HH,me:{id:ME.id,email:ME.email||''},S,base,schoon,stamp}))}catch(e){}}
+const cacheLater=()=>{if(!cacheT)cacheT=setTimeout(schrijfCache,800)};
+function leesCache(){try{const c=JSON.parse(localStorage.getItem(CKEY)||'null');return c&&c.v===1&&c.hh?.id&&c.me?.id&&isO(c.S)?c:null}catch(e){return null}}
+function herstel(c){S=Object.assign(DEF(),c.S);synced={};stamp=Object.assign({},c.stamp||{});
+ (c.schoon||[]).forEach(k=>{if(SYNC_KEYS.includes(k))synced[k]=J(S[k])});Object.entries(c.base||{}).forEach(([k,v])=>{if(SYNC_KEYS.includes(k)&&typeof v==='string')synced[k]=v});uitCache=true}
+const geenNet=()=>offline||!navigator.onLine;
+function netStatus(){const el=$('#sync');if(!el)return;if(geenNet())status(dirty().length?'Geen internet · je wijzigingen gaan mee zodra er verbinding is':'Geen internet · laatst bewaarde gegevens');else if(/^Geen internet/.test(el.textContent))status('')}
+function uitloggen(){uitgelogd=true;clearTimeout(cacheT);try{localStorage.removeItem(CKEY)}catch(e){}SB?.auth.signOut().finally(()=>location.reload())}
 const rowsOf=()=>SB.from('hub_docs').select('key,value,updated_at').eq('household_id',HH.id);
 async function push(){
- if(busy)return later(400);const ks=dirty();if(!ks.length)return;busy=true;
+ if(geenNet()){netStatus();return}if(busy)return later(400);const ks=dirty();if(!ks.length)return;busy=true;
  try{
   const got=await rowsOf().in('key',ks);if(got.error)throw got.error;if(absorb(got.data))safeRender();
   const rows=ks.filter(k=>J(S[k])!==synced[k]).map(k=>({household_id:HH.id,key:k,value:S[k]??null,updated_by:ME.id}));
   if(rows.length){rows.forEach(r=>inflight[r.key]=J(r.value));
    const put=await SB.from('hub_docs').upsert(rows).select('key,updated_at');if(put.error)throw put.error;
    rows.forEach(r=>synced[r.key]=inflight[r.key]);put.data.forEach(r=>stamp[r.key]=Math.max(stamp[r.key]||0,Date.parse(r.updated_at)||0))}
-  status('');if(dirty().length)later(400)
- }catch(e){status('Opslaan mislukt. De app probeert het zo opnieuw…');later(5000)}finally{inflight={};busy=false}}
+  status('');cacheLater();if(dirty().length)later(400)
+ }catch(e){if(geenNet())netStatus();else{status('Opslaan mislukt. De app probeert het zo opnieuw…');later(5000)}}finally{inflight={};busy=false}}
 function safeRender(){if(memo.open&&memo.mode==='teken'&&strokes.length&&view()==='thuis'){pendingRender=true;return}const a=document.activeElement;if(a&&a.closest&&a.closest('#main')&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&!/checkbox|radio/.test(a.type)&&a.value){pendingRender=true;return}pendingRender=false;render()}
 document.addEventListener('focusout',()=>{if(pendingRender)setTimeout(()=>{if(pendingRender)safeRender()},300)});
 async function loadHub(){
- const {data,error}=await rowsOf();
- if(error){status('De gegevens konden niet geladen worden. De app probeert het zo opnieuw…');setTimeout(loadHub,5000);return}
- S=DEF();absorb(data,true);
+ let data=null,error=null;try{({data,error}=await binnen(rowsOf(),uitCache?10000:30000))}catch(e){error=e}
+ if(error){if(uitCache){offline=true;loaded=true;netStatus();setTimeout(weerOnline,15000);return}
+  status('De gegevens konden niet geladen worden. De app probeert het zo opnieuw…');setTimeout(loadHub,5000);return}
+ // Uit de cache: wat hier offline veranderde, wordt samengevoegd met de databank; anders neemt de databank het over.
+ if(uitCache)absorb(data,k=>synced[k]===undefined);else{S=DEF();absorb(data,true)}
  if(!data.some(r=>r.key==='weeks'))data.forEach(r=>{if((r.key==='menu'||r.key==='checked')&&r.value)S[r.key]=r.value});
- migrate();loaded=true;status('');render();
- SB.channel('hub-'+HH.id).on('postgres_changes',{event:'*',schema:'public',table:'hub_docs',filter:'household_id=eq.'+HH.id},p=>{
+ migrate();offline=false;loaded=true;status('');safeRender();schrijfCache();if(uitCache&&dirty().length)later(400);
+ if(!kanaal)kanaal=SB.channel('hub-'+HH.id).on('postgres_changes',{event:'*',schema:'public',table:'hub_docs',filter:'household_id=eq.'+HH.id},p=>{
   if(p.new?.key&&absorb([p.new]))safeRender()}).subscribe()}
+// Terug online: na een start zonder internet eerst alles ophalen en samenvoegen, dan versturen.
+let wachtNet=false;
+async function weerOnline(){netStatus();if(!navigator.onLine||wachtNet)return;
+ if(offline){wachtNet=true;let s=null;try{s=(await SB.auth.getSession()).data.session}catch(e){}wachtNet=false;
+  if(!s){setTimeout(weerOnline,15000);return}ME=s.user;await loadHub();return}
+ refresh();if(dirty().length)later(400)}
 // Een gsm die geslapen heeft, miste de live updates: haal ze op zodra de app terug in beeld komt.
-async function refresh(){if(!loaded||document.hidden)return;const {data,error}=await rowsOf();if(!error&&absorb(data))safeRender()}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ymd(new Date())!==TODAY){location.reload();return}if(!document.hidden)refresh();else if(loaded){clearTimeout(pushT);push()}});addEventListener('online',refresh);
+async function refresh(){if(!loaded||document.hidden||offline)return;const {data,error}=await rowsOf();if(!error&&absorb(data))safeRender()}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ymd(new Date())!==TODAY){location.reload();return}if(!document.hidden)refresh();else if(loaded){clearTimeout(pushT);schrijfCache();push()}});addEventListener('online',weerOnline);addEventListener('offline',netStatus);addEventListener('pagehide',()=>{if(cacheT)schrijfCache()});
 function authView(mode,msg){
  const A=$('#auth');A.hidden=false;$('#app').hidden=true;
  const badge=document.querySelector('.badge').innerHTML;
@@ -536,7 +558,7 @@ function authView(mode,msg){
  <button type="submit">${up?'Account maken':'Inloggen'}</button></form>
  ${msg?`<p class="err" role="alert">${esc(msg)}</p>`:''}
  <button class="ghost" type="button" data-auth-mode="${up?'login':'signup'}">${up?'Ik heb al een account':'Nog geen account? Maak er een aan'}</button>`}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-auth-mode],[data-auth-out]');if(!b)return;if(b.dataset.authMode)authView(b.dataset.authMode);else SB.auth.signOut().then(()=>location.reload())});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-auth-mode],[data-auth-out]');if(!b)return;if(b.dataset.authMode)authView(b.dataset.authMode);else uitloggen()});
 document.addEventListener('submit',async e=>{const f=e.target,m=f.dataset.auth;if(!m)return;e.preventDefault();const v=id=>(f.querySelector('#'+id)?.value||'').trim();const btn=f.querySelector('button');btn.disabled=true;
  try{
   if(m==='login'){const {error}=await SB.auth.signInWithPassword({email:v('email'),password:f.querySelector('#pw').value});if(error)throw error;return boot()}
@@ -544,14 +566,19 @@ document.addEventListener('submit',async e=>{const f=e.target,m=f.dataset.auth;i
   if(m==='create'){const {error}=await SB.rpc('create_household',{p_name:v('hhname')});if(error)throw error;return boot()}
   if(m==='join'){const {error}=await SB.rpc('join_household',{p_code:v('hhcode')});if(error)throw error;return boot()}
  }catch(err){authView(m==='create'||m==='join'?'household':m,err.message==='Invalid login credentials'?'E-mail of wachtwoord klopt niet.':(err.message||'Er is iets misgelopen.'))}finally{btn.disabled=false}});
+const binnen=(p,ms)=>Promise.race([p,new Promise((_,n)=>setTimeout(()=>n(new Error('te traag')),ms))]);
 async function boot(){
- const {data:{session}}=await SB.auth.getSession();
- if(!session)return authView('login');
+ const C=leesCache();if(C&&!navigator.onLine)return offStart(C);
+ let session=null,fout=null;try{const r=await binnen(SB.auth.getSession(),C?8000:30000);session=r.data.session;fout=r.error}catch(e){fout=e}
+ if(!session){if(C&&(fout||!navigator.onLine))return offStart(C);return authView('login')}
  ME=session.user;
- const {data,error}=await SB.from('household_members').select('household_id,households(id,name,invite_code)').eq('user_id',ME.id).limit(1);
- if(error)return authView('household','Je gezin kon niet geladen worden: '+error.message);
+ let data=null,error=null;try{({data,error}=await binnen(SB.from('household_members').select('household_id,households(id,name,invite_code)').eq('user_id',ME.id).limit(1),C?8000:30000))}catch(e){error=e}
+ if(error){if(C&&C.me.id===ME.id)return offStart(C);return authView('household','Je gezin kon niet geladen worden: '+(error.message||error))}
  if(!data.length)return authView('household');
- HH=data[0].households;$('#auth').hidden=true;$('#app').hidden=false;start({});await loadHub()}
+ HH=data[0].households;if(C&&C.me.id===ME.id&&C.hh.id===HH.id)herstel(C);else try{localStorage.removeItem(CKEY)}catch(e){}
+ $('#auth').hidden=true;$('#app').hidden=false;start({});await loadHub()}
+// Zonder internet (of de databank antwoordt niet): de laatst bewaarde gegevens van dit toestel tonen.
+function offStart(C){HH=C.hh;ME=C.me;herstel(C);offline=true;loaded=true;$('#auth').hidden=true;$('#app').hidden=false;start({});netStatus();setTimeout(weerOnline,3000)}
 const DAYMS=864e5,dd=(a,b)=>Math.round((parse(a)-parse(b))/DAYMS),mod2=n=>((n%2)+2)%2;
 // Maybelle: elke zondag om 18u terug naar ons. Is ze dat weekend (vr-zo) bij ons, dan gaat ze woensdagochtend naar school en naar papa;
 // is ze het weekend niet bij ons, dan blijft ze woensdag tot 18u. Donderdag altijd bij papa.
@@ -1959,8 +1986,8 @@ function excHTML(){const groepen=[['mb','Maybelle',['Maybelle']],['mj','Millie e
   ${oud?`<button type="button" class="ghost" data-delexcoud="${k}" aria-label="${oud} voorbije ${oud===1?'uitzondering':'uitzonderingen'} van ${esc(t)} verwijderen" style="align-self:flex-start">Voorbije wissen (${oud})</button>`:''}</div>`:''}</div>`}).join('')}</div>`}
 // Instellingen (23 december 2026, op vraag van Koen): één lijst zoals de instellingen van een gsm. Een tik opent een eigen scherm (#instellingen/<deel>).
 // Op de lijst enkel schakelaars, geen invulvakken. Uitzonderingen staan in Agenda › Wissels.
-let instSub='';const ISUBS=['ik','meldingen','samen','mj','mb','afval','winkels','pot'];
-const IIC={bel:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>',pin:'<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',kast:'<rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path d="M5 10h14M8.5 6v1.5M8.5 13v3"/>',wissel:'<path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5"/>',hart:'<path d="M12 20s-7.5-4.6-9.2-9.2A5 5 0 0 1 12 7.2a5 5 0 0 1 9.2 3.6C19.5 15.4 12 20 12 20z"/>',afval:'<path d="M4 7h16M10 11v6M14 11v6M5.5 7l1 13h11l1-13M9 7V4h6v3"/>',kar:'<circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/><path d="M3 4h2.5l2.2 11h10.6L20.5 8H7"/>',pot:'<path d="M5 11a7 6 0 0 1 14 0v3a7 6 0 0 1-14 0z"/><path d="M9 8.5h6M12 5v3"/>',code:'<rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',uit:'<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10"/>'};
+let instSub='';const ISUBS=['ik','meldingen','samen','mj','mb','afval','winkels','pot','backup'];
+const IIC={bel:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>',pin:'<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',kast:'<rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path d="M5 10h14M8.5 6v1.5M8.5 13v3"/>',wissel:'<path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5"/>',hart:'<path d="M12 20s-7.5-4.6-9.2-9.2A5 5 0 0 1 12 7.2a5 5 0 0 1 9.2 3.6C19.5 15.4 12 20 12 20z"/>',afval:'<path d="M4 7h16M10 11v6M14 11v6M5.5 7l1 13h11l1-13M9 7V4h6v3"/>',kar:'<circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/><path d="M3 4h2.5l2.2 11h10.6L20.5 8H7"/>',pot:'<path d="M5 11a7 6 0 0 1 14 0v3a7 6 0 0 1-14 0z"/><path d="M9 8.5h6M12 5v3"/>',code:'<rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',uit:'<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10"/>',kluis:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>'};
 const iic=k=>`<span class="iic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IIC[k]}</svg></span>`;
 const ichev='<svg class="ich" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
 const irow=(s,ic,t,v,sub)=>`<a class="irow" href="#instellingen/${s}">${ic}<span class="grow">${t}${sub?`<span class="hint">${esc(sub)}</span>`:''}</span>${v?`<span class="iv">${esc(v)}</span>`:''}${ichev}</a>`;
@@ -1969,7 +1996,7 @@ const minis=G=>`<span class="iic iav" aria-hidden="true">${G.map(n=>`<span class
 const excGepland=()=>excGroep(['Maybelle']).filter(e=>e.to>=TODAY).length+excGroep(['Millie','Jerom']).filter(e=>e.to>=TODAY).length;
 const kortDatum=d=>{const p=parse(d);return`${p.getDate()} ${['jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'][p.getMonth()]} ${p.getFullYear()}`};
 function vInst(){
- if(instSub&&!(instSub==='pot'&&!magGeld()))return`<div class="grid inst"><a class="iback" href="#instellingen"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>Instellingen</a>${instDeel(instSub)}</div>`;
+ if(instSub&&!((instSub==='pot'||instSub==='backup')&&!magGeld()))return`<div class="grid inst"><a class="iback" href="#instellingen"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>Instellingen</a>${instDeel(instSub)}</div>`;
  const me=ik(),a=afvalA(),f=magGeld()?fin():null,n=excGepland(),pushTxt=pushKan()?(pushOn?'Aan':'Uit'):'Niet op dit toestel';
  const grp=(t,rows)=>rows.trim()?`<h2 class="igrp">${t}</h2><section class="card ilist">${rows}</section>`:'';
  return`<div class="grid inst">
@@ -1985,6 +2012,7 @@ function vInst(){
   ${irow('winkels',iic('kar'),'Winkels',`${WINKELS.length} winkels`)}`)}
  ${f?grp('Geld · enkel voor jullie twee',irow('pot',iic('pot'),'Vaste kosten','',`${f.vast.length} ${f.vast.length===1?'kost':'kosten'} · ${eur0(f.vast.reduce((t,v)=>t+(+v.b||0),0))} per maand`)):''}
  ${HH?grp('Account',`<div class="irow">${iic('code')}<span class="grow">Gezinscode<b class="icode">${esc(HH.invite_code)}</b></span><button type="button" class="soft ikl" data-act="copycode">${codeCopied?'Gekopieerd':'Kopieer'}</button></div>
+  ${SB&&magGeld()?irow('backup',iic('kluis'),'Back-up','','Vorige versies, alles downloaden'):''}
   <button type="button" class="irow" data-act="logout">${iic('uit')}<span class="grow">Uitloggen<span class="hint">${esc(ME?.email||'')}</span></span></button>`):''}
  </div>`}
 function instDeel(s){
@@ -2007,7 +2035,44 @@ function instDeel(s){
   ${WINKELS.map(w=>`<label class="hint">${esc(w)}<input type="url" inputmode="url" data-zoeklink="${esc(w)}" value="${esc(S.zoeklinks?.[w]||'')}" placeholder="${esc(ZOEK0[w]||'Google op '+DOMEIN[w])}"></label>`).join('')}
   ${Object.values(S.prijzen||{}).some(x=>Object.keys(x).length)?`<p class="hint" style="margin:0">Gekende prijzen: ${WINKELS.map(w=>`${esc(w)} ${Object.keys(S.prijzen?.[w]||{}).length}`).join(' · ')}</p><button type="button" class="ghost" data-delprijzen="1" aria-label="Alle bewaarde prijzen verwijderen" style="align-self:flex-start">Alle prijzen wissen</button>`:''}</section>`;
  if(s==='pot')return finInst();
+ if(s==='backup')return bkHTML();
  return''}
+// Back-up: de databank bewaart 30 dagen de vorige versies van elk onderdeel (hub_docs_hist in supabase/schema.sql).
+const BKNAAM={weeks:'Weekmenu',recipes:'Recepten',stock:'Voorraad',tips:'Recepten van de week',extra:'Boodschappenlijst',basics:'Basisvoorraad',prijzen:'Prijzen',feesten:'Feestmenu’s',events:'Agenda',hobbies:'Hobby’s',homework:'Huiswerk',studie:'Studiedagen',verjaardagen:'Verjaardagen',exc:'Uitzonderingen',pack:'Meegeeflijst',notes:'Overdrachtsnotities',bring:'Mee te nemen',board:'Gezinsbord',moments:'Fijne momenten',memos:'Berichtjes',uitjes:'Uitjes',huis:'Ons huis',fin:'Financiën',rules:'Afspraken',afval:'Afvalophaling',couple:'Samen sinds'};
+const bkNaam=k=>BKNAAM[k]||'Instelling · '+k;
+let bk={l:null,t:0,err:'',open:'',bezig:false,msg:''};
+const bkTijd=iso=>{const d=new Date(iso);return`${['zo','ma','di','wo','do','vr','za'][d.getDay()]} ${d.getDate()} ${['jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'][d.getMonth()]} · ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
+async function bkLaad(){if(!SB||!HH||bk.bezig)return;bk.bezig=true;
+ let r;try{r=await binnen(SB.from('hub_docs_hist').select('id,key,updated_by,updated_at').eq('household_id',HH.id).order('updated_at',{ascending:false}).limit(600),15000)}catch(e){r={error:e}}
+ bk.bezig=false;bk.t=Date.now();
+ if(r.error){bk.l=[];bk.err=/hub_docs_hist|schema cache|does not exist|42P01/i.test((r.error.message||'')+(r.error.code||''))?'nog':'fout'}else{bk.err='';bk.l=r.data||[]}
+ if(view()==='instellingen'&&instSub==='backup')safeRender()}
+function bkHTML(){
+ if((!bk.l||Date.now()-bk.t>60000)&&!bk.bezig&&!geenNet())setTimeout(bkLaad);
+ const L=(bk.l||[]).filter(x=>x.key!=='fin'||magGeld()),G={};L.forEach(x=>(G[x.key]=G[x.key]||[]).push(x));
+ const ks=Object.keys(G).sort((a,b)=>bkNaam(a).localeCompare(bkNaam(b),'nl'));
+ const door=id=>{const n=S.who?.[id];return n?' · '+esc(n):''};
+ return`<section class="card"><h2>Back-up</h2><p class="hint" style="margin:0">De databank bewaart 30 dagen de vorige versies van elk onderdeel. Terugzetten kan per onderdeel; de versie van nu blijft dan ook bewaard.</p>
+  <button type="button" class="soft" data-act="bkdown" style="align-self:flex-start">Alles downloaden</button><p class="hint" style="margin:0">Eén bestand met alle gegevens van nu (zonder foto’s).</p>
+  ${bk.msg?`<p class="hint" role="status" style="margin:0">${esc(bk.msg)}</p>`:''}</section>
+ <section class="card"><h2>Vorige versies</h2>
+  ${geenNet()?'<p class="hint" style="margin:0">Geen internet: de vorige versies staan in de databank.</p>'
+  :bk.err==='nog'?'<p class="hint warn" style="margin:0">Nog niet ingesteld: voer <b>supabase/schema.sql</b> opnieuw uit in de SQL Editor van Supabase.</p>'
+  :bk.err?'<p class="hint warn" style="margin:0">De versies konden niet geladen worden.</p>'
+  :!bk.l?'<p class="hint" style="margin:0">Laden…</p>'
+  :!ks.length?'<p class="hint" style="margin:0">Nog geen vorige versies. Vanaf nu bewaart de databank ze bij elke wijziging.</p>'
+  :`<div class="ilist2 bklist">${ks.map(k=>{const v=G[k],op=bk.open===k;return`<button type="button" class="irow" data-bkkey="${esc(k)}" aria-expanded="${op}"><span class="grow">${esc(bkNaam(k))}<span class="hint">${v.length} ${v.length===1?'versie':'versies'} · laatste ${bkTijd(v[0].updated_at)}</span></span>${ichev}</button>
+   ${op?`<ul class="list bkv">${v.slice(0,40).map(x=>`<li><span class="grow">${bkTijd(x.updated_at)}${door(x.updated_by)?`<span class="hint">door ${door(x.updated_by).slice(3)}</span>`:''}</span><button type="button" class="soft" data-bkzet="${x.id}" data-bknaam="${esc(bkNaam(k))}" data-bkwanneer="${bkTijd(x.updated_at)}">Terugzetten</button></li>`).join('')}</ul>`:''}`}).join('')}</div>`}
+ </section>`}
+async function bkDown(){let rows=null;if(SB&&HH&&!geenNet()){try{const r=await binnen(rowsOf(),15000);if(!r.error)rows=r.data}catch(e){}}
+ const out={app:'Hartjesheuvel',gezin:HH?.name||'',gemaakt:new Date().toISOString(),bron:rows?'databank':'dit toestel',onderdelen:rows?Object.fromEntries(rows.map(r=>[r.key,r.value])):S};
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(out,null,1)],{type:'application/json'}));a.download=`hartjesheuvel-${TODAY}.json`;document.body.appendChild(a);a.click();
+ setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);bk.msg=rows?'Gedownload.':'Gedownload van dit toestel (geen verbinding met de databank).';render()}
+async function bkZet(b){const id=+b.dataset.bkzet,naam=b.dataset.bknaam;bk.msg='Terugzetten…';render();
+ try{clearTimeout(pushT);await push();const r=await binnen(SB.rpc('hub_terugzetten',{p_id:id}),15000);if(r.error)throw r.error;
+  const k=r.data,got=await rowsOf().eq('key',k);if(!got.error&&absorb(got.data))safeRender();bk.msg=`${naam} is teruggezet.`;bk.t=0}
+ catch(e){bk.msg=`${naam} kon niet teruggezet worden.`}
+ render()}
 function vRegels(){
  const bg=['var(--pinkSoft)','var(--yellow)','var(--mint)','var(--lav)','var(--peach)'];
  return `<section class="card" style="background:transparent;padding:0"><h2>Onze afspraken</h2>
@@ -2063,6 +2128,7 @@ donker.addEventListener('change',thema);thema();
 // Verwijderen vraagt altijd eerst: "Wil je … echt verwijderen?"
 let askBtn=null;
 function askVast(b){const dlg=$('#ask');askBtn=b;$('#askt').textContent='Het menu van deze week is vastgezet. Toch aanpassen?';dlg.querySelector('[data-askyes]').textContent='Ja, aanpassen';if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','');dlg.querySelector('[data-askno]').focus()}
+function askZet(b){const dlg=$('#ask');askBtn=b;$('#askt').textContent=`${b.dataset.bknaam} terugzetten naar de versie van ${b.dataset.bkwanneer}? De versie van nu blijft bewaard.`;dlg.querySelector('[data-askyes]').textContent='Ja, terugzetten';if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','');dlg.querySelector('[data-askno]').focus()}
 function askDel(b){$('#ask [data-askyes]').textContent='Ja, verwijderen';const lab=(b.getAttribute('aria-label')||'').replace(/\s*(verwijderen|weghalen|uit de voorraad halen|van de lijst halen)$/i,'').trim(),dlg=$('#ask');askBtn=b;
  $('#askt').textContent=lab&&!/^(dit|deze)\b/i.test(lab)?`“${lab}” verwijderen?`:'Wil je dit echt verwijderen?';
  if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','');dlg.querySelector('[data-askno]').focus()}
@@ -2071,7 +2137,11 @@ $('#ask').addEventListener('click',e=>{const dlg=$('#ask');if(e.target.closest('
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(!d.ok&&(Object.keys(d).some(k=>/^del[a-z]/.test(k))||d.nofoto)&&!b.closest('#ask')){e.preventDefault();askDel(b);return}
  if(!d.ok&&!b.closest('#ask')&&(d.act==='vastlos'||(wk().vast&&(d.put!=null||d.putbij!=null||d.delbij!=null||d.weg!=null||d.nietmee!=null||d.welmee!=null||d.feestnew!=null||d.feestvan!=null||d.act==='fillmenu'||d.act==='newmenu')))){e.preventDefault();askVast(b);return}
+ if(!d.ok&&d.bkzet&&!b.closest('#ask')){e.preventDefault();askZet(b);return}
  if(d.ok)delete d.ok;
+ if(d.bkzet){bkZet(b);return}
+ if(d.bkkey){bk.open=bk.open===d.bkkey?'':d.bkkey;render();return}
+ if(d.act==='bkdown'){bkDown();return}
  if(d.cal){calOff+=+d.cal;render();return}
  if(d.file){const i=document.getElementById(d.file);if(i){i.addEventListener('change',()=>{if(!i.isConnected)onChange({target:i})},{once:true});i.click()}return}
  if(d.stock){const m=momOf(d.stock);if(!m)return;pick={id:m.id,q:zoekterm(m.t),res:null,busy:false,err:''};fotoErr=null;render();stockZoek();return}
@@ -2228,7 +2298,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(d.act==='clearchk'){wk().chk={};delete wk().gekocht;S.extra.forEach(x=>x.done=false);S.bring={}}else if(d.act==='newday')S.board.forEach(c=>{c.done=false;c.who=[]});
  else if(d.act==='resetstars')S.stars={};else if(d.act==='unpack')S.pack.forEach(p=>p.done=false);
  else if(d.act==='frame'){openFrame();return}
- else if(d.act==='logout'){SB?.auth.signOut().then(()=>location.reload());return}
+ else if(d.act==='logout'){uitloggen();return}
  else if(d.store)S.store=d.store;
  else if(d.up){const o=order().slice(),i=+d.up;[o[i-1],o[i]]=[o[i],o[i-1]];S.order[S.store]=o}
  else if(d.delx)S.extra=S.extra.filter(x=>x.id!==d.delx);

@@ -210,5 +210,63 @@ end $$;
 revoke all on function public.cron_forget(text, text) from public, authenticated;
 grant execute on function public.cron_forget(text, text) to anon;
 
+-- Back-up (26 december 2026): bij elke wijziging bewaart de databank de vorige versie van dat onderdeel, 30 dagen lang.
+-- Hooguit één versie per onderdeel per 20 minuten (een gewist onderdeel en terugzetten bewaren altijd); ouder dan 2 dagen blijft enkel de laatste versie van elke dag.
+-- Leden lezen de versies van hun eigen gezin; terugzetten gaat enkel via hub_terugzetten (dan blijft de versie van nu ook bewaard).
+create table if not exists public.hub_docs_hist (
+  id bigint generated always as identity primary key,
+  household_id uuid not null references public.households on delete cascade,
+  key text not null,
+  value jsonb,
+  updated_by uuid,
+  updated_at timestamptz not null,
+  saved_at timestamptz not null default now()
+);
+create index if not exists hub_docs_hist_key on public.hub_docs_hist (household_id, key, saved_at desc);
+alter table public.hub_docs_hist enable row level security;
+revoke all on public.hub_docs_hist from public, anon, authenticated;
+grant select on public.hub_docs_hist to authenticated;
+drop policy if exists "leden lezen versies" on public.hub_docs_hist;
+create policy "leden lezen versies" on public.hub_docs_hist
+  for select to authenticated using (public.is_member(household_id));
+
+create or replace function public.hub_docs_bewaar() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if tg_op = 'UPDATE' and old.value is not distinct from new.value then return null; end if;
+  if old.value is null then return null; end if;
+  if tg_op = 'UPDATE' and coalesce(current_setting('hub.altijd', true), '') <> '1' and exists (
+    select 1 from hub_docs_hist h where h.household_id = old.household_id and h.key = old.key and h.saved_at > now() - interval '20 minutes'
+  ) then return null; end if;
+  insert into hub_docs_hist (household_id, key, value, updated_by, updated_at)
+    values (old.household_id, old.key, old.value, old.updated_by, old.updated_at);
+  delete from hub_docs_hist h where h.household_id = old.household_id and h.key = old.key and (
+    h.saved_at < now() - interval '30 days'
+    or (h.saved_at < now() - interval '2 days' and exists (
+      select 1 from hub_docs_hist n where n.household_id = h.household_id and n.key = h.key
+        and n.saved_at::date = h.saved_at::date and n.saved_at > h.saved_at)));
+  return null;
+end $$;
+revoke all on function public.hub_docs_bewaar() from public, anon, authenticated;
+drop trigger if exists hub_docs_bewaar on public.hub_docs;
+create trigger hub_docs_bewaar after update or delete on public.hub_docs
+  for each row execute function public.hub_docs_bewaar();
+
+create or replace function public.hub_terugzetten(p_id bigint) returns text
+language plpgsql security definer set search_path = public as $$
+declare h hub_docs_hist;
+begin
+  if auth.uid() is null then raise exception 'Je bent niet ingelogd'; end if;
+  select * into h from hub_docs_hist where id = p_id;
+  if not found or not public.is_member(h.household_id) then raise exception 'Die versie bestaat niet meer'; end if;
+  perform set_config('hub.altijd', '1', true);
+  insert into hub_docs (household_id, key, value, updated_by) values (h.household_id, h.key, h.value, auth.uid())
+    on conflict (household_id, key) do update set value = excluded.value, updated_by = excluded.updated_by;
+  perform set_config('hub.altijd', '', true);
+  return h.key;
+end $$;
+revoke all on function public.hub_terugzetten(bigint) from public, anon;
+grant execute on function public.hub_terugzetten(bigint) to authenticated;
+
 -- Dit geheim plak je één keer in Vercel als omgevingsvariabele CRON_SECRET:
 select value as cron_secret from public.hub_secrets where name = 'cron';
