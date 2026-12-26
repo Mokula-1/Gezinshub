@@ -1260,7 +1260,7 @@ ${(()=>{const l=shopGerechten(),niet=nietNu(),aan=l.filter(([k])=>!niet.includes
  ${(()=>{const e=schatting(g),me=e.per[S.store];return`<div class="pbox">
  <div class="row" style="justify-content:space-between"><b>${me.k?`± ${eur(me.som)} bij ${esc(S.store)}`:`Nog geen prijzen van ${esc(S.store)}`}</b><span class="hint">${me.k?`prijs van ${me.k} van de ${e.open} producten gekend`:'Scan een kasticket'}</span></div>
  ${e.samen?`<span class="hint">Voor dezelfde ${e.samen.n} producten: ${Object.entries(e.samen.per).sort((a,b)=>a[1]-b[1]).map(([w,t],i)=>`${i?'':'<b>'}${esc(w)} ${eur(t)}${i?'':'</b>'}`).join(' · ')}</span>`:e.met.length>1?'<span class="hint">Nog te weinig gemeenschappelijke prijzen om winkels te vergelijken.</span>':''}
- <div class="row"><button type="button" class="soft" data-file="bonfile">📷 Kasticket scannen</button><input type="file" id="bonfile" accept="image/*" capture="environment" data-bonfile hidden aria-label="Foto van het kasticket"></div>
+ <div class="row"><button type="button" class="soft" data-file="bonfile">📷 Kasticket scannen</button><input type="file" id="bonfile" accept="image/*" capture="environment" data-bonfile hidden aria-label="Foto van het kasticket"><button type="button" class="ghost" data-file="bonfoto">Foto kiezen</button><input type="file" id="bonfoto" accept="image/*" data-bonfile hidden aria-label="Foto van het kasticket kiezen"></div>
  ${bonHTML()}</div>`})()}</section>
  ${basicsHTML()}
 </div>`}
@@ -1989,7 +1989,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(!d.ok&&!b.closest('#ask')&&(d.act==='vastlos'||(wk().vast&&(d.put!=null||d.putbij!=null||d.delbij!=null||d.weg!=null||d.nietmee!=null||d.feestnew!=null||d.feestvan!=null||d.act==='fillmenu'||d.act==='newmenu')))){e.preventDefault();askVast(b);return}
  if(d.ok)delete d.ok;
  if(d.cal){calOff+=+d.cal;render();return}
- if(d.file){document.getElementById(d.file)?.click();return}
+ if(d.file){const i=document.getElementById(d.file);if(i){i.addEventListener('change',()=>{if(!i.isConnected)onChange({target:i})},{once:true});i.click()}return}
  if(d.stock){const m=momOf(d.stock);if(!m)return;pick={id:m.id,q:zoekterm(m.t),res:null,busy:false,err:''};fotoErr=null;render();stockZoek();return}
  if(d.stockpick!=null){const x=pick?.res?.[+d.stockpick],m=pick&&momOf(pick.id);if(!x||!m)return;dropFoto(m.ph);m.ph={k:'stock',url:x.url,by:x.by,lic:x.lic,src:x.src};pick=null;render();return}
  if(d.act==='stockcancel'){pick=null;render();return}
@@ -2151,7 +2151,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   (navigator.clipboard?.writeText(txt)||Promise.reject()).then(()=>out.textContent='Gekopieerd. Plak het in een berichtje.',()=>out.textContent='Kopiëren is niet gelukt. Selecteer de tekst en kopieer hem zelf.');return}
  else return;
  e.preventDefault();render()});
-document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
+// Bij een foto via de camera komt de app terug uit de achtergrond en tekent hij het scherm opnieuw: dan zit het bestandsveld niet meer op de pagina
+// en bereikt de keuze deze luisteraar niet. Daarom luistert de knop (data-file) ook rechtstreeks op het veld zelf (zie onChange in de klik).
+function onChange(e){const t=e.target,d=t.dataset;
  if(d.feestnaam!=null){const f=feestM(plan,+d.feestnaam);if(f){f.naam=t.value.trim().slice(0,40);render()}return}
  if(d.feestgast!=null){const f=feestM(plan,+d.feestgast),v=Math.round(+t.value);if(f&&v>=1&&v<=40){f.gasten=v;render()}return}
  if(d.feestr){const[i,id]=d.feestr.split('|'),g=feestM(plan,+i)?.g.find(x=>x.id===id);if(g&&(!t.value||rec(t.value))){g.r=t.value;render()}return}
@@ -2184,7 +2186,8 @@ document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
  else if(d.hlink){const x=huisL().find(y=>y.id===d.hlink);if(x){const u=safe(t.value.trim());x.link=u;delete hpMsg[x.id];if(u){render();haalPrijs(x.id);return}else if(t.value.trim())hpMsg[x.id]='Een link begint met https://'}}
  else if('couplestart' in d){if(/^\d{4}-\d{2}-\d{2}$/.test(t.value)&&t.value<=TODAY)S.couple={start:t.value}}
  else if('suggkamer' in d)suggKamer=KAMERS.includes(t.value)?t.value:'Keuken';
- else return;render()});
+ else return;render()}
+document.addEventListener('change',onChange);
 document.addEventListener('input',e=>{const t=e.target,k=t.dataset?.draft;if(t.id==='zoek'){idee.q=t.value;idee.max=12;loadNames();planWeb();$('#hits').innerHTML=hits();return}if(t.id==='lnk'){idee.link=t.value;return}if(!k||!draft)return;draft[k]=t.type==='checkbox'?t.checked:t.value;if(k==='i'||k==='s')$('#ingprev').innerHTML=ingPreview()});
 document.addEventListener('submit',e=>{const f=e.target,k=f.dataset.form;if(!k)return;e.preventDefault();const val=id=>($('#'+CSS.escape(id))?.value||'').trim();
  if(k==='zoek'){$('#zoek').blur();return}
