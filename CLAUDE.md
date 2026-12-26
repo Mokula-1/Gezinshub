@@ -102,7 +102,7 @@ Nieuwe ideeën van Claude, op de roadmap gezet door Koen (18 december 2026; favo
 - Duimpje na het eten: lievelingsgerechten eerst bij Ideeën.
 - Snelkoppelingen op het app-icoon (`shortcuts` in `manifest.webmanifest`): Boodschappen, Ik mis je, Fijn moment.
 - Oppasblad: bedtijden, eten en telefoonnummers op één pagina.
-- Op reis (op vraag van Koen, 26 december 2026): vaste paklijsten om opnieuw te gebruiken (skiweekend, wellness, met de kinderen); één tik op "We gaan weg" zet die dagen op "✈︎ Weg" in het menu (`weeks[m].weg`), laat ze uit de boodschappen en opent de paklijst om af te vinken. Geen SQL nodig (eigen rij in hub_docs).
+- Op reis (op vraag van Koen, 26 december 2026): per reis wie er weggaat (iedereen, wij twee, of één kind, bv. op schoolreis); het menu telt hen die dagen niet mee (zoals `nietMee`), gaat iedereen weg dan "✈︎ Weg" (`weeks[m].weg`) en niet in de boodschappen. Vaste paklijsten (skiweekend, wellness, met de kinderen, schoolreis) om af te vinken. Reisdagboek per reis: plaatsen, foto's, notities, kosten, met "Exporteren naar blog" als ruwe tekst voor Where the Lights Lead (de blog blijft apart). Geen SQL nodig (eigen rij in hub_docs).
 - Voice note voor elkaar (op vraag van Koen, 18 december 2026): in de Liefjes-kaart kort inspreken (MediaRecorder, max. ± 1 minuut), opslaan in de privé bucket zoals tekeningen, melding naar de ander, afspelen in het gesprekje; nooit op de koelkast. Vraagt een aanpassing in schema.sql (de bucket neemt nu enkel jpg).
 
 Foodprep voor de weken van Millie en Jerom (20 december 2026, op vraag van Koen): in hun weken (na de verhuis week om week) moet Koen ver rijden voor school, dus 's avonds weinig tijd om vers te koken. Het eten volgt vanzelf de regeling:
