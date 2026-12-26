@@ -1215,32 +1215,48 @@ function schatting(g){const open=g.filter(x=>!x.done),per={};
 // Kasticket lezen
 let bon=null,tessP=null;
 const loadTess=()=>tessP??=new Promise((ok,no)=>{if(window.Tesseract)return ok(window.Tesseract);const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';sc.onload=()=>ok(window.Tesseract);sc.onerror=()=>{tessP=null;no(new Error('laden'))};document.head.appendChild(sc)});
-const SKIP=/totaal|subtot|btw|b\.t\.w|bancontact|payconiq|visa|maestro|mastercard|contant|terug|wisselgeld|te betalen|betaald|kassa|kassier|ticket|datum|tijd|tel\b|www|http|spaar|punten|klant|korting|reductie|actie|statiegeld|leeggoed|vergoeding|saldo|aantal art|artikelen|bedankt|tot ziens|openingsuren|ondernemingsnr|btw-nr|\bbe0\d/i;
+const SKIP=/totaal|subtot|btw|b\.t\.w|bancontact|payconiq|visa|maestro|mastercard|contant|terug|wisselgeld|te betalen|betaald|kassa|kassier|ticket|datum|tijd|tel\b|www|http|spaar|punten|klant|korting|reductie|actie|statiegeld|leeggoed|vergoeding|saldo|aantal art|artikelen|bedankt|tot ziens|openingsuren|ondernemingsnr|btw-nr|\bbe0\d|betaal|aantal|gespaard|registreer|omschrijving|lidl plus/i;
+// Typische leesfoutjes van Tesseract op kastickets: rommeltekens, 'Xx', 'x Z' (2), O in een prijs, de btw-letter B die als 8 gelezen wordt (zie prijs-regex: [8B]?).
+const bonSchoon=r=>String(r).replace(/[|’‘“”‚„"'`_…—–~«»]/g,' ').replace(/(\d)\s*[Xx]{1,2}(?=\s|\d|$)\s*/g,'$1 x ').replace(/\bx\s+[Zz]\b/g,'x 2').replace(/\bO(?=[.,]\d\d)/g,'0').replace(/\s+/g,' ').trim();
 function leesBon(text){const out=[];let winkel='',totaal=0;
- for(const raw of String(text).split('\n')){const l=raw.replace(/[|]/g,' ').replace(/\s+/g,' ').trim();if(/sub/i.test(l)||!/(^|\s)(totaal|te betalen|total)\b/i.test(l))continue;const m=l.match(/(\d{1,4})[.,](\d{2})\s*[A-Z€*]{0,2}$/);if(m){const v=+(m[1]+'.'+m[2]);if(v>totaal&&v<5000)totaal=v}}
+ for(const raw of String(text).split('\n')){const l=bonSchoon(raw);if(/sub/i.test(l)||!/(^|\s)(totaal|te betalen|total)\b/i.test(l))continue;const m=l.match(/(\d{1,4})[.,](\d{2})[\dB]{0,3}\s*[A-Z€*]{0,2}$/);if(m){const v=+(m[1]+'.'+m[2]);if(v>totaal&&v<5000)totaal=v}}
  if(/colruyt|okay|bio-?planet/i.test(text))winkel='Colruyt';else if(/lidl/i.test(text))winkel='Lidl';else if(/aldi/i.test(text))winkel='Aldi';else if(/albert\s*heijn|\bah\b/i.test(text))winkel='Albert Heijn';else if(/jumbo/i.test(text))winkel='Jumbo';
  // Aantallen (26 december 2026, op vraag van Koen): "KWARK 3 x 1,29 3,87", "KWARK 1,29 x 3 3,87", een losse regel "3 x 1,29" boven of onder het product,
  // en bij Albert Heijn/Jumbo het aantal vooraan ("3 KWARK 1,29 3,87"). We bewaren de prijs per stuk; q = aantal.
  const num=t=>+String(t).replace(',','.'),bijna=(a,b)=>Math.abs(a-b)<0.03,AHf=/Albert Heijn|Jumbo/.test(winkel);let wacht=null;
- for(const raw of String(text).split('\n')){const l=raw.replace(/[|]/g,' ').replace(/\s+/g,' ').trim();if(l.length<3||SKIP.test(l))continue;
+ for(const raw of String(text).split('\n')){const l=bonSchoon(raw);if(l.length<3||SKIP.test(l))continue;
   const ql=l.match(/^(\d{1,2})\s*(?:st(?:uks?)?\.?)?\s*[xX*]\s*€?\s*(\d{1,4}[.,]\d{2})(?:\s+€?\s*\d{1,4}[.,]\d{2})?\s*[A-Z€*]{0,2}$/)||l.match(/^€?\s*(\d{1,4}[.,]\d{2})\s*[xX*]\s*(\d{1,2})(?:\s+€?\s*\d{1,4}[.,]\d{2})?\s*[A-Z€*]{0,2}$/);
   if(ql){const omg=/^\d{1,2}\s*(?:st|\s|[xX*])/.test(l)&&!/^\d{1,4}[.,]\d{2}/.test(l),q=+(omg?ql[1]:ql[2]),u=num(omg?ql[2]:ql[1]);if(q>1&&q<=50&&u>0){const v=out[out.length-1];if(v&&v.q===1&&(bijna(v.p,q*u)||bijna(v.p,u))){v.q=q;v.p=u}else wacht={q,u}}continue}
-  const m=l.match(/^(.*?)[\s€]+(-?\d{1,4})[.,](\d{2})\s*[A-Z€*]{0,2}$/);if(!m)continue;
+  const m=l.match(/^(.*?)[\s€]+(-?\d{1,4})[.,](\d{2})[\dB]{0,3}\s*[A-Z€*]{0,2}$/);if(!m)continue;
   let naam=m[1].replace(/\s+\d+([.,]\d+)?\s*(kg|g)\s*x\s*[\d.,]+\s*(€?\/\s*kg)?$/i,'').trim(),p=+(m[2]+'.'+m[3]),q=1,u=0,x;
   if(x=naam.match(/^(.*?)\s+(\d{1,2})\s*(?:st(?:uks?)?\.?)?\s*[xX*]\s*€?\s*(\d{1,4}[.,]\d{2})$/)){naam=x[1];q=+x[2];u=num(x[3])}
   else if(x=naam.match(/^(.*?)\s+€?\s*(\d{1,4}[.,]\d{2})\s*[xX*]\s*(\d{1,2})$/)){naam=x[1];u=num(x[2]);q=+x[3]}
+  else if(x=naam.match(/^(.*?[a-z]{3}.*?)\s+[\d.,]*\s*x\s*(\d{1,2})$/i)){naam=x[1];q=+x[2];u=0}
   else{const n0=naam;if(AHf&&(x=naam.match(/^(\d{1,2})\s+(?=\S*[a-z]{2})(.*)$/i))&&+x[1]>=1&&+x[1]<=30){q=+x[1];naam=x[2]}
    if(x=naam.match(/^(.*?)\s+€?\s*(\d{1,4}[.,]\d{2})$/)){naam=x[1];u=num(x[2]);if(q===1&&u>0){const r=Math.round(p/u);if(r>1&&r<=50&&bijna(r*u,p))q=r}}
    if(q>1&&!(u&&bijna(q*u,p))){q=1;u=0;naam=n0}}
   if(wacht&&q===1&&bijna(wacht.q*wacht.u,p)){q=wacht.q;u=wacht.u}wacht=null;
   if(!u||!(q>1))u=q>1?p/q:p;if(!/[a-z]{3}/i.test(naam)||p<=0||p>500)continue;
+  naam=naam.replace(/^[^A-Za-z0-9]+/,'').replace(/(\s+[^A-Za-z0-9%\s]+(\s+\d{1,2})?)+$/,'');if(!/^AH\s/.test(naam))naam=naam.replace(/^(?:[A-Za-z]{1,2}\s+)+(?=[A-Za-z]{3})/,'');naam=naam.replace(/[\s.,:;/-]+$/,'');
   out.push({n:naam.replace(/^\d+\s+(?=[a-z])/i,'').slice(0,60),p:Math.round(u*100)/100,q:q>1&&q<=50?q:1,on:true})}
  return{winkel,totaal,lijnen:out.slice(0,80)}}
+// Foto klaarmaken voor het lezen (26 december 2026): enkel het witte papier uitknippen (het tafelkleed ernaast gaf rare letters)
+// en zwart-wit maken met een plaatselijke drempel (gemiddelde van de buurt via een integraalbeeld), zodat schaduw en plooien wegvallen.
+function bonPrep(img){const sc=Math.min(1,1800/img.width),W=Math.round(img.width*sc),H=Math.round(img.height*sc),c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(img,0,0,W,H);
+ const d=g.getImageData(0,0,W,H).data,G=new Uint8Array(W*H),hist=new Uint32Array(256);for(let i=0,j=0;i<G.length;i++,j+=4){const v=(d[j]*299+d[j+1]*587+d[j+2]*114)/1000|0;G[i]=v;hist[v]++}
+ let acc=0,p90=255;for(let v=0;v<256;v++){acc+=hist[v];if(acc>=G.length*.9){p90=v;break}}const t=p90*.85;
+ const colF=new Float32Array(W),rowF=new Float32Array(H);for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(G[y*W+x]>t){colF[x]++;rowF[y]++}
+ let x0=0,x1=W-1,y0=0,y1=H-1;while(x0<W&&colF[x0]/H<=.5)x0++;while(x1>x0&&colF[x1]/H<=.5)x1--;while(y0<H&&rowF[y0]/W<=.5)y0++;while(y1>y0&&rowF[y1]/W<=.5)y1--;
+ if(x1-x0<W*.25||y1-y0<H*.25){x0=0;x1=W-1;y0=0;y1=H-1}
+ const w=x1-x0+1,h=y1-y0+1,I=new Float64Array((w+1)*(h+1));for(let y=0;y<h;y++){let r=0;for(let x=0;x<w;x++){r+=G[(y+y0)*W+x+x0];I[(y+1)*(w+1)+x+1]=I[y*(w+1)+x+1]+r}}
+ const o=document.createElement('canvas');o.width=w;o.height=h;const og=o.getContext('2d'),od=og.createImageData(w,h),R=15;
+ for(let y=0;y<h;y++){const ya=Math.max(0,y-R),yb=Math.min(h,y+R+1);for(let x=0;x<w;x++){const xa=Math.max(0,x-R),xb=Math.min(w,x+R+1),n=(yb-ya)*(xb-xa),m=(I[yb*(w+1)+xb]-I[ya*(w+1)+xb]-I[yb*(w+1)+xa]+I[ya*(w+1)+xa])/n,v=G[(y+y0)*W+x+x0]<m-12?0:255,k=(y*w+x)*4;od.data[k]=od.data[k+1]=od.data[k+2]=v;od.data[k+3]=255}}
+ og.putImageData(od,0,0);return o}
 async function scanBon(file){if(!file)return;bon={busy:true,pct:0,winkel:S.store,lijnen:[],err:''};render();
  try{const T=await loadTess();const img=await new Promise((ok,no)=>{const i=new Image(),u=URL.createObjectURL(file);i.onload=()=>{ok(i);URL.revokeObjectURL(u)};i.onerror=()=>no(new Error('foto'));i.src=u});
-  const sc=Math.min(1,1800/img.width),c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);const g=c.getContext('2d');g.filter='grayscale(1) contrast(1.4)';g.drawImage(img,0,0,c.width,c.height);
+  const c=bonPrep(img);
   const w=await T.createWorker('nld',1,{logger:m=>{if(m.status==='recognizing text'&&bon){bon.pct=Math.round(m.progress*100);const el=$('#bonpct');if(el)el.textContent=bon.pct+'%'}}});
-  const {data}=await w.recognize(c);await w.terminate();const r=leesBon(data.text);bon={busy:false,winkel:r.winkel||S.store,totaal:r.totaal,lijnen:r.lijnen,err:r.lijnen.length?'':'Er konden geen prijzen gelezen worden. Neem een scherpere foto, recht van boven en met goed licht.'}}
+  const {data}=await w.recognize(c);await w.terminate();const r=leesBon(data.text);bon={busy:false,ruw:String(data.text).slice(0,6000),winkel:r.winkel||S.store,totaal:r.totaal,lijnen:r.lijnen,err:r.lijnen.length?'':'Er konden geen prijzen gelezen worden. Neem een scherpere foto, recht van boven en met goed licht.'}}
  catch(e){bon={busy:false,winkel:S.store,lijnen:[],err:e.message==='laden'?'Het leesprogramma kon niet laden. Controleer de internetverbinding (de eerste keer is het enkele MB).':'Deze foto kon niet gelezen worden. Probeer een andere foto.'}}render()}
 function bonHTML(){if(!bon)return'';if(bon.busy)return`<div class="bonp"><p style="margin:0;font-weight:700" role="status">Kasticket lezen… <span id="bonpct">${bon.pct||0}%</span></p><p class="hint" style="margin:0">De eerste keer duurt het wat langer: het leesprogramma wordt geladen. Alles gebeurt op je gsm.</p></div>`;
  return`<div class="bonp"><b>Gelezen van het kasticket</b>
@@ -1249,6 +1265,7 @@ function bonHTML(){if(!bon)return'';if(bon.busy)return`<div class="bonp"><p styl
  ${bon.lijnen.length?`<div class="bonr bonh hint" aria-hidden="true"><span></span><span>Product</span><span>Aantal</span><span></span><span>Per stuk</span></div>`:''}
  ${bon.lijnen.map((x,j)=>`<div class="bonr"><input type="checkbox" data-bonon="${j}"${x.on?' checked':''} aria-label="${esc(x.n)} bewaren"><input data-bonn="${j}" value="${esc(x.n)}" aria-label="Product"><input data-bonq="${j}" value="${x.q||1}" inputmode="numeric" aria-label="Aantal van ${esc(x.n)}"><span class="bonx" aria-hidden="true">×</span><input data-bonp="${j}" value="${x.p.toFixed(2).replace('.',',')}" inputmode="decimal" aria-label="Prijs per stuk van ${esc(x.n)}"></div>`).join('')}
  <p class="hint" style="margin:0">Controleer naam, aantal en prijs per stuk en vink uit wat niet klopt. De foto wordt niet bewaard.</p>
+ ${bon.ruw?`<details class="hint"><summary>Gelezen tekst</summary><pre style="white-space:pre-wrap;font-size:12px;margin:6px 0 0">${esc(bon.ruw)}</pre></details>`:''}
  ${magGeld()?(()=>{const som=Math.round(bon.lijnen.reduce((t,x)=>t+(x.on?x.p*(x.q||1):0),0)*100)/100,tt=bon.totaal||som,aan=(()=>{try{return localStorage.getItem('gezinshub-bonpot')!=='uit'}catch(e){return true}})();
   return`<div class="row" style="align-items:end;gap:8px"><label class="hint" style="flex:0 0 130px">Totaal van het ticket (€)<input id="bontot" inputmode="decimal" value="${tt?tt.toFixed(2).replace('.',','):''}" style="text-align:right"></label><span class="hint" style="flex:1 1 140px">${bon.totaal?'Gelezen bij "Totaal".':'Som van de regels: controleer dit met het ticket.'}</span></div>
   <label class="chk"><input type="checkbox" id="bonpot"${aan?' checked':''}><span>Betaald met de gezamenlijke rekening: van onze pot aftrekken</span></label>`})():''}
