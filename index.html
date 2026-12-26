@@ -1036,7 +1036,7 @@ function vRecepten(){
  ${allR().map(r=>`<details class="rcp"><summary><span class="grow">${esc(r.n)}<small>${(+r.a||0)+(+r.w||0)} min${r.live?' · vers koken':r.fz?'':' · niet in de diepvries'}</small></span></summary><p class="hint">Voor 5 personen</p>${ingList({r,por:5,fresh:5})}${r.live?'':`<p><b>Prepdag:</b> ${esc(r.p||'Nog niets ingevuld.')}</p>`}${r.url?`<p>${bron(r.url)}</p>`:''}${r.v?`<p><b>Op de avond zelf:</b> ${esc(r.v)}</p>`:''}<div class="row"><button type="button" class="ghost" data-editr="${esc(r.id)}">Aanpassen</button><button type="button" class="ghost" data-delrec="${esc(r.id)}" aria-label="${esc(r.n)} verwijderen">Verwijderen</button></div></details>`).join('')}</section>`}
 
 // Ideeën: recepten van de week en zoeken, opgehaald via api/recepten.js. Geen AI, geen kosten.
-const idee={wc:{},q:'',max:12,r:null,s:0,link:'',err:'',names:null,load:false,busy:'',fail:{},job:0};
+const idee={pers:0,wc:{},q:'',max:12,r:null,s:0,link:'',err:'',names:null,load:false,busy:'',fail:{},job:0};
 const safe=u=>/^https:\/\//i.test(u||'')?u:'';
 const host=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return'de website'}};
 const bron=u=>safe(u)?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer" style="color:var(--pinkInk);font-weight:800">Bereiding op ${esc(host(u))}</a>`:'';
@@ -1119,22 +1119,26 @@ const toTop=()=>scrollTo(0,0);
 async function openWeb(url){const job=++idee.job;idee.err='';idee.errUrl=url;idee.open=true;render();
  try{const{item}=await api('url='+encodeURIComponent(url));if(job!==idee.job)return;idee.r=rec(item.id)||tipRec(item);idee.s=item.s;idee.link=''}catch(e){if(job!==idee.job)return;idee.err=foutTekst(e)}
  idee.open=false;render();if(idee.r&&!idee.err)toTop()}
-function openHit(h){idee.bij=h.startsWith('bij:');if(idee.bij)h=h.slice(4);if(h.startsWith('web:'))openWeb(h.slice(4));else{idee.r=rec(h);idee.s=0;render();toTop()}}
+function openHit(h){idee.pers=0;idee.bij=h.startsWith('bij:');if(idee.bij)h=h.slice(4);if(h.startsWith('web:'))openWeb(h.slice(4));else{idee.r=rec(h);idee.s=0;render();toTop()}}
 function openLink(v){if(!v)return;idee.link=v;openWeb(v)}
 function keepIdee(){const r=idee.r;if(!rec(r.id))S.recipes.push(JSON.parse(JSON.stringify(r)))}
 function setUndoKeep(){const id=idee.r.id;setUndo('Bewaard bij jullie recepten.',()=>{S.recipes=S.recipes.filter(x=>x.id!==id)})}
 function putBij(i){const r=idee.r,m=plan,w=wk(),a=JSON.stringify(w),had=!!rec(r.id);keepIdee();if(!w.bij||typeof w.bij!=='object')w.bij={};w.bij[i]=r.id;
  setUndo(`${r.n} staat erbij op ${DAYS[i+1]}.`,()=>{S.weeks[m]=JSON.parse(a);if(!had)S.recipes=S.recipes.filter(x=>x.id!==r.id)})}
-function putIdee(i){const r=idee.r,m=plan,w=wk(),a=JSON.stringify(w),had=!!rec(r.id);keepIdee();w.menu[i]=r.id;delete w.x2[i];delete w.eaten[i];
+function putIdee(i){idee.pers=0;const r=idee.r,m=plan,w=wk(),a=JSON.stringify(w),had=!!rec(r.id);keepIdee();w.menu[i]=r.id;delete w.x2[i];delete w.eaten[i];
  setUndo(`${r.n} staat op ${DAYS[i+1]}.`,()=>{S.weeks[m]=JSON.parse(a);if(!had)S.recipes=S.recipes.filter(x=>x.id!==r.id)})}
 function vIdee(){
  if(idee.open)return'<section class="card"><h2>Recept ophalen…</h2><p class="hint" role="status">Dit duurt meestal enkele seconden.</p></section>';
  if(idee.r){const r=rec(idee.r.id)||idee.r,w=wk(),own=!!rec(r.id);
   return`<section class="card"><button type="button" class="ghost" data-act="ideeback" style="align-self:flex-start">Terug</button>
   ${safe(r.img)?`<img class="foto" src="${esc(r.img)}" alt="" referrerpolicy="no-referrer">`:''}<h2>${esc(r.n)}</h2><div class="row"><span class="pill">${(+r.a||0)+(+r.w||0)} min</span>${own?'<span class="pill">Bij jullie recepten</span>':''}${bron(r.url)}</div>
-  <h3>Op het menu zetten</h3><div class="row" style="gap:8px"><button class="icon" type="button" data-plan="${(L=>{const i=L.indexOf(plan);return i>0?L[i-1]:''})(WEKEN().map(x=>x[0]))}" aria-label="Vorige week"${plan===THIS?' disabled':''}>‹</button><span class="hint" style="flex:1;text-align:center">${esc((WEKEN().find(x=>x[0]===plan)||[,''])[1])} · ${short(parse(plan))}</span><button class="icon" type="button" data-plan="${(L=>{const i=L.indexOf(plan);return i<3?L[i+1]:''})(WEKEN().map(x=>x[0]))}" aria-label="Volgende week"${plan===W3?' disabled':''}>›</button></div><div class="list">${WK.map((d,i)=>{const day=dayOf(plan,i),me=meal(plan,i),on=w.menu[i]===r.id;return`<button type="button" class="put${on?' on':''}" data-put="${i}"${day<TODAY||on?' disabled':''}><b>${d} ${parse(day).getDate()}</b><span class="hint">${on?'Staat op het menu':me?`Vervangt ${esc(me.n)}`:'Nog vrij'}</span></button>`}).join('')}</div>
+  <h3>Op het menu zetten</h3><div class="row" style="gap:8px"><button class="icon" type="button" data-plan="${(L=>{const i=L.indexOf(plan);return i>0?L[i-1]:''})(WEKEN().map(x=>x[0]))}" aria-label="Vorige week"${plan===THIS?' disabled':''}>‹</button><span class="hint" style="flex:1;text-align:center">${esc((WEKEN().find(x=>x[0]===plan)||[,''])[1])} · ${short(parse(plan))}</span><button class="icon" type="button" data-plan="${(L=>{const i=L.indexOf(plan);return i<3?L[i+1]:''})(WEKEN().map(x=>x[0]))}" aria-label="Volgende week"${plan===W3?' disabled':''}>›</button></div><div class="list">${WK.map((d,i)=>{const day=dayOf(plan,i),me=meal(plan,i),on=w.menu[i]===r.id;return`<button type="button" class="put${on?' on':''}" data-put="${i}"${day<TODAY||on?' disabled':''}><b>${d} ${parse(day).getDate()}</b><span class="hint">${on?'Staat op het menu':me?`Vervangt ${esc(me.n)}`:'Nog vrij'} · ${tafel(day).n} aan tafel</span></button>`}).join('')}</div>
   ${idee.bij?`<h3>Als bijgerecht</h3><div class="list">${WK.map((d,i)=>{const day=dayOf(plan,i),me=meal(plan,i),on=w.bij?.[i]===r.id;return me&&!me.weg&&!me.fries&&!me.rest?`<button type="button" class="put${on?' on':''}" data-putbij="${i}"${day<TODAY||on?' disabled':''}><b>${d} ${parse(day).getDate()}</b><span class="hint">${on?'Staat erbij':`Bij ${esc(me.hoofd||me.n)}`}</span></button>`:''}).join('')||'<p class="hint">Zet eerst een hoofdgerecht op het menu.</p>'}</div>`:''}
-  <h3>Ingrediënten voor 5 personen</h3>${ingList({r,por:5,fresh:5})}<p class="hint" style="margin:0">${idee.s?`Omgerekend van ${+idee.s} naar 5. `:''}De boodschappenlijst volgt wie er die dag thuis is. Kijk de hoeveelheden na: soms leest de hub iets verkeerd.</p>
+  ${(()=>{const op=WK.map((d,i)=>[d,i]).filter(([,i])=>w.menu[i]===r.id&&!wegOp(dayOf(plan,i))),opN=op.reduce((t,[,i])=>t+countOn(dayOf(plan,i)),0),n=idee.pers||opN||4;
+   return`<div class="row ipers" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><h3 style="margin:0">Ingrediënten</h3><div class="row" style="gap:6px;flex-wrap:nowrap"><button type="button" class="icon" data-act="ipersmin" aria-label="Eén persoon minder">−</button><b style="min-width:92px;text-align:center" aria-live="polite">${n} ${n===1?'persoon':'personen'}</b><button type="button" class="icon" data-act="ipersplus" aria-label="Eén persoon meer">+</button></div></div>
+   <p class="hint" style="margin:0">${op.length&&!idee.pers?`Op het menu: ${op.map(([d,i])=>`${d.toLowerCase()} ${parse(dayOf(plan,i)).getDate()} · ${countOn(dayOf(plan,i))} aan tafel`).join(', ')}.`:op.length?`Op het menu voor ${opN} ${opN===1?'persoon':'personen'} · <button type="button" class="linkish" data-act="ipersmenu">volg het menu</button>`:'Zet je het op het menu, dan volgt dit wie er die dag aan tafel zit.'}</p>
+   ${ingList({r,por:n,fresh:n})}`})()}
+  <p class="hint" style="margin:0">${idee.s?`Het originele recept is voor ${+idee.s} ${+idee.s===1?'persoon':'personen'}. `:''}De boodschappenlijst volgt wie er die dag aan tafel zit. Kijk de hoeveelheden na: soms leest de hub iets verkeerd.</p>
   <div class="row">${own?'':'<button type="button" data-act="keepidee">Bewaar bij jullie recepten</button>'}<button type="button" class="ghost" data-act="editidee">Aanpassen</button></div></section>`}
  const t=S.tips[plan],f=idee.fail[plan];
  return`<section class="card s"><h2>Waar heb je zin in?</h2><form data-form="zoek" role="search"><label class="sr" for="zoek">Zoek een recept</label><input id="zoek" type="search" enterkeyhint="search" autocomplete="off" value="${esc(idee.q)}" placeholder="bv. klassieke lasagne, vol-au-vent met frietjes"></form><div id="hits" aria-live="polite" class="list">${hits()}</div></section>
@@ -2158,8 +2162,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(d.dele)S.exc.splice(+d.dele,1);else if(d.act==='newmenu')newMenu(true);else if(d.act==='fillmenu')newMenu();else if(d.act==='resetprep')wk().prep={};
  else if(d.sub){sub=d.sub;if(sub==='recepten')idee.r=null}
  else if(d.hit){openHit(d.hit);return}
- else if(d.tip){const t=S.tips[plan]?.l.find(x=>x.id===d.tip);if(!t)return;idee.r=rec(t.id)||tipRec(t);idee.s=t.s;render();toTop();return}
- else if(d.act==='ideeback'){idee.r=null;render();toTop();return}
+ else if(d.tip){const t=S.tips[plan]?.l.find(x=>x.id===d.tip);if(!t)return;idee.pers=0;idee.r=rec(t.id)||tipRec(t);idee.s=t.s;render();toTop();return}
+ else if(d.act==='ideeback'){idee.r=null;idee.pers=0;render();toTop();return}
+ else if(d.act==='ipersmin'||d.act==='ipersplus'){const w=wk(),r=idee.r&&(rec(idee.r.id)||idee.r);const cur=idee.pers||(r?WK.map((_,i)=>i).filter(i=>w.menu[i]===r.id&&!wegOp(dayOf(plan,i))).reduce((t,i)=>t+countOn(dayOf(plan,i)),0):0)||4;idee.pers=Math.max(1,Math.min(40,cur+(d.act==='ipersplus'?1:-1)));render();return}
+ else if(d.act==='ipersmenu'){idee.pers=0;render();return}
  else if(d.act==='moretips'){loadTips((S.tips[plan]?.r??-1)+1);return}
  else if(d.act==='retrytips'){delete idee.fail[plan];loadTips(S.tips[plan]?.r||0);return}
  else if(d.act==='morehits'){idee.max+=12;$('#hits').innerHTML=hits();return}
