@@ -311,6 +311,14 @@ button,.btn{border-radius:14px}
 .fdtag{background:#FFF1C9;color:#7A5200}.feest,.feestnew{display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:16px;background:var(--card);border:1px solid var(--line)}.feestnew{background:transparent;border:0;padding:0}.gangen{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}.gangen li{display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:14px;background:var(--sub)}.feest label .hint{display:block;margin-bottom:2px}
 .stepr{display:inline-flex;gap:2px}.soepr{flex-wrap:wrap}.soepr .stepr{flex-basis:100%;align-items:center;gap:10px}
 .kidp{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:16px;background:var(--sub)}.kidp .li{background:var(--card)}.kkop{justify-content:space-between;align-items:center;margin-top:6px}.kkop h3{margin:0}.kform{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;padding:10px;border-radius:14px;background:var(--card);border:1px solid var(--line)}button.sm{min-height:40px;padding:4px 12px;font-size:14px}
+.bood .bvand{margin:-4px 0 0;font-weight:800;color:var(--pinkInk)}
+.bkop{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.bkop select{width:auto;min-height:40px;border-radius:999px;padding:0 34px 0 14px;font-weight:800;font-size:14px;background-color:var(--card)}
+.tchip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line2);background:var(--card);font-weight:800;font-size:14px;cursor:pointer}.tchip.on{background:var(--pinkSoft);border-color:var(--pink);color:var(--pinkInk)}.tchip:focus-within{outline:3px solid var(--pink);outline-offset:2px}
+.bextra{flex-wrap:nowrap;gap:8px;padding-top:6px}.bextra input{flex:1;min-width:0}.bextra button{flex:none;min-width:52px;font-size:22px;padding:0}
+.bmeer .irow .grow>.hint{font-weight:600}.bmeer .irow[aria-expanded=true] .ich{transform:rotate(90deg)}
+.bopen{display:flex;flex-direction:column;gap:8px;padding:2px 16px 14px}
+.gerk{display:flex;align-items:center;gap:12px;min-height:48px;padding:6px 12px;border-radius:14px;background:var(--sub);color:var(--ink);border:0;width:100%;text-align:left;font-weight:800;box-shadow:none}.gerk .box{width:22px;height:22px;border-radius:7px;border:2px solid var(--line2);background:var(--card);display:grid;place-items:center;color:transparent;flex:none}.gerk.on .box{background:var(--pink);border-color:var(--pink);color:#fff}.gerk.on .grow{text-decoration:line-through;color:var(--soft)}.gerk small{font-weight:700;color:var(--soft);white-space:nowrap}
+.bklein{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px}
 .shopv{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:16px;background:var(--card)}.shopv .hint{margin:0}.shopc{display:flex;flex-wrap:wrap;gap:6px}.shopc button{min-height:40px;padding:6px 12px;border-radius:999px;font-size:14px;background:var(--sub);color:var(--soft);border:1.5px solid var(--line);text-decoration:line-through}.shopc button[aria-pressed=true]{background:var(--pinkSoft);color:var(--pinkInk);border-color:var(--pink);text-decoration:none}.shopv .linkish{align-self:flex-start}
 .storesel{display:flex;align-items:center;gap:8px;font-weight:800}.storesel select{width:auto;flex:1;max-width:220px}
 .kokdagen.p8{grid-template-columns:repeat(8,minmax(0,1fr))}.kokdagen.p8 button:first-child{background:var(--yellow)}.kokdagen.p8 button:first-child[aria-pressed=true]{background:var(--pinkSoft)}
@@ -1057,9 +1065,9 @@ function vPrep(){
  <button class="soft" data-act="resetprep" type="button" style="align-self:flex-start">Vinkjes wissen</button></section>`}
 
 // Basisvoorraad staat onder de boodschappenlijst; wat op is, komt nog altijd meteen op de boodschappenlijst.
-const basicsHTML=()=>`<section class="card"><h2>Basisvoorraad</h2><p class="hint" style="margin:0">Tik op wat (bijna) op is: het komt op de lijst. Na het afvinken in de winkel staat het weer als in huis.</p>
+const basicsBody=()=>`<p class="hint" style="margin:0">Tik op wat (bijna) op is: het komt op de lijst.</p>
  <div class="basics">${(Array.isArray(S.basics)?S.basics:[]).map((b,j)=>{const low=basicLow(b.n);return`<span class="bas${low?' low':''}"><button type="button" data-basic="${j}" aria-pressed="${low}">${esc(b.n)}<small>${low?'op de lijst':'in huis'}</small></button><button class="icon" type="button" data-delb="${j}" aria-label="${esc(b.n)} niet meer bijhouden">×</button></span>`}).join('')}</div>
- <form class="row" data-form="basic"><input id="basicn" aria-label="Nieuwe basis bijhouden" placeholder="bv. Azijn"><button type="submit">Bijhouden</button></form></section>`;
+ <form class="row" data-form="basic"><input id="basicn" aria-label="Nieuwe basis bijhouden" placeholder="bv. Azijn"><button type="submit">Bijhouden</button></form>`;
 function vStock(){
  if(!stockOpen){const n=l=>S.stock.filter(s=>s.loc===l).reduce((a,s)=>a+(+s.por||0),0);
   return`<section class="card m"><button type="button" class="kop" data-act="stockopen" aria-expanded="false"><span class="grow"><h2>Voorraad</h2><span class="hint" style="display:block">Koelkast ${porties(n(LOC.koelkast))} · diepvries ${porties(n(LOC.diepvries))}</span></span><span class="chev" aria-hidden="true">›</span></button></section>`}
@@ -1348,32 +1356,39 @@ function gRij(x){const p=!x.vaag&&!x.done&&prijsVoor(S.store,x.n),voor=x.voor?.l
  if(x.vaag)return`<div class="gi${x.done?' done':''}"><input type="checkbox" data-g="${esc(x.k)}"${x.done?' checked':''} aria-label="${esc(qTekst(x))} afvinken"><span class="gn">${esc(qTekst(x)||'Iets')} van… <span class="q">welk product?</span><span class="gv">${esc(voor)}</span></span><span class="gp"></span><span class="ga">${url&&/^https:\/\//.test(url)?`<a class="icon zoek" href="${esc(url)}" target="_blank" rel="noopener noreferrer" aria-label="Recept openen om te kijken">↗</a>`:''}</span>
   ${x.done?'':`<form class="vaag" data-form="vaag" data-k="${esc(x.k)}"><input aria-label="Welk product is het?" placeholder="Wat staat er in het recept? bv. Bugles" autocomplete="off"><button type="submit">OK</button></form>`}</div>`;
  return`<label class="gi${x.done?' done':''}"><input type="checkbox" data-g="${esc(x.k)}"${x.done?' checked':''}><span class="gn">${esc(x.n)}${qTekst(x)?` <span class="q">${esc(qTekst(x))}</span>`:''}${voor?`<span class="gv">${esc(voor)}</span>`:''}</span><span class="gp"${p?` title="Ongeveer, bij ${esc(S.store)}"`:''}>${p?'± '+eur(p.p):''}</span><span class="ga">${x.done?'':`<a class="icon zoek" href="${esc(zoekLink(S.store,x.n))}" target="_blank" rel="noopener noreferrer" aria-label="${esc(x.n)} zoeken bij ${esc(S.store)}">${ZOEKICON}</a>`}${x.extra?`<button class="icon" type="button" data-delx="${x.extra}" aria-label="${esc(x.n)} van de lijst halen">×</button>`:''}</span></label>`}
+// Boodschappen (26 december 2026, op vraag van Koen: "te veel info, ruis"): bovenaan enkel titel, aantal, winkel en tassen; meteen de lijst;
+// per gerecht afvinken (gekocht of nu niet nodig), prijzen en basisvoorraad dichtgeklapt onderaan. Datums staan enkel in Menu.
+let prijsOpen=false,basisOpen=false;
+const VINK='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
+const brij=(act,open,titel,sub)=>`<button type="button" class="irow" data-act="${act}" aria-expanded="${open}"><span class="grow">${titel}<span class="hint">${sub}</span></span>${ichev}</button>`;
 function vBood(){
- const g=groceries(),frozen=g.some(x=>x.cat===F&&!x.done),o=order();
- const bring=[['tassen','🛍️ Boodschappentassen'],...(frozen?[['diepvries','🧊 Diepvrieszak','Er staat diepvries op de lijst']]:[])],np=!g.some(x=>!x.vaag&&prijsVoor(S.store,x.n));
- return `<div class="grid" style="grid-template-columns:1fr">
- <section class="card y"><div class="row" style="justify-content:space-between"><h2>Boodschappenlijst</h2><span class="hint" style="flex-basis:100%;order:3">Boodschappen doen: ${esc(kortD(winkelOf(plan)))} · prepdag ${esc(kortD(prepOf(plan)))}</span><span class="pill">${g.filter(x=>!x.done).length} te halen</span></div>
- ${cook().length?'':'<p style="margin:0;font-weight:700">Voor deze week is er nog geen menu. <button type="button" class="linkish" data-sub="menu">Kies eerst een menu</button>; de ingrediënten komen dan automatisch op de lijst.</p>'}
-${(()=>{const l=shopGerechten(),niet=nietNu(),aan=l.filter(([k])=>!niet.includes(k)).length;return l.length>1&&aan<l.length?`<p class="hint" style="margin:0">Enkel boodschappen voor ${aan} van ${l.length} gerechten · <button type="button" class="linkish" data-act="shopopen">aanpassen</button></p>`:''})()}
-${(()=>{const niet=nietNu(),gk=gekochtL(),c=cook(),l=shopGerechten().filter(([k])=>!niet.includes(k));if(!l.length)return'';
+ const g=groceries(),frozen=g.some(x=>x.cat===F&&!x.done),o=order(),np=!g.some(x=>!x.vaag&&prijsVoor(S.store,x.n));
+ const bring=[['tassen','🛍️ Tassen'],...(frozen?[['diepvries','🧊 Diepvrieszak']]:[])];
+ const c=cook(),l=shopGerechten(),niet=nietNu(),gk=gekochtL(),uit=l.filter(([k])=>niet.includes(k)||gk.includes(k));
  const por=k=>k==='friet'?countOn(dayOf(plan,5)):c.filter(o=>o.r.id===k).reduce((t,o)=>t+o.por,0);
- return`<div class="gerl" aria-label="Gerechten van deze week"><p class="hint" style="margin:0">Gerekend voor wie er aan tafel zit. Alles voor een gerecht gekocht? Tik op Gekocht.</p>${l.map(([k,n])=>{const on=gk.includes(k),p=por(k);return`<div class="gerr${on?' on':''}"><span class="grow">${esc(n)}<small>${p} ${p===1?'portie':'porties'}</small></span><button type="button" class="${on?'':'soft '}sm" data-gekocht="${esc(k)}" aria-pressed="${on}" aria-label="${esc(n)}: ${on?'gekocht, tik om terug op de lijst te zetten':'alles gekocht'}">${on?'✓ Gekocht':'Gekocht'}</button></div>`}).join('')}</div>`})()}
- <label class="hint storesel">Winkel<select data-storesel aria-label="Winkel">${WINKELS.map(w=>`<option${S.store===w?' selected':''}>${esc(w)}</option>`).join('')}</select></label>
- 
- <div class="bring"><div class="lab">Niet vergeten mee te nemen</div>${bring.map(([k,t,h])=>`<label class="gi${S.bring[k]?' done':''}"><input type="checkbox" data-bring="${k}"${S.bring[k]?' checked':''}><span class="gn">${t}${h?`<span class="gv">${h}</span>`:''}</span></label>`).join('')}</div>
- ${o.map((c,ci)=>{const its=g.filter(x=>x.cat===c);if(!its.length)return'';return`<div><div class="cat"><span>${c}${c===F?' · altijd als laatste':''}</span>${ci>0&&c!==F?`<button class="icon" type="button" data-up="${ci}" aria-label="${c} eerder in de looproute"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>`:''}</div>
+ const e=schatting(g),me=e.per[S.store],bonBezig=!!bonHTML();
+ return `<div class="grid" style="grid-template-columns:1fr">
+ <section class="card y bood"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h2>Boodschappen</h2><span class="pill">${g.filter(x=>!x.done).length} te halen</span></div>
+ ${winkelOf(plan)===TODAY?'<p class="bvand">Vandaag boodschappen</p>':''}
+ <div class="bkop"><select data-storesel aria-label="Winkel">${WINKELS.map(w=>`<option${S.store===w?' selected':''}>${esc(w)}</option>`).join('')}</select>${bring.map(([k,t])=>`<label class="tchip${S.bring[k]?' on':''}"><input type="checkbox" class="sr" data-bring="${k}"${S.bring[k]?' checked':''}>${t}</label>`).join('')}</div>
+ ${uit.length?`<p class="hint" style="margin:0">${uit.length} ${uit.length===1?'gerecht':'gerechten'} afgevinkt · <button type="button" class="linkish" data-act="shopopen">aanpassen</button></p>`:''}
+ ${c.length?'':'<p style="margin:0;font-weight:700">Voor deze week is er nog geen menu. <button type="button" class="linkish" data-sub="menu">Kies eerst een menu</button>; de ingrediënten komen dan vanzelf op de lijst.</p>'}
+ ${o.map((cat,ci)=>{const its=g.filter(x=>x.cat===cat);if(!its.length)return'';return`<div><div class="cat"><span>${cat}${cat===F?' · als laatste':''}</span>${ci>0&&cat!==F?`<button class="icon" type="button" data-up="${ci}" aria-label="${cat} eerder in de looproute"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>`:''}</div>
  <div class="glist${np?' np':''}${its.some(x=>x.extra)?' x':''}">${its.map(gRij).join('')}</div></div>`}).join('')}
- ${(()=>{const l=shopGerechten(),niet=nietNu(),aan=l.filter(([k])=>!niet.includes(k)).length;if(l.length<2)return'';
-  return shopOpen?`<div class="shopv" id="shopv"><div class="row" style="justify-content:space-between;align-items:baseline"><b>Welke gerechten koop je nu?</b><button type="button" class="linkish" data-act="shopopen">sluiten</button></div><span class="hint">Tik een gerecht uit als je het nu niet koopt. Het blijft op het menu.</span><div class="shopc" role="group" aria-label="Gerechten op de lijst">${l.map(([k,n])=>`<button type="button" data-shopr="${esc(k)}" aria-pressed="${!niet.includes(k)}">${esc(n)}</button>`).join('')}</div>${aan<l.length?`<button type="button" class="linkish" data-act="shopalles">Alles weer aanzetten</button>`:''}</div>`
-  :`<button type="button" class="ghost" data-act="shopopen" style="align-self:flex-start">Kies welke gerechten je nu koopt</button>`})()}
- <form class="row" data-form="item"><label for="item" class="hint" style="flex-basis:100%">Iets extra op de lijst</label><input id="item" autocomplete="off" placeholder="bv. bananen"><button type="submit">Toevoegen</button></form>
- <div class="row"><button class="soft" data-act="copylist" type="button">Kopieer wat nog nodig is</button><button class="soft" data-act="clearchk" type="button">Alle vinkjes wissen</button>${S.extra.some(e=>e.done)?'<button class="soft" data-act="cleanx" type="button">Afgevinkte extra’s weghalen</button>':''}<span class="hint" role="status" id="listcopied"></span><span class="hint">De afdelingen zet je met het pijltje in de volgorde van jouw ${esc(S.store)}.</span></div>
- ${(()=>{const e=schatting(g),me=e.per[S.store];return`<div class="pbox">
- <div class="row" style="justify-content:space-between"><b>${me.k?`± ${eur(me.som)} bij ${esc(S.store)}`:`Nog geen prijzen van ${esc(S.store)}`}</b><span class="hint">${me.k?`prijs van ${me.k} van de ${e.open} producten gekend`:'Scan een kasticket'}</span></div>
- ${e.samen?`<span class="hint">Voor dezelfde ${e.samen.n} producten: ${Object.entries(e.samen.per).sort((a,b)=>a[1]-b[1]).map(([w,t],i)=>`${i?'':'<b>'}${esc(w)} ${eur(t)}${i?'':'</b>'}`).join(' · ')}</span>`:e.met.length>1?'<span class="hint">Nog te weinig gemeenschappelijke prijzen om winkels te vergelijken.</span>':''}
- <div class="row"><button type="button" class="soft" data-file="bonfile">📷 Kasticket scannen</button><input type="file" id="bonfile" accept="image/*" capture="environment" data-bonfile hidden aria-label="Foto van het kasticket"><button type="button" class="ghost" data-file="bonfoto">Foto kiezen</button><input type="file" id="bonfoto" accept="image/*" data-bonfile hidden aria-label="Foto van het kasticket kiezen"></div>
- ${bonHTML()}</div>`})()}</section>
- ${basicsHTML()}
+ <form class="row bextra" data-form="item"><label for="item" class="sr">Iets extra op de lijst</label><input id="item" autocomplete="off" placeholder="Iets extra, bv. kaas"><button type="submit" aria-label="Toevoegen">+</button></form>
+ </section>
+ <section class="card ilist bmeer">
+ ${l.length?brij('shopopen',shopOpen,'Per gerecht',uit.length?`${uit.length} van ${l.length} afgevinkt`:`${l.length} ${l.length===1?'gerecht':'gerechten'} · voor wie aan tafel zit`):''}
+ ${shopOpen&&l.length?`<div class="bopen" id="shopv"><p class="hint" style="margin:0">Vink een gerecht af en alles daarvoor gaat van de lijst.</p>${l.map(([k,n])=>{const off=niet.includes(k)||gk.includes(k),pp=por(k);return`<button type="button" class="gerk${off?' on':''}" data-gekocht="${esc(k)}" aria-pressed="${off}"><span class="box">${VINK}</span><span class="grow">${esc(n)}</span><small>${pp} ${pp===1?'portie':'porties'}</small></button>`}).join('')}</div>`:''}
+ ${brij('prijsopen',prijsOpen||bonBezig,'Prijzen en kasticket',me.k?`± ${eur(me.som)} bij ${esc(S.store)}`:`Nog geen prijzen van ${esc(S.store)}`)}
+ ${prijsOpen||bonBezig?`<div class="bopen">${me.k?`<span class="hint">Prijs van ${me.k} van de ${e.open} producten gekend</span>`:''}
+  ${e.samen?`<span class="hint">Voor dezelfde ${e.samen.n} producten: ${Object.entries(e.samen.per).sort((a,b)=>a[1]-b[1]).map(([w,t],i)=>`${i?'':'<b>'}${esc(w)} ${eur(t)}${i?'':'</b>'}`).join(' · ')}</span>`:''}
+  <div class="row"><button type="button" class="soft" data-file="bonfile">📷 Kasticket scannen</button><input type="file" id="bonfile" accept="image/*" capture="environment" data-bonfile hidden aria-label="Foto van het kasticket"><button type="button" class="ghost" data-file="bonfoto">Foto kiezen</button><input type="file" id="bonfoto" accept="image/*" data-bonfile hidden aria-label="Foto van het kasticket kiezen"></div>
+  ${bonHTML()}</div>`:''}
+ ${brij('basisopen',basisOpen,'Basisvoorraad',(()=>{const n=(Array.isArray(S.basics)?S.basics:[]).filter(b=>basicLow(b.n)).length;return n?`${n} op de lijst`:'Zout, olie, wc-papier… tik wat op is'})())}
+ ${basisOpen?`<div class="bopen">${basicsBody()}</div>`:''}
+ </section>
+ <div class="bklein"><button type="button" class="linkish" data-act="copylist">Lijst kopiëren</button><button type="button" class="linkish" data-act="clearchk">Vinkjes wissen</button>${S.extra.some(e=>e.done)?'<button type="button" class="linkish" data-act="cleanx">Afgevinkte extra’s weghalen</button>':''}<span class="hint" role="status" id="listcopied"></span></div>
 </div>`}
 
 let agOff=0,agSel=TODAY;
@@ -2154,6 +2169,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  const blijf=f=>{const y=$('#shopv')?.getBoundingClientRect().top;f();render();const n=$('#shopv');if(n&&y!=null)window.scrollBy({top:n.getBoundingClientRect().top-y,behavior:'instant'})};
  if(d.shopr!=null){blijf(()=>{const w=wk(),niet=nietNu();w.nietNu=niet.includes(d.shopr)?niet.filter(x=>x!==d.shopr):[...niet,d.shopr]});return}
  if(d.act==='shopopen'){shopOpen=!shopOpen;render();if(shopOpen)setTimeout(()=>$('#shopv')?.scrollIntoView({block:'center',behavior:'smooth'}),30);return}
+ if(d.act==='prijsopen'){prijsOpen=!prijsOpen;render();return}
+ if(d.act==='basisopen'){basisOpen=!basisOpen;render();return}
  if(d.act==='shopalles'){blijf(()=>{wk().nietNu=[]});return}
  if(d.feestnew!=null){const i=+d.feestnew;if(i>=0&&i<7&&feestKan(dayOf(plan,i))){const w=wk();(w.feest&&typeof w.feest==='object'?w.feest:(w.feest={}))[i]={naam:(FAMFEEST.includes(fdOp(dayOf(plan,i)))?fdOp(dayOf(plan,i)):'')||(b=>b.length?'Verjaardag '+names(b.map(x=>x.n)):'')(bdOp(dayOf(plan,i))),gasten:countOn(dayOf(plan,i)),g:['voorgerecht','hoofdgerecht','dessert'].map(s=>({id:newId(),s,r:'',t:''}))};render()}return}
  if(d.feestvan){const[i,id]=d.feestvan.split('|'),x=(S.feesten||[]).find(f=>f&&f.id===id);if(x&&+i>=0&&+i<7){const w=wk();(w.feest&&typeof w.feest==='object'?w.feest:(w.feest={}))[+i]={naam:x.naam||'',gasten:+x.gasten||countOn(dayOf(plan,+i)),g:x.g.map(g=>({id:newId(),s:g.s,r:g.r&&rec(g.r)?g.r:'',t:g.t||''}))};render()}return}
@@ -2172,7 +2189,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(d.kokedit){const r=rec(d.kokedit);if(!r)return;draft={id:r.id,n:r.n,s:5,a:r.a,w:r.w,i:ingText(r),p:r.p||'',v:r.v||'',fz:r.fz,live:!!r.live,url:r.url,img:r.img};sub='recepten';render();setTimeout(()=>{const f=$('[data-form="recipe"]');if(f){f.scrollIntoView({block:'start'});$('#rp')?.focus({preventScroll:true})}},60);return}
  if(d.putbij!=null){putBij(+d.putbij);render();return}
  if(d.delbij!=null){const w=wk(),a=JSON.stringify(w);if(w.bij)delete w.bij[d.delbij];setUndo('Bijgerecht verwijderd.',()=>{S.weeks[plan]=JSON.parse(a)});render();return}
- if(d.gekocht!=null){const w=wk(),k=d.gekocht;if(!shopGerechten().some(([x])=>x===k))return;const cur=gekochtL();w.gekocht=cur.includes(k)?cur.filter(x=>x!==k):[...cur,k];if(!w.gekocht.length)delete w.gekocht;render();return}
+ if(d.gekocht!=null){const w=wk(),k=d.gekocht;if(!shopGerechten().some(([x])=>x===k))return;const niet=nietNu(),cur=gekochtL();
+  if(niet.includes(k)){w.nietNu=niet.filter(x=>x!==k);if(!w.nietNu.length)delete w.nietNu}else{w.gekocht=cur.includes(k)?cur.filter(x=>x!==k):[...cur,k];if(!w.gekocht.length)delete w.gekocht}blijf(()=>{});return}
  if(d.welmee){const[i0,n]=d.welmee.split('|'),i=+i0,w=wk();if(!(i>=0&&i<7)||!APART.includes(n))return;
   if(!w.welMee||typeof w.welMee!=='object')w.welMee={};const cur=Array.isArray(w.welMee[i])?w.welMee[i]:[],nu=cur.includes(n)?cur.filter(x=>x!==n):[...cur,n];
   if(nu.length)w.welMee[i]=nu;else delete w.welMee[i];render();return}
@@ -2295,7 +2313,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(d.act==='copylist'){const l=groceries().filter(x=>!x.done),out=$('#listcopied');
   const txt=order().map(c=>{const i=l.filter(x=>x.cat===c);return i.length?c+'\n'+i.map(x=>`- ${x.vaag?(qTekst(x)+' van… (zie recept)'):x.n+' '+qTekst(x)}`.trim()).join('\n'):''}).filter(Boolean).join('\n\n');
   (navigator.clipboard?.writeText(txt)||Promise.reject()).then(()=>out.textContent='Gekopieerd. Plak het in een berichtje.',()=>out.textContent='Kopiëren is niet gelukt.');return}
- else if(d.act==='clearchk'){wk().chk={};delete wk().gekocht;S.extra.forEach(x=>x.done=false);S.bring={}}else if(d.act==='newday')S.board.forEach(c=>{c.done=false;c.who=[]});
+ else if(d.act==='clearchk'){wk().chk={};delete wk().gekocht;delete wk().nietNu;S.extra.forEach(x=>x.done=false);S.bring={}}else if(d.act==='newday')S.board.forEach(c=>{c.done=false;c.who=[]});
  else if(d.act==='resetstars')S.stars={};else if(d.act==='unpack')S.pack.forEach(p=>p.done=false);
  else if(d.act==='frame'){openFrame();return}
  else if(d.act==='logout'){uitloggen();return}
