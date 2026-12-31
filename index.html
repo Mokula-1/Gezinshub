@@ -937,27 +937,29 @@ function afvalInst(){const a=afvalA(),c=afvalC(),kom=(c?.items||[]).filter(i=>i.
  <button type="button" class="soft" data-act="afvaltest" style="align-self:flex-start"${afvalBezig?' disabled':''}>${afvalBezig?'Bezig…':'Ophaaldagen nakijken'}</button>
  ${c?.err?`<p class="hint warn" role="alert" style="margin:0">${esc(AFOUT[c.err]||'Limburg.net is momenteel niet bereikbaar. Probeer het later opnieuw.')}</p>`:c?(dagen.length?`<ul class="list">${dagen.map(d=>`<li><span><b>${esc(nice(parse(d)))}</b> · ${esc(enLijst(afvalOp(d)))}</span></li>`).join('')}</ul>`:'<p class="hint" style="margin:0">Geen ophalingen gevonden in de komende drie maanden.</p>'):''}
  ${a.vanaf&&a.vanaf>TODAY?`<p class="hint" style="margin:0">Op het Overzicht vanaf ${esc(nice(parse(a.vanaf)))} ${a.vanaf.slice(0,4)}.</p>`:''}</section>`}
+// Vangnet (31 december 2026: een feestmenu op Oudejaarsavond liet het hele Overzicht leeg): loopt één kaartje vast, dan blijft de rest staan.
+const veilig=(f,n)=>{try{return f()}catch(e){console.error(e);return`<section class="card"><h2>${esc(n)}</h2><p class="hint" style="margin:0">Dit kaartje kon niet getoond worden (${esc(String(e&&e.message||e))}).</p></section>`}};
 function vThuis(){
  const tn=meal(THIS,IDX),tm=IDX===6?meal(NEXT,0):meal(THIS,IDX+1),eaten=wk(THIS).eaten[IDX],evs=[...studieOp(TODAY),...studieOp(ymd(addDays(now,1))).map(e=>({...e,t:'morgen'})),...evOn(TODAY),...hobbyOn(TODAY)].sort((a,b)=>(a.studie?0:1)-(b.studie?0:1)||String(a.t).localeCompare(String(b.t)));
  const g=groceries(),open=g.filter(x=>!x.done).length,openC=(Array.isArray(S.board)?S.board:[]).filter(c=>!c.done).length;
  const thaw=tm?.loc===LOC.diepvries?`<section class="card s"><div class="lab">Vanavond niet vergeten</div><h3>Haal de ${esc(tm.n.toLowerCase())} uit de diepvries voor morgen.</h3>${tm.st?`<button type="button" data-thaw="${esc(tm.st.id)}" style="align-self:flex-start">Ligt in de koelkast</button>`:''}</section>`:'';
- const how=tn?.weg?'Geen avondeten thuis':tn?.vers&&!eaten?`Vers koken · ${(+tn.r.a||0)+(+tn.r.w||0)} min`:eaten?'Opgegeten.':tn?.fries?'Vrije avond':tn?.rest?'Prepdag: vanavond eten we de restjes':tn?.prep?'Prepdag: vanavond eten we vers van het prepgerecht':!tn?'Kies een gerecht in het weekmenu':tn.loc?`Uit de ${tn.loc}${tn.r?.v?' · '+tn.r.v:''}`:'';
+ const how=tn?.weg?'Geen avondeten thuis':tn?.feest?(n=>`Feestmenu · ${n} ${n===1?'gang':'gangen'}`)((Array.isArray(tn.feest.g)?tn.feest.g:[]).length):tn?.vers&&!eaten?`Vers koken · ${(+tn.r?.a||0)+(+tn.r?.w||0)} min`:eaten?'Opgegeten.':tn?.fries?'Vrije avond':tn?.rest?'Prepdag: vanavond eten we de restjes':tn?.prep?'Prepdag: vanavond eten we vers van het prepgerecht':!tn?'Kies een gerecht in het weekmenu':tn.loc?`Uit de ${tn.loc}${tn.r?.v?' · '+tn.r.v:''}`:'';
  return `<div class="grid">
- <section class="card"><div class="row" style="justify-content:space-between"><h2>Thuis vandaag</h2><span class="pill">Koken voor ${countOn(TODAY)}</span></div>${famHTML()}
+ <section class="card"><div class="row" style="justify-content:space-between"><h2>Thuis vandaag</h2><span class="pill">Koken voor ${countOn(TODAY)}</span></div>${veilig(()=>famHTML(),'Thuis vandaag')}
  <a class="btn" href="#wisseldag" style="align-self:flex-start">Regeling en uitzonderingen</a></section>
  <section class="card hero"><span class="blob" style="right:-40px;top:-56px;width:120px;height:120px;background:var(--sun)" aria-hidden="true"></span><span class="blob" style="right:60px;bottom:-30px;width:70px;height:70px;background:#FF8FB4" aria-hidden="true"></span>
  <div class="lab">VANAVOND</div><div class="big">${esc(menuFor(IDX))}</div><p style="margin:0;font-weight:700">${esc(how)}</p>
  <div class="row" style="margin-top:auto">${tn&&!tn.fries&&!tn.rest&&!tn.prep&&!tn.weg&&!eaten?`<button type="button" data-act="eat">Opgegeten</button>`:''}${tn?.r?.url?`<a class="btn" href="${esc(safe(tn.r.url))}" target="_blank" rel="noopener noreferrer">Bereiding</a>`:''}<button type="button" data-act="koken">Koken</button><a class="btn" href="#eten/menu">Menu</a></div></section>
- <section class="card p">${countdown()}<a class="btn" href="#wisseldag" style="align-self:flex-start">Wisseldag voorbereiden</a></section>
- ${afvalTegel()}
- ${liefjesHTML()}
+ <section class="card p">${veilig(()=>countdown(),'Wissels')}<a class="btn" href="#wisseldag" style="align-self:flex-start">Wisseldag voorbereiden</a></section>
+ ${veilig(()=>afvalTegel(),'Afval')}
+ ${veilig(()=>liefjesHTML(),'Liefjes')}
  ${thaw}
  ${(()=>{const bds=[];for(let n=0;n<=7;n++){const ds=ymd(addDays(now,n));bdOp(ds).forEach(x=>bds.push({...x,ds,off:n}))}
   const bdRij=x=>`<li class="li"><time>${x.off===0?'vandaag':x.off===1?'morgen':esc(kortD(x.ds))}</time><span class="mini bd" aria-hidden="true">🎂</span><span class="grow"><b>${esc(x.off===0?'Verjaardag ':'')}${esc(bdTekst(x))}</b>${x.idee?` <span class="hint">· cadeau: ${esc(x.idee)}</span>`:''}</span></li>`;
   return evs.length||bds.length?`<section class="card m"><h2>Vandaag</h2><ul class="list">${bds.map(bdRij).join('')}${evs.map(e=>evRow(e,false)).join('')}</ul><a class="btn" href="#agenda" style="align-self:flex-start">Agenda</a></section>`:''})()}
- ${hwHome()}
+ ${veilig(()=>hwHome(),'Huiswerk')}
  ${open||[THIS,NEXT,W2].some(m=>winkelOf(m)===TODAY)?`<section class="card y"><h2>Boodschappen</h2>${(m=>m?`<span class="pill" style="align-self:flex-start;background:var(--card)">🛒 Vandaag boodschappen doen</span>`:'')([THIS,NEXT,W2].find(m=>winkelOf(m)===TODAY))}${open?`<p style="margin:0"><b style="font:600 30px Fredoka,sans-serif">${open}</b> <span style="font-weight:700">${open===1?'product':'producten'} op de lijst</span></p>${g.some(x=>x.cat===F&&!x.done)?'<span class="pill" style="align-self:flex-start">🧊 Diepvrieszak meenemen</span>':''}`:'<p style="margin:0;font-weight:700">Alles is in huis.</p>'}<a class="btn" href="#boodschappen" style="align-self:flex-start">Naar de lijst</a></section>`:''}
-  ${finTegel()}
+  ${veilig(()=>finTegel(),'Onze pot')}
  ${openC?`<section class="card l"><h2>Samen thuis</h2><p style="margin:0;font-weight:700">${openC+(openC===1?' activiteit':' activiteiten')} om samen te doen</p><a class="btn" href="#taken" style="align-self:flex-start">Naar Samen</a></section>`:''}
  <section class="card"><h2>Vraag het aan de hub</h2><form class="talk" data-form="talk"><label for="talk" class="hint" style="flex-basis:100%">Typ bijvoorbeeld “melk op de lijst”, “nieuw weekmenu” of “wat eten we?”</label><input id="talk" autocomplete="off" placeholder="Typ je vraag…"><button type="submit">Versturen</button></form>
  ${talkReply?`<p class="reply" role="status">${esc(talkReply)}</p>`:''}</section>
@@ -2146,7 +2148,7 @@ function render(){
  if(v==='agenda'&&location.hash!=='#agenda/'+agSub)history.replaceState(null,'','#agenda/'+agSub);
  if(v==='thuis'&&location.hash==='#thuis/liefjes'){history.replaceState(null,'','#thuis');setTimeout(()=>$('.liefjes')?.scrollIntoView({block:'start',behavior:'smooth'}),80)}
  $('#tabs').innerHTML=tabsZicht().map(([k,t])=>`<a href="#${k}"${k===v?' aria-current="page"':''}>${t}</a>`).join('');$('#bnav').innerHTML=bnavHTML(v);document.body.classList.toggle('fridge',isFridge());
- const fid=document.activeElement?.id;$("#main").innerHTML=VIEWS[v]();if(fid)document.getElementById(fid)?.focus({preventScroll:true});mountCanvas();vecKaart();dock();save();tabZicht();wakeKoken();if(veegNa){veeg(veegNa);veegNa=0}if(v==='eten'&&sub==='recepten')wantTips()}
+ const fid=document.activeElement?.id;let html;try{html=VIEWS[v]()}catch(e){console.error(e);html=`<div class="grid"><section class="card"><h2>Deze pagina kon niet getoond worden</h2><p class="hint" style="margin:0">Er liep iets mis. Stuur dit naar Koen: ${esc(String(e&&e.message||e))}</p><a class="btn" href="#instellingen" style="align-self:flex-start">Naar Instellingen</a></section></div>`}$("#main").innerHTML=html;if(fid)document.getElementById(fid)?.focus({preventScroll:true});mountCanvas();vecKaart();dock();save();tabZicht();wakeKoken();if(veegNa){veeg(veegNa);veegNa=0}if(v==='eten'&&sub==='recepten')wantTips()}
 
 function newMenu(all){const w=wk(),prev=JSON.stringify(w),was=JSON.parse(prev).menu,m=plan,old=S.weeks[ymd(addDays(parse(m),-7))]?.menu||[];
  const free=i=>!w.eaten[i]&&dayOf(m,i)>=TODAY;
