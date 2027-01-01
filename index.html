@@ -392,6 +392,9 @@ button,.btn{background:var(--knop);color:var(--knopInk);font-weight:700;font-siz
 .tabs a{font-weight:700}.tabs a[aria-current=page]{background:var(--knop);color:var(--knopInk);border-color:var(--knop)}
 .hbtn{color:var(--ink)}
 .lab{letter-spacing:.06em}
+/* Geen blauw vierkantje of kader na een tik op de gsm (1 januari 2027, op vraag van Koen); met het toetsenbord blijft de focus zichtbaar */
+*{-webkit-tap-highlight-color:transparent}
+:focus:not(:focus-visible){outline:none}
 /* Donker = monochroom (1 januari 2027, op vraag van Koen: 'veel minder kleur in de nachtmodus'); enkel de kleuren van de personen blijven */
 :root[data-theme=dark] .nublok{background:#242428!important;color:#ECECEE;border:1px solid #2C2C31}
 :root[data-theme=dark] .nublok .nutag b{background:#ECECEE;color:#111113}
@@ -402,6 +405,7 @@ button,.btn{background:var(--knop);color:var(--knopInk);font-weight:700;font-siz
 :root[data-theme=dark] .card.hero{background:#242428;color:#ECECEE}
 :root[data-theme=dark] .thema button[aria-pressed=true]{background:#ECECEE;color:#111113}
 :root[data-theme=dark] .bar i{background:#ECECEE}
+:root[data-theme=dark] .misk{background:#ECECEE;color:#111113}
 @media (prefers-color-scheme:dark){
 :root:not([data-theme=light]) .nublok{background:#242428!important;color:#ECECEE;border:1px solid #2C2C31}
 :root:not([data-theme=light]) .nublok .nutag b{background:#ECECEE;color:#111113}
@@ -412,6 +416,7 @@ button,.btn{background:var(--knop);color:var(--knopInk);font-weight:700;font-siz
 :root:not([data-theme=light]) .card.hero{background:#242428;color:#ECECEE}
 :root:not([data-theme=light]) .thema button[aria-pressed=true]{background:#ECECEE;color:#111113}
 :root:not([data-theme=light]) .bar i{background:#ECECEE}
+:root:not([data-theme=light]) .misk{background:#ECECEE;color:#111113}
 }
 /* Nu: het Overzicht volgt het uur */
 .nu{display:flex;flex-direction:column;gap:14px}
