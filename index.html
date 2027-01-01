@@ -56,6 +56,7 @@ form.row>input,form.row>select{flex:1 1 140px;width:auto}
 label.chk{display:flex;align-items:center;gap:12px;min-height:44px;font-weight:700;cursor:pointer}
 label.chk input{width:26px;height:26px;min-height:0;accent-color:var(--pink);flex:none}
 label.chk.done span{text-decoration:line-through;opacity:.6}
+.hwl{display:flex;flex-direction:column;gap:4px}.hwl label.chk.done .mini{text-decoration:none}
 .fam{display:flex;gap:14px;flex-wrap:wrap}
 .who{display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:800;font-size:14px;transition:opacity .3s}
 .who .av{width:68px;height:68px;border-radius:50%;display:grid;place-items:center;font:600 28px Sora,sans-serif;color:#3A1F2B;border:4px solid var(--card);box-shadow:0 3px 10px rgb(199 40 106/.2)}
@@ -1191,7 +1192,7 @@ function vMenu(){
  ${(()=>{const DN=['zondag','maandag','dinsdag','woensdag','donderdag','vrijdag','zaterdag'],dn=d=>DN[parse(d).getDay()],pdn=nice(parse(pd));
   const T=[['Kiezen','Kies voor elke weekdag een gerecht'],['Vastzetten','Dan verandert het menu niet per ongeluk'],['Winkelen · '+dn(wd),'Prepdag '+pdn],['Preppen · '+dn(pd),pdn[0].toUpperCase()+pdn.slice(1)],['Alles klaar','Smakelijk deze week']][f];
   const K=[`<button type="button" data-act="fillmenu">${empty===5?'Voorstel':'Aanvullen'}</button>`,`<button type="button" data-act="vastzet">${lock}Vastzetten</button>`,`<button type="button" data-sub="boodschappen">Naar de lijst</button>`,`<button type="button" data-act="kokprep">Prepplan</button>`,plan===THIS?`<button type="button" data-act="koken">Koken</button>`:''][f];
-  return`<div class="stapk"><div class="stapbar" aria-hidden="true">${[0,1,2,3].map(k=>`<i class="${k<f?'af':''}"></i>`).join('')}</div><div class="stapr"><span class="grow"><span class="stapn">${f<4?`Stap ${f+1} van 4`:'Klaar'}</span><b>${esc(T[0])}</b><span class="staps">${esc(T[1])}</span></span>${K}</div></div>
+  return`<div class="stapk"><div class="stapbar" aria-hidden="true">${[0,1,2,3].map(k=>`<i class="${k<=f?'af':''}"></i>`).join('')}</div><div class="stapr"><span class="grow"><span class="stapn">${f<4?`Stap ${f+1} van 4`:'Klaar'}</span><b>${esc(T[0])}</b><span class="staps">${esc(T[1])}</span></span>${K}</div></div>
  ${f<2?`<div class="row">${f===0?'<button type="button" class="ghost" data-sub="recepten">Recepten zoeken</button>':''}${empty<5&&!vast?'<button class="ghost" data-act="newmenu" type="button">Alles opnieuw kiezen</button>':''}</div>`:''}`})()}
  ${vast?`<div class="vastb">${lock}<span class="grow"><b>Menu vastgezet</b><span class="hint" style="display:block">door ${esc(vast.wie||'iemand')}${vast.op?' op '+esc(nice(parse(vast.op))):''}</span></span><button type="button" class="ghost" data-act="vastlos">Aanpassen</button></div>`:''}
  <div class="prepregel"><span class="grow"><b>Prepdag ${esc(kortD(pd))}</b> · winkelen ${esc(kortD(wd))}<span class="hint${wegOp(pd)?' warn':''}" style="display:block">${esc(thuis(pd))}</span></span><button type="button" class="ghost" data-act="prepopen" aria-expanded="${prepOpen}">${prepOpen?'Sluiten':'Aanpassen'}</button></div>
@@ -1338,6 +1339,7 @@ function hits(){
  ds.slice(1).forEach(d=>{const r=webZoek(d,true);out+=`<div class="cat"><span>Erbij: ${esc(d)}</span></div>${lijst(r.L,5,true)}`});
  return out+'<p class="hint" style="margin:0">Open een recept bij “Erbij” om het als bijgerecht bij een dag te zetten.</p>'}
 const toTop=()=>scrollTo(0,0);
+function naarSub(){const h='#eten/'+sub;if(location.hash!==h)location.hash=h;else{render();toTop()}}
 // Terug met de gsm (of de terugknop) = terug op dezelfde plek op de pagina (1 januari 2027, op vraag van Koen: van Koken terug naar het Overzicht).
 const SCROLL={};let hierHash=location.hash||'#thuis',terugNav=false;
 addEventListener('scroll',()=>{SCROLL[hierHash]=scrollY},{passive:true});
@@ -1747,9 +1749,9 @@ const hwKids=()=>KIDS.filter(k=>{const d=schoolVan(k.n);return d!=null&&TODAY>=d
 const hwList=()=>Array.isArray(S.homework)?S.homework:[];
 const dueTxt=ds=>{if(!ds)return'';const n=dd(ds,TODAY);return n<0?`was voor ${nice(parse(ds))}`:n===0?'voor vandaag':n===1?'voor morgen':`voor ${nice(parse(ds))}`};
 function hwRow(h){const n=h.due?dd(h.due,TODAY):9;return`<label class="chk${h.done?' done':''}"><input type="checkbox" data-hw="${esc(h.id)}"${h.done?' checked':''}><span class="mini" style="background:${col(h.who)};color:${fg(h.who)}" aria-hidden="true">${esc(ini(h.who||'?'))}</span><span class="grow"><b>${esc(h.t)}</b><br><span class="hint${!h.done&&n<=1?' soon':''}">${esc(h.who)} · ${esc(dueTxt(h.due))}</span></span><button class="icon" type="button" data-delhw="${esc(h.id)}" aria-label="${esc(h.t)} verwijderen">×</button></label>`}
-function hwHome(){const open=hwList().filter(h=>!h.done).sort((a,b)=>String(a.due||'9').localeCompare(String(b.due||'9')));
- if(!open.length)return'';
- return`<section class="card y"><div class="row" style="justify-content:space-between"><h2>Huiswerk</h2>${open.length?`<span class="pill">${open.length} te doen</span>`:''}</div>${open.length?`<ul class="list">${open.slice(0,4).map(h=>{const n=h.due?dd(h.due,TODAY):9;return`<li class="li"><span class="mini" style="background:${col(h.who)};color:${fg(h.who)}" aria-hidden="true">${esc(ini(h.who||'?'))}</span><span class="grow"><b>${esc(h.t)}</b><br><span class="hint${n<=1?' soon':''}">${esc(h.who)} · ${esc(dueTxt(h.due))}</span></span></li>`}).join('')}</ul>${open.length>4?`<p class="hint" style="margin:0">En nog ${open.length-4}.</p>`:''}`:'<p style="margin:0;font-weight:700">Geen huiswerk.</p>'}<button type="button" data-act="gohw" style="align-self:flex-start">${open.length?'Naar het huiswerk':'Huiswerk toevoegen'}</button></section>`}
+function hwHome(){const L=hwList().filter(h=>!h.done||h.done===TODAY).sort((a,b)=>(!!a.done-!!b.done)||String(a.due||'9').localeCompare(String(b.due||'9'))),open=L.filter(h=>!h.done).length;
+ if(!L.length)return'';
+ return`<section class="card y"><div class="row" style="justify-content:space-between"><h2>Huiswerk</h2><span class="pill">${open?open+' te doen':'Alles gedaan'}</span></div><div class="hwl">${L.slice(0,6).map(h=>{const n=h.due?dd(h.due,TODAY):9;return`<label class="chk${h.done?' done':''}"><input type="checkbox" data-hw="${esc(h.id)}"${h.done?' checked':''} aria-label="${esc(h.t)} (${esc(h.who)}) gedaan"><span class="mini" style="background:${col(h.who)};color:${fg(h.who)}" aria-hidden="true">${esc(ini(h.who||'?'))}</span><span class="grow"><b>${esc(h.t)}</b><br><span class="hint${!h.done&&n<=1?' soon':''}">${esc(h.who)} · ${h.done?'gedaan':esc(dueTxt(h.due))}</span></span></label>`}).join('')}</div>${L.length>6?`<p class="hint" style="margin:0">En nog ${L.length-6}.</p>`:''}<button type="button" class="ghost" data-act="gohw" style="align-self:flex-start">Naar het huiswerk</button></section>`}
 
 // ---------- Uitjes ----------
 const KOST=['Gratis','€','€€','€€€'],WAAR={binnen:'Binnen',buiten:'Buiten',allebei:'Binnen en buiten'};
@@ -2308,6 +2310,7 @@ function render(){
  if(v==='eten'&&location.hash!=='#eten/'+sub)history.replaceState(null,'','#eten/'+sub);
  if(v==='agenda'&&location.hash!=='#agenda/'+agSub)history.replaceState(null,'','#agenda/'+agSub);
  if(v==='thuis'&&location.hash==='#thuis/liefjes'){history.replaceState(null,'','#thuis');setTimeout(()=>$('.liefjes')?.scrollIntoView({block:'start',behavior:'smooth'}),80)}
+ hierHash=location.hash||'#thuis';
  $('#tabs').innerHTML=tabsZicht().map(([k,t])=>`<a href="#${k}"${k===v?' aria-current="page"':''}>${t}</a>`).join('');if(boogOpen||document.documentElement.classList.contains('ladeopen')){boogOpen=false;const h=document.documentElement;h.classList.remove('ladeopen');h.style.removeProperty('--ladey')}$('#bnav').innerHTML=bnavHTML(v);$('#bnav').classList.remove('open');const pk=$('#profkn');if(pk)pk.textContent=ini(ik()||'Koen');document.body.classList.toggle('fridge',isFridge());
  const fid=document.activeElement?.id;let html;try{html=VIEWS[v]()}catch(e){console.error(e);html=`<div class="grid"><section class="card"><h2>Deze pagina kon niet getoond worden</h2><p class="hint" style="margin:0">Er liep iets mis. Stuur dit naar Koen: ${esc(String(e&&e.message||e))}</p><a class="btn" href="#instellingen" style="align-self:flex-start">Naar Instellingen</a></section></div>`}$("#main").innerHTML=html;if(fid)document.getElementById(fid)?.focus({preventScroll:true});mountCanvas();vecKaart();dock();save();tabZicht();wakeKoken();if(veegNa){veeg(veegNa);veegNa=0}if(v==='eten'&&sub==='recepten')wantTips()}
 
@@ -2386,8 +2389,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(d.soeppor){const[id,dx]=d.soeppor.split('|'),x=soepL().find(y=>y.id===id);if(x){x.por=Math.min(40,Math.max(2,(+x.por||8)+(+dx||0)));render()}return}
  if(d.delsoep){const w=wk(),a=JSON.stringify(w.soep||[]);w.soep=soepL().filter(x=>x.id!==d.delsoep);setUndo('Soep verwijderd.',()=>{wk().soep=JSON.parse(a)});render();return}
  if(d.mday!=null){const i=+d.mday;menuOpen=menuOpen===i?-1:i;render();return}
- if(d.kokdag){if(/^\d{4}-\d{2}-\d{2}$/.test(d.kokdag)){kokD=d.kokdag;sub='koken';render();toTop()}return}
- if(d.kokprep){if(WEKEN().some(x=>x[0]===d.kokprep)){plan=d.kokprep;kokD='prep';sub='koken';render();toTop()}return}
+ if(d.kokdag){if(/^\d{4}-\d{2}-\d{2}$/.test(d.kokdag)){kokD=d.kokdag;sub='koken';naarSub()}return}
+ if(d.kokprep){if(WEKEN().some(x=>x[0]===d.kokprep)){plan=d.kokprep;kokD='prep';sub='koken';naarSub()}return}
  if(d.kokd){if(d.kokd==='prep'||/^\d{4}-\d{2}-\d{2}$/.test(d.kokd)){kokD=d.kokd;render()}return}
  if(d.kokedit){const r=rec(d.kokedit);if(!r)return;draft={id:r.id,n:r.n,s:5,a:r.a,w:r.w,i:ingText(r),p:r.p||'',v:r.v||'',fz:r.fz,live:!!r.live,url:r.url,img:r.img};sub='recepten';render();setTimeout(()=>{const f=$('[data-form="recipe"]');if(f){f.scrollIntoView({block:'start'});$('#rp')?.focus({preventScroll:true})}},60);return}
  if(d.putbij!=null){putBij(+d.putbij);render();return}
@@ -2408,7 +2411,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(d.excopen){excOpen[d.excopen]=!excOpen[d.excopen];render();return}
  if(d.agcal){agOff=Math.max(-12,Math.min(24,agOff+(+d.agcal||0)));const f=new Date(now.getFullYear(),now.getMonth()+agOff,1);agSel=agOff===0?TODAY:ymd(f);render();return}
  if(d.agday){if(/^\d{4}-\d{2}-\d{2}$/.test(d.agday)){agSel=d.agday;render()}return}
- if(d.agsub){if(AGSUBS.some(x=>x[0]===d.agsub)){agSub=d.agsub;render();scrollTo(0,0)}return}
+ if(d.agsub){if(AGSUBS.some(x=>x[0]===d.agsub)){agSub=d.agsub;const h='#agenda/'+agSub;if(location.hash!==h)location.hash=h;else{render();scrollTo(0,0)}}return}
  if(d.act==='bdopen'){bdOpen=!bdOpen;render();return}
  if(d.delbd){const a=JSON.stringify(S.verjaardagen||[]);S.verjaardagen=bdL().filter(x=>x.id!==d.delbd);setUndo('Verjaardag verwijderd.',()=>{S.verjaardagen=JSON.parse(a)});render();return}
  if(d.delstudie){const a=JSON.stringify(S.studie||[]);S.studie=studieL().filter(x=>x.id!==d.delstudie);setUndo('Studiedag verwijderd.',()=>{S.studie=JSON.parse(a)});render();return}
@@ -2483,7 +2486,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   render();return}
  if(d.thema){document.documentElement.dataset.theme=d.thema;try{localStorage.setItem('gezinshub-thema',d.thema)}catch(e){}thema();return}
  if(d.dele)S.exc.splice(+d.dele,1);else if(d.act==='newmenu')newMenu(true);else if(d.act==='fillmenu')newMenu();else if(d.act==='resetprep')wk().prep={};
- else if(d.sub){sub=d.sub;if(sub==='recepten')idee.r=null}
+ else if(d.sub){sub=d.sub;if(sub==='recepten')idee.r=null;naarSub();return}
  else if(d.hit){openHit(d.hit);return}
  else if(d.tip){const t=S.tips[plan]?.l.find(x=>x.id===d.tip);if(!t)return;idee.pers=0;idee.r=rec(t.id)||tipRec(t);idee.s=t.s;render();toTop();return}
  else if(d.act==='ideeback'){idee.r=null;idee.pers=0;render();toTop();return}
@@ -2496,7 +2499,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(d.act==='keepidee'){keepIdee();setUndoKeep()}
  else if(d.act==='editidee'){const r=idee.r;draft={...r,s:5,i:ingText(r)};sub='recepten'}
  else if(d.act==='selfidee'){draft={id:'',n:'',s:4,a:20,w:15,i:'',p:'',v:'',fz:false,live:true,url:idee.link||idee.errUrl||''};idee.err='';sub='recepten'}
- else if(d.plan){if(WEKEN().some(x=>x[0]===d.plan)){plan=d.plan;menuOpen=-1}}else if(d.act==='prepopen')prepOpen=!prepOpen;else if(d.act==='stockopen')stockOpen=!stockOpen;else if(d.act==='kokprep'){kokD='prep';sub='koken';render();toTop();return}else if(d.act==='eat')eat();else if(d.act==='vastzet'){wk().vast={wie:ik()||'',op:TODAY}}else if(d.act==='vastlos'){const w=wk();delete w.vast}else if(d.act==='koken'){const pd=[THIS,NEXT].find(m=>prepOf(m)===TODAY);plan=pd||THIS;kokD=pd?'prep':TODAY;sub='koken';location.hash='#eten/koken';return}
+ else if(d.plan){if(WEKEN().some(x=>x[0]===d.plan)){plan=d.plan;menuOpen=-1}}else if(d.act==='prepopen')prepOpen=!prepOpen;else if(d.act==='stockopen')stockOpen=!stockOpen;else if(d.act==='kokprep'){kokD='prep';sub='koken';naarSub();return}else if(d.act==='eat')eat();else if(d.act==='vastzet'){wk().vast={wie:ik()||'',op:TODAY}}else if(d.act==='vastlos'){const w=wk();delete w.vast}else if(d.act==='koken'){const pd=[THIS,NEXT].find(m=>prepOf(m)===TODAY);plan=pd||THIS;kokD=pd?'prep':TODAY;sub='koken';location.hash='#eten/koken';return}
  else if(d.act==='undo'){const f=undo?.f;undo=null;f?.()}
  else if(d.timer){const r=rec(d.timer);if(!r)return;try{audio??=new AudioContext();audio.resume()}catch(e){}const k=plan+'|'+r.id;rang.delete(k);S.timers[k]={n:r.n,end:Date.now()+r.w*60000}}
  else if(d.stoptimer)delete S.timers[d.stoptimer];
