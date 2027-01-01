@@ -1,7 +1,7 @@
 // Hartjesheuvel: service worker. Zo installeert de hub als echte app (zonder Chrome-icoontje) en opent hij ook zonder internet.
 // Met internet komt alles vers van het net (de app is dus altijd de nieuwste versie); lukt dat niet binnen 4 seconden,
 // dan toont hij de laatst bewaarde versie. De gegevens zelf bewaart de app in localStorage (gezinshub-cache).
-const CACHE = 'hh-app-1';
+const CACHE = 'hh-app-2';
 const SUPA = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js';
 const VAST = ['/', '/config.js', '/manifest.webmanifest', '/icons/hh2-badge.png', '/icons/hh2-logo.png', '/icons/hh2-64.png', '/icons/hh2-192.png', SUPA];
 self.addEventListener('install', e => e.waitUntil(
