@@ -401,6 +401,7 @@ button,.btn{background:var(--knop);color:var(--knopInk);font-weight:700;font-siz
 .nublok .nut{font:800 25px/1.15 Sora,sans-serif;letter-spacing:-.02em;overflow-wrap:anywhere}
 .nublok button,.nublok .btn{align-self:flex-start;background:#2B2130;color:#fff}.nublok .row{margin-top:6px}
 .nuterug{min-height:38px;font-size:13px;padding:0 14px}.numom{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px;border-radius:999px;background:var(--sub)}.numom button{min-height:38px;padding:0 4px;background:transparent;color:var(--soft);font-size:13px;box-shadow:none}.numom button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 2px 8px rgb(43 33 48/.1)}
+.smaak{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}.smaak li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:4px 10px;align-items:center;background:var(--sub);border-radius:18px;padding:10px}.smaak .smk{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.smk button{min-height:40px;padding:0 6px;font-size:13px;background:var(--card);color:var(--ink);border:1.5px solid var(--line2)}.smk button[aria-pressed=true]{background:var(--knop);color:var(--knopInk);border-color:var(--knop)}
 .straks{display:flex;flex-direction:column;gap:6px;margin:0;padding:0;list-style:none}
 .straks li{display:grid;grid-template-columns:52px 10px minmax(0,1fr);column-gap:10px;align-items:center;background:var(--sub);border-radius:16px;padding:10px 12px}
 .straks time{font-weight:800;color:var(--soft);font-size:13px;text-align:right}.straks i{width:10px;height:10px;border-radius:50%}.straks b{display:block}.straks small{color:var(--soft);font-weight:600}
@@ -533,6 +534,7 @@ fin:FIN0(),
 basics:[{n:'Zout',cat:D},{n:'Peper',cat:D},{n:'Olijfolie',cat:D},{n:'Bakolie',cat:D},{n:'Boter',cat:Z},{n:'Bloem',cat:D},{n:'Suiker',cat:D},{n:'Bouillonblokjes',cat:D},{n:'Ketchup',cat:D},{n:'Mayonaise',cat:D},{n:'Afwasmiddel',cat:'Overig'},{n:'Wc-papier',cat:'Overig'}],
 pack:[],
 snel:{items:[],vaak:{},mee:true},
+smaak:{},
 notes:[],
 rules:[{ic:'schoen',t:'Schoenen uit in de gang'},{ic:'handen',t:'Handen wassen voor het eten'},{ic:'scherm',t:'Aan tafel: schermen weg'},{ic:'tand',t:'Tandjes poetsen voor het slapengaan'},{ic:'maan',t:'Kleintjes om 19u30 naar bed'}]});
 let S=DEF(),PH=[],talkReply='',slideI=0,slideT=null;
@@ -786,7 +788,7 @@ const overdag=ds=>kidsOn(ds).filter(k=>!String(partOn(k,ds)?.lab||'').startsWith
 const volgRustig=ds=>{for(let n=7;n<=56;n+=7){const d=ymd(addDays(parse(ds),n));if(!overdag(d).length)return d}return''};
 function tafel(ds){if(wegOp(ds))return{n:0,txt:'Jullie zijn weg'};const nm=nietMeeOp(ds),ap=apartOp(ds),ks=kidsOn(ds).filter(k=>!ap.includes(k)),eat=ks.filter(k=>partOn(k,ds)?.eats!==false&&!nm.includes(k)),no=ks.filter(k=>!eat.includes(k)&&!nm.includes(k)),by={};
  no.forEach(k=>{const l=partOn(k,ds)?.lab||'';(by[l]??=[]).push(k)});
- const vw=['Koen','Saartje'].filter(n=>!nm.includes(n)&&!ap.includes(n)),wie=[...vw,...eat];return{n:wie.length,niet:nm,txt:(wie.length?names(wie):'Niemand')+Object.entries(by).map(([l,ks])=>` · ${names(ks)} ${l}`).join('')+(nm.length?` · ${names(nm)} ${nm.length===1?'eet':'eten'} niet mee`:'')}}
+ const vw=['Koen','Saartje'].filter(n=>!nm.includes(n)&&!ap.includes(n)),wie=[...vw,...eat];return{n:wie.length,wie,niet:nm,txt:(wie.length?names(wie):'Niemand')+Object.entries(by).map(([l,ks])=>` · ${names(ks)} ${l}`).join('')+(nm.length?` · ${names(nm)} ${nm.length===1?'eet':'eten'} niet mee`:'')}}
 // Wat er echt gekookt wordt: hetzelfde gerecht op twee dagen is één grote pot.
 // Soep voor de diepvries (Koen, 22 december 2026): weeks[m].soep = [{id, r (recept-id), por}]. Komt op de boodschappenlijst en in het prepplan
 // (ook een webrecept dat anders "vers" zou zijn), en gaat na "Zet de bakjes in de voorraad" met alle porties naar de diepvries.
@@ -908,7 +910,7 @@ function migrate(){
  if(!Array.isArray(S.homework))S.homework=[];const hwOld=ymd(addDays(now,-30));S.homework=S.homework.filter(h=>h&&h.id&&(!h.done||h.done>=hwOld));
  if(!Array.isArray(S.uitjes))S.uitjes=[];
  if(!S.fixes.uit2){S.fixes.uit2=true;UIT0.filter(u=>+u.id.slice(1)>=15&&!S.uitjes.some(x=>x.id===u.id)).forEach(u=>S.uitjes.push({...u}))}
- if(!S.couple||typeof S.couple!=='object')S.couple={start:''};if(!S.mood||typeof S.mood!=='object'||Array.isArray(S.mood))S.mood={};if(!Array.isArray(S.memos))S.memos=[];if(!S.who||typeof S.who!=='object'||Array.isArray(S.who))S.who={};if(!S.loc||typeof S.loc!=='object'||Array.isArray(S.loc))S.loc={};S.memos=S.memos.filter(x=>x&&x.id).slice(0,30);
+ if(!S.couple||typeof S.couple!=='object')S.couple={start:''};if(!S.mood||typeof S.mood!=='object'||Array.isArray(S.mood))S.mood={};if(!Array.isArray(S.memos))S.memos=[];if(!S.smaak||typeof S.smaak!=='object'||Array.isArray(S.smaak))S.smaak={};if(!S.who||typeof S.who!=='object'||Array.isArray(S.who))S.who={};if(!S.loc||typeof S.loc!=='object'||Array.isArray(S.loc))S.loc={};S.memos=S.memos.filter(x=>x&&x.id).slice(0,30);
  if(!S.prijzen||typeof S.prijzen!=='object'||Array.isArray(S.prijzen))S.prijzen={};if(!S.zoeklinks||typeof S.zoeklinks!=='object'||Array.isArray(S.zoeklinks))S.zoeklinks={};
  if(!Array.isArray(S.huis))S.huis=[];S.huis=S.huis.filter(x=>x&&typeof x==='object'&&x.id);
  const old=S.checked||{};
@@ -992,6 +994,20 @@ function afvalInst(){const a=afvalA(),c=afvalC(),kom=(c?.items||[]).filter(i=>i.
 const veilig=(f,n)=>{try{return f()}catch(e){console.error(e);return`<section class="card"><h2>${esc(n)}</h2><p class="hint" style="margin:0">Dit kaartje kon niet getoond worden (${esc(String(e&&e.message||e))}).</p></section>`}};
 // Nu (redesign B licht, 1 januari 2027, op vraag van Koen): bovenaan het Overzicht de klok en één groot blok met wat er nu telt, daaronder Straks. Alles komt uit wat er al is.
 const uurVan=t=>{const m=/^(\d{1,2})[:.u](\d{2})?/.exec(String(t||''));return m?+m[1]+(+(m[2]||0))/60:null};
+// Beoordelen (1 januari 2027, op vraag van Koen, in de plaats van "Opgegeten"): iedereen aan tafel geeft het gerecht een duim; vindt iedereen het lekker, dan wordt het een lievelingsgerecht en staat het bovenaan jullie recepten. "Klaar" zet het gerecht ook op opgegeten (voorraad bijgewerkt).
+let oordeelOpen=false;
+const SMAAK=[[1,'👍','Lekker','Lekker'],[0,'😐','Gaat','Gaat'],[-1,'👎','Niet','Niet lekker']];
+const rid0=()=>{const tn=meal(THIS,IDX);return tn&&!tn.weg&&!tn.feest&&!tn.fries&&!tn.rest&&tn.r?.id?tn.r.id:null};
+const kanOordeel=()=>!!rid0()&&!wk(THIS).eaten[IDX];
+const smaakDag=(rid,ds)=>{const o=S.smaak?.[rid]?.[ds];return o&&typeof o==='object'?o:null};
+function lievelings(rid){const o=S.smaak?.[rid];if(!o||typeof o!=='object')return false;return Object.values(o).some(x=>Array.isArray(x?.w)&&x.w.length>1&&x.v&&x.w.every(n=>x.v[n]===1))}
+function smaakLaatst(rid){const o=S.smaak?.[rid];if(!o)return'';const ds=Object.keys(o).sort().pop(),x=o[ds];if(!x?.v)return'';const n=Object.values(x.v).filter(v=>v===1).length,t=Object.keys(x.v).length;return t?`👍 ${n} van ${t}`:''}
+function oordeelHTML(){const rid=rid0();if(!rid)return'';const r=rec(rid),wie=tafel(TODAY).wie||[],x=smaakDag(rid,TODAY)||{},v=x.v||{},klaar=wie.length>1&&wie.every(n=>v[n]===1);
+ return`<section class="card oordeel" style="grid-column:1/-1"><div class="lab">BEOORDELEN</div><h2>${esc(r?.n||'Vanavond')}</h2><p class="hint" style="margin:0">Iedereen aan tafel tikt hoe hij het vond. Vindt iedereen het lekker, dan komt het bij jullie lievelingsgerechten.</p>
+ <ul class="smaak">${wie.map(n=>`<li><span class="mini" style="background:${col(n)};color:${fg(n)}" aria-hidden="true">${esc(ini(n))}</span><b>${esc(n)}</b><span class="smk" role="group" aria-label="${esc(n)} vond het">${SMAAK.map(([w,e,t,l])=>`<button type="button" data-smaak="${esc(n)}|${w}" aria-pressed="${v[n]===w}" aria-label="${esc(n)}: ${l}"><span aria-hidden="true">${e} ${t}</span></button>`).join('')}</span></li>`).join('')}</ul>
+ ${klaar?'<p style="margin:0;font-weight:800">♥ Iedereen vond het lekker: het staat bij jullie lievelingsgerechten.</p>':''}
+ <div class="row"><button type="button" data-act="oordeelklaar">Klaar</button></div></section>`}
+function smaakZet(n,w){const rid=rid0();if(!rid)return;const wie=tafel(TODAY).wie||[];S.smaak??={};const o=(S.smaak[rid]??={}),x=(o[TODAY]??={w:[],v:{}});x.w=wie;x.v??={};if(x.v[n]===w)delete x.v[n];else x.v[n]=w}
 function nuLijst(){const L=[],kids=KIDS.map(k=>k.n),wd=parse(TODAY).getDay(),tn=meal(THIS,IDX),tm=IDX===6?meal(NEXT,0):meal(THIS,IDX+1),eaten=wk(THIS).eaten[IDX];
  const st=studieOp(TODAY).map(x=>x.who),school=wd>=1&&wd<=5&&!vakOp(TODAY)?hwKids().filter(k=>here(k.n,TODAY)&&!st.includes(k.n)).map(k=>k.n):[];
  const hobs=hobbyOn(TODAY);
@@ -1012,7 +1028,7 @@ function nuLijst(){const L=[],kids=KIDS.map(k=>k.n),wd=parse(TODAY).getDay(),tn=
 const NUMOM=[['7.25','Ochtend'],['15.5','Middag'],['18','Avond'],['21','Nacht']];let nuMoment='';
 function nuHTML(){const d=new Date(),h=nuMoment?+nuMoment:d.getHours()+d.getMinutes()/60,L=nuLijst(),rest=L.filter(x=>x.e>h),nu=rest[0],straks=rest.slice(1,4),wie=ik();
  const groet=(h<12?'Goedemorgen':h<18?'Goedemiddag':h<23?'Goedenavond':'Goedenacht')+(wie?', '+wie:'');
- const knop=x=>x.act?`<div class="row"><button type="button" data-act="${x.act}">${esc(x.knop)}</button>${x.eat?'<button type="button" data-act="eat" style="background:rgb(255 255 255/.7);color:#2B2130">Opgegeten</button>':''}</div>`:x.thaw?`<button type="button" data-thaw="${esc(x.thaw)}">Ligt in de koelkast</button>`:x.knop&&x.href?`<a class="btn" href="${x.href}">${esc(x.knop)}</a>`:'';
+ const knop=x=>x.act?`<div class="row"><button type="button" data-act="${x.act}">${esc(x.knop)}</button>${x.eat&&kanOordeel()?`<button type="button" data-act="oordeel" style="background:rgb(255 255 255/.7);color:#2B2130">${oordeelOpen?'Beoordelen sluiten':'Beoordelen'}</button>`:''}</div>`:x.thaw?`<button type="button" data-thaw="${esc(x.thaw)}">Ligt in de koelkast</button>`:x.knop&&x.href?`<a class="btn" href="${x.href}">${esc(x.knop)}</a>`:'';
  const blok=nu?`<${nu.href&&!nu.act&&!nu.thaw?`a href="${nu.href}"`:'div'} class="nublok" style="background:${nu.c}"><span class="nutag"><b>${nu.h<=h+0.5?'NU':'HIERNA'}</b>${esc(nu.k)}${nu.u&&!/^[a-z]/.test(nu.u)?' · '+esc(nu.u):''}</span><span class="nut">${esc(nu.t)}</span>${nu.d?`<span style="font-weight:600">${esc(nu.d)}</span>`:''}${nu.href&&!nu.act&&!nu.thaw?'':knop(nu)}</${nu.href&&!nu.act&&!nu.thaw?'a':'div'}>`:'';
  nuEten=!!nu?.eten;
  return`<section class="card nu" style="grid-column:1/-1"><div class="nutop"><div><div class="nuklok" id="nuklok">${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}</div><div class="nugroet">${esc(groet)}</div></div>${nuMoment?'<button type="button" class="nuterug" data-numoment="">Terug naar nu</button>':''}</div><div class="numom" role="group" aria-label="Moment van de dag" data-noswipe>${NUMOM.map(([v,t])=>`<button type="button" data-numoment="${nuMoment===v?'':v}" aria-pressed="${nuMoment===v}">${t}</button>`).join('')}</div>${blok}
@@ -1029,11 +1045,13 @@ function vThuis(){
  const nuS=veilig(()=>nuHTML(),'Nu');
  return `<div class="grid">
  ${nuS}
+ ${oordeelOpen&&nuEten?veilig(()=>oordeelHTML(),'Beoordelen'):''}
  <section class="card"><div class="row" style="justify-content:space-between"><h2>Thuis vandaag</h2><span class="pill">Koken voor ${countOn(TODAY)}</span></div>${veilig(()=>famHTML(),'Thuis vandaag')}
  <a class="btn" href="#wisseldag" style="align-self:flex-start">Regeling en uitzonderingen</a></section>
  ${nuEten?'':`<section class="card hero"><span class="blob" style="right:-40px;top:-56px;width:120px;height:120px;background:var(--sun)" aria-hidden="true"></span><span class="blob" style="right:60px;bottom:-30px;width:70px;height:70px;background:#FF8FB4" aria-hidden="true"></span>
  <div class="lab">VANAVOND</div><div class="big">${esc(menuFor(IDX))}</div><p style="margin:0;font-weight:700">${esc(how)}</p>
- <div class="row" style="margin-top:auto">${tn&&!tn.fries&&!tn.rest&&!tn.prep&&!tn.weg&&!eaten?`<button type="button" data-act="eat">Opgegeten</button>`:''}${tn?.r?.url?`<a class="btn" href="${esc(safe(tn.r.url))}" target="_blank" rel="noopener noreferrer">Bereiding</a>`:''}<button type="button" data-act="koken">Koken</button><a class="btn" href="#eten/menu">Menu</a></div></section>`}
+ <div class="row" style="margin-top:auto"><a class="btn" href="#eten/menu">Menu</a><button type="button" data-act="koken">Koken</button>${tn?.r?.url?`<a class="btn" href="${esc(safe(tn.r.url))}" target="_blank" rel="noopener noreferrer">Bereiding</a>`:''}${kanOordeel()?`<button type="button" data-act="oordeel" style="background:rgb(255 255 255/.7);color:#2B2130">${oordeelOpen?'Beoordelen sluiten':'Beoordelen'}</button>`:''}</div></section>`}
+ ${oordeelOpen&&!nuEten?veilig(()=>oordeelHTML(),'Beoordelen'):''}
  <section class="card p">${veilig(()=>countdown(),'Wissels')}<a class="btn" href="#wisseldag" style="align-self:flex-start">Wisseldag voorbereiden</a></section>
  ${veilig(()=>afvalTegel(),'Afval')}
  ${veilig(()=>liefjesHTML(),'Liefjes')}
@@ -1197,7 +1215,7 @@ function vRecepten(){
  <p class="hint warn" role="alert" id="rerr" style="margin:0"></p>
  <div class="row"><button type="submit">Recept bewaren</button><button type="button" class="ghost" data-act="canceldraft">Annuleren</button></div></form>`;
  return `<section class="card"><div class="row" style="justify-content:space-between"><h2>Jullie recepten</h2></div><div class="row"><button type="button" class="ghost" data-act="newrecipe">Zelf een recept toevoegen</button></div>
- ${allR().map(r=>`<details class="rcp"><summary><span class="grow">${esc(r.n)}<small>${(+r.a||0)+(+r.w||0)} min${r.live?' · vers koken':r.fz?'':' · niet in de diepvries'}</small></span></summary><p class="hint">Voor 5 personen</p>${ingList({r,por:5,fresh:5})}${r.live?'':`<p><b>Prepdag:</b> ${esc(r.p||'Nog niets ingevuld.')}</p>`}${r.url?`<p>${bron(r.url)}</p>`:''}${r.v?`<p><b>Op de avond zelf:</b> ${esc(r.v)}</p>`:''}<div class="row"><button type="button" class="ghost" data-editr="${esc(r.id)}">Aanpassen</button><button type="button" class="ghost" data-delrec="${esc(r.id)}" aria-label="${esc(r.n)} verwijderen">Verwijderen</button></div></details>`).join('')}</section>`}
+ ${allR().sort((a,b)=>lievelings(b.id)-lievelings(a.id)).map(r=>`<details class="rcp"><summary><span class="grow">${lievelings(r.id)?'♥ ':''}${esc(r.n)}<small>${lievelings(r.id)?'lievelingsgerecht · ':smaakLaatst(r.id)?esc(smaakLaatst(r.id))+' · ':''}${(+r.a||0)+(+r.w||0)} min${r.live?' · vers koken':r.fz?'':' · niet in de diepvries'}</small></span></summary><p class="hint">Voor 5 personen</p>${ingList({r,por:5,fresh:5})}${r.live?'':`<p><b>Prepdag:</b> ${esc(r.p||'Nog niets ingevuld.')}</p>`}${r.url?`<p>${bron(r.url)}</p>`:''}${r.v?`<p><b>Op de avond zelf:</b> ${esc(r.v)}</p>`:''}<div class="row"><button type="button" class="ghost" data-editr="${esc(r.id)}">Aanpassen</button><button type="button" class="ghost" data-delrec="${esc(r.id)}" aria-label="${esc(r.n)} verwijderen">Verwijderen</button></div></details>`).join('')}</section>`}
 
 // Ideeën: recepten van de week en zoeken, opgehaald via api/recepten.js. Geen AI, geen kosten.
 const idee={pers:0,wc:{},q:'',max:12,r:null,s:0,link:'',err:'',names:null,load:false,busy:'',fail:{},job:0};
@@ -1280,6 +1298,11 @@ function hits(){
  ds.slice(1).forEach(d=>{const r=webZoek(d,true);out+=`<div class="cat"><span>Erbij: ${esc(d)}</span></div>${lijst(r.L,5,true)}`});
  return out+'<p class="hint" style="margin:0">Open een recept bij “Erbij” om het als bijgerecht bij een dag te zetten.</p>'}
 const toTop=()=>scrollTo(0,0);
+// Terug met de gsm (of de terugknop) = terug op dezelfde plek op de pagina (1 januari 2027, op vraag van Koen: van Koken terug naar het Overzicht).
+const SCROLL={};let hierHash=location.hash||'#thuis',terugNav=false;
+addEventListener('scroll',()=>{SCROLL[hierHash]=scrollY},{passive:true});
+try{window.navigation?.addEventListener('navigate',e=>{if(e.navigationType==='traverse')terugNav=true})}catch(e){}
+addEventListener('popstate',()=>{if(!window.navigation)terugNav=true});
 async function openWeb(url){const job=++idee.job;idee.err='';idee.errUrl=url;idee.open=true;render();
  try{const{item}=await api('url='+encodeURIComponent(url));if(job!==idee.job)return;idee.r=rec(item.id)||tipRec(item);idee.s=item.s;idee.link=''}catch(e){if(job!==idee.job)return;idee.err=foutTekst(e)}
  idee.open=false;render();if(idee.r&&!idee.err)toTop()}
@@ -1734,7 +1757,7 @@ const datumJ=ds=>{const d=parse(ds);return`${d.getDate()} ${MONTHS[d.getMonth()]
 function garTxt(x){if(!x.garantieTot)return'Geen garantie ingevuld';const n=dd(x.garantieTot,TODAY);if(n<0)return`Garantie verlopen op ${datumJ(x.garantieTot)}`;const m=Math.floor(n/30.4);return`Garantie tot ${datumJ(x.garantieTot)}${n<=60?` · nog ${n} ${n===1?'dag':'dagen'}`:m<24?` · nog ${m} maanden`:''}`}
 function openZoom(src){const z=$('#zoom');if(!src)return;z.innerHTML=`<img src="${esc(src)}" alt="Kasticket"><button type="button" data-zoomclose>Sluiten</button>`;z.hidden=false;z.querySelector('button').focus()}
 function closeZoom(){const z=$('#zoom');z.hidden=true;z.innerHTML=''}
-document.addEventListener('click',e=>{const m=e.target.closest('[data-numoment]');if(m){nuMoment=m.dataset.numoment;render();return}const b=e.target.closest('[data-boog]');if(b){e.preventDefault();boogZet(b.dataset.boog==='wissel'?!boogOpen:false);return}if(boogOpen&&e.target.closest('.boog a'))boogZet(false)});
+document.addEventListener('click',e=>{const sm=e.target.closest('[data-smaak]');if(sm){e.stopImmediatePropagation();const[n,w]=sm.dataset.smaak.split('|');smaakZet(n,+w);render();return}const oa=e.target.closest('[data-act=oordeel],[data-act=oordeelklaar]');if(oa){e.stopImmediatePropagation();if(oa.dataset.act==='oordeel')oordeelOpen=!oordeelOpen;else{oordeelOpen=false;if(!wk(THIS).eaten[IDX])eat()}render();if(oordeelOpen)setTimeout(()=>$('.oordeel')?.scrollIntoView({block:'nearest',behavior:'smooth'}),60);return}const m=e.target.closest('[data-numoment]');if(m){e.stopImmediatePropagation();nuMoment=m.dataset.numoment;render();return}const b=e.target.closest('[data-boog]');if(b){e.preventDefault();boogZet(b.dataset.boog==='wissel'?!boogOpen:false);return}if(boogOpen&&e.target.closest('.boog a'))boogZet(false)});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&boogOpen){boogZet(false);$('.boogfab')?.focus()}});
 $('#zoom').addEventListener('click',e=>{if(e.target.closest('[data-zoomclose]')||e.target.id==='zoom')closeZoom()});
 function buyForm(x){const g=x.gekocht?Math.round(dd(x.garantieTot||x.gekocht,x.gekocht)/365.25):2;
@@ -2176,7 +2199,7 @@ function instDeel(s){
  if(s==='backup')return bkHTML();
  return''}
 // Back-up: de databank bewaart 30 dagen de vorige versies van elk onderdeel (hub_docs_hist in supabase/schema.sql).
-const BKNAAM={weeks:'Weekmenu',recipes:'Recepten',stock:'Voorraad',tips:'Recepten van de week',extra:'Boodschappenlijst',basics:'Basisvoorraad',prijzen:'Prijzen',feesten:'Feestmenu’s',events:'Agenda',hobbies:'Hobby’s',homework:'Huiswerk',studie:'Studiedagen',verjaardagen:'Verjaardagen',exc:'Uitzonderingen',pack:'Meegeeflijst',notes:'Overdrachtsnotities',bring:'Mee te nemen',board:'Gezinsbord',moments:'Fijne momenten',memos:'Berichtjes',uitjes:'Uitjes',huis:'Ons huis',fin:'Financiën',rules:'Afspraken',afval:'Afvalophaling',couple:'Samen sinds',snel:'Snelle boodschappen'};
+const BKNAAM={smaak:'Beoordelingen',weeks:'Weekmenu',recipes:'Recepten',stock:'Voorraad',tips:'Recepten van de week',extra:'Boodschappenlijst',basics:'Basisvoorraad',prijzen:'Prijzen',feesten:'Feestmenu’s',events:'Agenda',hobbies:'Hobby’s',homework:'Huiswerk',studie:'Studiedagen',verjaardagen:'Verjaardagen',exc:'Uitzonderingen',pack:'Meegeeflijst',notes:'Overdrachtsnotities',bring:'Mee te nemen',board:'Gezinsbord',moments:'Fijne momenten',memos:'Berichtjes',uitjes:'Uitjes',huis:'Ons huis',fin:'Financiën',rules:'Afspraken',afval:'Afvalophaling',couple:'Samen sinds',snel:'Snelle boodschappen'};
 const bkNaam=k=>BKNAAM[k]||'Instelling · '+k;
 let bk={l:null,t:0,err:'',open:'',bezig:false,msg:''};
 const bkTijd=iso=>{const d=new Date(iso);return`${['zo','ma','di','wo','do','vr','za'][d.getDay()]} ${d.getDate()} ${['jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'][d.getMonth()]} · ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
@@ -2602,7 +2625,7 @@ function start(data){
  if(!SB){let saved=data&&data.S;if(!saved){try{saved=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}}if(saved)S=Object.assign(DEF(),saved)}migrate();if(!started)hashSub();
  try{PH=JSON.parse(localStorage.getItem(PKEY)||'[]')}catch(e){PH=[]}
  $('#today').textContent=nice(now)[0].toUpperCase()+nice(now).slice(1);
- render();idleArm();locUpdate(true);pushState();if(started)return;started=true;navigator.serviceWorker?.addEventListener('message',e=>{const g=e.data?.go;if(typeof g==='string'){const h=new URL(g,location.href).hash;if(h)location.hash=h}});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')locUpdate()});addEventListener('hashchange',()=>{hashSub();render();scrollTo(0,0)});
+ render();idleArm();locUpdate(true);pushState();if(started)return;started=true;navigator.serviceWorker?.addEventListener('message',e=>{const g=e.data?.go;if(typeof g==='string'){const h=new URL(g,location.href).hash;if(h)location.hash=h}});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')locUpdate()});addEventListener('hashchange',()=>{const h=location.hash||'#thuis',y=terugNav&&SCROLL[h]||0;terugNav=false;hierHash=h;hashSub();render();scrollTo(0,y)});
  const mid=new Date(now);mid.setHours(24,0,30,0);setTimeout(()=>location.reload(),mid-now)}
 if(SB)boot();else{$('#app').hidden=false;start({})}
 }
