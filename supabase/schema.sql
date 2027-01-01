@@ -268,5 +268,27 @@ end $$;
 revoke all on function public.hub_terugzetten(bigint) from public, anon;
 grant execute on function public.hub_terugzetten(bigint) to authenticated;
 
+-- Privé per account (1 januari 2027, voor Sport › Voor mij: gewicht, calorieën, stappen, wandelingen;
+-- later ook "Enkel voor mij"). Enkel de eigenaar leest en schrijft zijn eigen rijen, ook de partner niet.
+-- Nooit in hub_docs (dat leest elk gezinslid). Herhaalbaar: opnieuw uitvoeren kan geen kwaad.
+create table if not exists public.hub_prive (
+  owner uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  key text not null check (char_length(key) between 1 and 40),
+  value jsonb,
+  updated_at timestamptz not null default now(),
+  primary key (owner, key)
+);
+alter table public.hub_prive enable row level security;
+revoke all on public.hub_prive from public, anon;
+grant select, insert, update, delete on public.hub_prive to authenticated;
+drop policy if exists "eigen prive lezen" on public.hub_prive;
+create policy "eigen prive lezen" on public.hub_prive for select to authenticated using (owner = auth.uid());
+drop policy if exists "eigen prive toevoegen" on public.hub_prive;
+create policy "eigen prive toevoegen" on public.hub_prive for insert to authenticated with check (owner = auth.uid());
+drop policy if exists "eigen prive aanpassen" on public.hub_prive;
+create policy "eigen prive aanpassen" on public.hub_prive for update to authenticated using (owner = auth.uid()) with check (owner = auth.uid());
+drop policy if exists "eigen prive weghalen" on public.hub_prive;
+create policy "eigen prive weghalen" on public.hub_prive for delete to authenticated using (owner = auth.uid());
+
 -- Dit geheim plak je één keer in Vercel als omgevingsvariabele CRON_SECRET:
 select value as cron_secret from public.hub_secrets where name = 'cron';

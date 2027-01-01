@@ -56,6 +56,50 @@ form.row>input,form.row>select{flex:1 1 140px;width:auto}
 label.chk{display:flex;align-items:center;gap:12px;min-height:44px;font-weight:700;cursor:pointer}
 label.chk input{width:26px;height:26px;min-height:0;accent-color:var(--pink);flex:none}
 label.chk.done span{text-decoration:line-through;opacity:.6}
+/* Sport (1 januari 2027) */
+.spseg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;background:var(--sub);border-radius:999px;padding:4px}
+.spseg a{min-height:42px;border-radius:999px;display:grid;place-items:center;font-weight:700;color:var(--soft);text-decoration:none}
+.spseg a[aria-current]{background:var(--knop);color:var(--knopInk)}
+.spseg:has(a:only-child){display:none}
+.card.sptel{background:light-dark(#FFC2D6,#242428);border-color:transparent}
+.sptel .lab{color:light-dark(#7E1D47,#ECECEE)}
+.spgroot{display:flex;align-items:baseline;gap:8px}.spgroot b{font-size:52px;font-weight:800;letter-spacing:-.04em;line-height:1}.spgroot span{font-size:17px;font-weight:700}
+.spform{display:flex;flex-direction:column;gap:6px}.spform2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.spform2>span{display:flex;flex-direction:column;gap:6px;min-width:0}
+.sppijl{min-width:44px;padding:0;font-size:22px;border:0}
+.spwie{display:flex;flex-direction:column;gap:8px}
+.spbl{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}.spbl i{width:18px;height:8px;border-radius:99px;background:var(--sub)}.spbl i.af{background:light-dark(#A2275A,#ECECEE)}
+.spdagen{display:flex;flex-direction:column;gap:6px}
+.sprij{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 12px;border-radius:16px;background:var(--sub);color:var(--ink);text-decoration:none;box-sizing:border-box}
+.sprij.rust{background:none;min-height:30px;color:var(--soft);font-size:14px}
+.sprij.spnu{background:var(--card);border:2px solid var(--ink)}
+.spdag{width:26px;font-weight:800;font-size:13px;flex:none}
+.spst{display:flex;flex-direction:column}.spst>div{border-top:1px solid var(--line)}.spst>div:first-child{border-top:0}
+.spstr{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:6px 0;background:none;color:var(--ink);font-size:14px;font-weight:400;border-radius:0}
+.spnr{width:26px;height:26px;border-radius:9px;background:light-dark(#D9CAFF,#242428);display:grid;place-items:center;font-weight:800;font-size:12px;flex:none}
+.sptk{display:inline-flex;align-items:center;gap:4px;font-weight:700;font-size:12px;font-variant-numeric:tabular-nums;min-width:52px}
+.spstf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) auto;gap:8px;align-items:end;padding:0 0 10px}.spstf>span{display:flex;flex-direction:column;gap:4px;min-width:0}
+.spoef{display:flex;flex-direction:column;gap:6px}
+.spo{display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 12px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;font-size:15px}
+.spvk{width:28px;height:28px;border-radius:50%;border:2px solid var(--line2);display:grid;place-items:center;flex:none;color:transparent}
+.spo.af{background:var(--sub)}.spo.af .grow{text-decoration:line-through;color:var(--soft)}.spo.af .spvk{background:var(--knop);border-color:var(--knop);color:var(--knopInk)}
+.spgv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.spgv button{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:64px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:13px}
+.spgv button[aria-pressed=true]{background:light-dark(#FFE7A1,#242428);border-color:transparent}
+.spniv{display:flex;gap:3px;align-items:flex-end;height:22px}.spniv i{width:6px;border-radius:3px;background:var(--line2)}.spniv i.af{background:var(--ink)}
+.spklaar{min-height:52px;font-size:16px}
+.spslot{margin:0;display:inline-flex;align-items:center;gap:6px;justify-self:start;font-size:12px;font-weight:700;color:var(--soft);background:var(--sub);border-radius:999px;padding:6px 12px}
+.spverschil{font-size:13px;font-weight:700;color:light-dark(#1F7A55,#ECECEE);background:light-dark(#DDF5EA,#242428);border-radius:999px;padding:4px 10px}
+.spgraf{width:100%;height:auto;color:var(--ink)}
+.spmini2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;min-width:0}
+.spmini{gap:4px}.spmini b{font-size:28px;font-weight:800;letter-spacing:-.02em}
+.spbalk{display:block;height:8px;border-radius:99px;background:light-dark(rgba(43,33,48,.12),#2C2C31);margin-top:4px}.spbalk i{display:block;height:100%;border-radius:99px;background:var(--ink)}
+.spstap{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:end;height:104px}
+.spstap>div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;height:100%}.spstap i{display:block;width:100%;max-width:26px;border-radius:8px;background:light-dark(#D9CAFF,#3A3A40)}.spstap i.af{background:var(--ink)}.spstap span{font-size:11px;font-weight:700;color:var(--soft)}
+.spkies{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.spkies button{min-height:48px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.spkies button[aria-pressed=true]{background:var(--knop);color:var(--knopInk);border-color:var(--knop)}
+.spplus{justify-content:center;min-height:52px}
+
 .agtop{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;min-height:2.9em;align-content:flex-start;margin-top:-4px}.agtop .agdat{font-weight:700;color:var(--soft);font-size:14px}.agtop .agfd{margin:0;font-size:15px}.agtop .agvk{font-size:14px;color:var(--soft);font-weight:600}.agtop>*{min-width:0;overflow-wrap:anywhere}
 .regels{white-space:pre-line}
 .hwl{display:flex;flex-direction:column;gap:4px}.hwl label.chk.done .mini{text-decoration:none}
@@ -553,7 +597,7 @@ const SUGG={Keuken:['Koelkast','Diepvriezer','Vaatwasser','Oven','Microgolfoven'
 // aankopen uit Ons huis en gescande kastickets (na nakijken) gaan er ook af. Nooit zichtbaar op de koelkast.
 const FIN0=()=>({start:'2026-12',begin:0,inleg:{Koen:1800,Saartje:1800},stort:{},vast:[{id:'v1',n:'Hypothecaire lening',b:2089.60,vanaf:'2027-03'},{id:'v2',n:'Schuldsaldoverzekering',b:91.33,vanaf:'2027-03'},{id:'v3',n:'Brandverzekering',b:30.76,vanaf:'2027-03'}],tx:[],verhuis:'2027-07-31',doel:17000});
 const HUIS0=[['a1','Wasmachine','Wasplaats'],['a2','Droogkast','Wasplaats'],['a3','Koelkast','Keuken'],['a4','Bed','Onze slaapkamer'],['a5','Zetel','Woonkamer']].map(([id,n,kamer])=>({id,n,kamer,budget:'',link:'',gekocht:''}));
-const DEF=()=>({fixes:{},feesten:[],studie:[],verjaardagen:[],weekFrom:'',mjMode:'weekend',mjWAnchor:'2026-12-18',mjAnchor:ymd(addDays(now,-DOW)),mbAnchor:'2026-12-18',exc:[],weeks:{},tips:{},stock:[],recipes:[],hidden:[],timers:{},prepStart:'14:00',store:'Albert Heijn',
+const DEF=()=>({sport:{},fixes:{},feesten:[],studie:[],verjaardagen:[],weekFrom:'',mjMode:'weekend',mjWAnchor:'2026-12-18',mjAnchor:ymd(addDays(now,-DOW)),mbAnchor:'2026-12-18',exc:[],weeks:{},tips:{},stock:[],recipes:[],hidden:[],timers:{},prepStart:'14:00',store:'Albert Heijn',
 order:{},bring:{},extra:[],
 prijzen:{},
 zoeklinks:{},
@@ -616,7 +660,7 @@ function herstel(c){S=Object.assign(DEF(),c.S);synced={};stamp=Object.assign({},
  (c.schoon||[]).forEach(k=>{if(SYNC_KEYS.includes(k))synced[k]=J(S[k])});Object.entries(c.base||{}).forEach(([k,v])=>{if(SYNC_KEYS.includes(k)&&typeof v==='string')synced[k]=v});uitCache=true}
 const geenNet=()=>offline||!navigator.onLine;
 function netStatus(){const el=$('#sync');if(!el)return;if(geenNet())status(dirty().length?'Geen internet · je wijzigingen gaan mee zodra er verbinding is':'Geen internet · laatst bewaarde gegevens');else if(/^Geen internet/.test(el.textContent))status('')}
-function uitloggen(){uitgelogd=true;clearTimeout(cacheT);try{localStorage.removeItem(CKEY)}catch(e){}SB?.auth.signOut().finally(()=>location.reload())}
+function uitloggen(){uitgelogd=true;clearTimeout(cacheT);try{localStorage.removeItem(CKEY);localStorage.removeItem(PRKEY)}catch(e){}SB?.auth.signOut().finally(()=>location.reload())}
 const rowsOf=()=>SB.from('hub_docs').select('key,value,updated_at').eq('household_id',HH.id);
 async function push(){
  if(geenNet()){netStatus();return}if(busy)return later(400);const ks=dirty();if(!ks.length)return;busy=true;
@@ -637,7 +681,7 @@ async function loadHub(){
  // Uit de cache: wat hier offline veranderde, wordt samengevoegd met de databank; anders neemt de databank het over.
  if(uitCache)absorb(data,k=>synced[k]===undefined);else{S=DEF();absorb(data,true)}
  if(!data.some(r=>r.key==='weeks'))data.forEach(r=>{if((r.key==='menu'||r.key==='checked')&&r.value)S[r.key]=r.value});
- migrate();offline=false;loaded=true;status('');safeRender();schrijfCache();if(uitCache&&dirty().length)later(400);
+ migrate();offline=false;loaded=true;status('');safeRender();schrijfCache();priveLaad();if(uitCache&&dirty().length)later(400);
  if(!kanaal)kanaal=SB.channel('hub-'+HH.id).on('postgres_changes',{event:'*',schema:'public',table:'hub_docs',filter:'household_id=eq.'+HH.id},p=>{
   if(p.new?.key&&absorb([p.new]))safeRender()}).subscribe()}
 // Terug online: na een start zonder internet eerst alles ophalen en samenvoegen, dan versturen.
@@ -684,7 +728,7 @@ async function boot(){
  HH=data[0].households;if(C&&C.me.id===ME.id&&C.hh.id===HH.id)herstel(C);else try{localStorage.removeItem(CKEY)}catch(e){}
  $('#auth').hidden=true;$('#app').hidden=false;start({});await loadHub()}
 // Zonder internet (of de databank antwoordt niet): de laatst bewaarde gegevens van dit toestel tonen.
-function offStart(C){HH=C.hh;ME=C.me;herstel(C);offline=true;loaded=true;$('#auth').hidden=true;$('#app').hidden=false;start({});netStatus();setTimeout(weerOnline,3000)}
+function offStart(C){HH=C.hh;ME=C.me;herstel(C);prvLees();offline=true;loaded=true;$('#auth').hidden=true;$('#app').hidden=false;start({});netStatus();setTimeout(weerOnline,3000)}
 const DAYMS=864e5,dd=(a,b)=>Math.round((parse(a)-parse(b))/DAYMS),mod2=n=>((n%2)+2)%2;
 // Maybelle: elke zondag om 18u terug naar ons. Is ze dat weekend (vr-zo) bij ons, dan gaat ze woensdagochtend naar school en naar papa;
 // is ze het weekend niet bij ons, dan blijft ze woensdag tot 18u. Donderdag altijd bij papa.
@@ -979,7 +1023,7 @@ function migrate(){
 const basicLow=n=>S.extra.some(e=>e.basic&&e.n===n&&!e.done);
 const addExtra=n=>{const N=n[0].toUpperCase()+n.slice(1);S.extra.push({id:'x'+Date.now(),n:N,cat:guessCat(N)});return N};
 
-const TABS=[['thuis','Overzicht'],['eten','Eten'],['agenda',"Agenda & wissels"],['taken','Samen'],['uitjes','Uitjes'],['huis','Ons huis'],['geld','Financiën'],['regels','Afspraken'],['instellingen','Instellingen']];
+const TABS=[['thuis','Overzicht'],['eten','Eten'],['agenda',"Agenda & wissels"],['taken','Samen'],['uitjes','Uitjes'],['sport','Sport'],['huis','Ons huis'],['geld','Financiën'],['regels','Afspraken'],['instellingen','Instellingen']];
 // Boodschappen zit nu in Eten: een oude link of bladwijzer naar #boodschappen opent daar.
 const view=()=>{let h=location.hash.slice(1).split('/')[0];if(h==='boodschappen'){sub='boodschappen';h='eten'}if(h==='meer')return'meer';if(h==='wisseldag'){agSub='wissels';return'agenda'}return TABS.some(t=>t[0]===h)&&!(h==='geld'&&!magGeld())?h:'thuis'};
 const magGeld=()=>!isFridge();const tabsZicht=()=>TABS.filter(t=>t[0]!=='geld'||magGeld());
@@ -1080,6 +1124,7 @@ function nuLijst(){const L=[],kids=KIDS.map(k=>k.n),wd=parse(TODAY).getDay(),tn=
  if(tm?.loc===LOC.diepvries)L.push({h:20,e:23,u:'avond',c:'#BFDDFF',k:'ONTDOOIEN',t:`${tm.n} uit de diepvries`,d:'voor morgen',thaw:tm.st?.id});
  const a=afvalNu();if(a&&a.zin==='Vanavond buitenzetten')L.push({h:20.5,e:24,u:'avond',c:'#FFD1B8',k:'AFVAL',t:'Buitenzetten: '+a.wat,d:'ophaling morgen'});
  L.sort((x,y)=>x.h-y.h);
+ spVandaag().forEach(t=>{const me=ik();if(me&&spGedaan(t.id,me))return;const h=uurVan(t.u);L.push({h:h??19,e:(h??19)+1.5,u:t.u||'vanavond',c:'#FFD1B8',k:'SPORT',t:t.t,d:t.samen?'samen trainen':'training',href:'#sport/training/'+t.id})});
  const mo=IDX===6?null:menuFor(IDX+1);if(tm&&!tm.weg&&mo)L.push({h:30,e:40,u:'morgen',c:'#FFE7A1',k:'MORGEN',t:mo,d:tm.loc?'uit de '+tm.loc:tm.vers?'vers koken':'',href:'#eten/menu'});
  return L}
 const NUMOM=[['7.25','Ochtend'],['15.5','Middag'],['18','Avond'],['21','Nacht']];let nuMoment='';
@@ -1117,6 +1162,7 @@ function vThuis(){
   const bdRij=x=>`<li class="li"><time>${x.off===0?'vandaag':x.off===1?'morgen':esc(kortD(x.ds))}</time><span class="mini bd" aria-hidden="true">🎂</span><span class="grow"><b>${esc(x.off===0?'Verjaardag ':'')}${esc(bdTekst(x))}</b>${x.idee?` <span class="hint">· cadeau: ${esc(x.idee)}</span>`:''}</span></li>`;
   return evs.length||bds.length?`<section class="card m"><h2>Vandaag</h2><ul class="list">${bds.map(bdRij).join('')}${evs.map(e=>evRow(e,false)).join('')}</ul><a class="btn" href="#agenda" style="align-self:flex-start">Agenda</a></section>`:''})()}
  ${veilig(()=>hwHome(),'Huiswerk')}
+ ${veilig(()=>sportTegel(),'Sport')}
  ${open||[THIS,NEXT,W2].some(m=>winkelOf(m)===TODAY)?`<section class="card y"><h2>Boodschappen</h2>${(m=>m?`<span class="pill" style="align-self:flex-start;background:var(--card)">🛒 Vandaag boodschappen doen</span>`:'')([THIS,NEXT,W2].find(m=>winkelOf(m)===TODAY))}${open?`<p style="margin:0"><b style="font:600 30px Sora,sans-serif">${open}</b> <span style="font-weight:700">${open===1?'product':'producten'} op de lijst</span></p>${g.some(x=>x.cat===F&&!x.done)?'<span class="pill" style="align-self:flex-start">🧊 Diepvrieszak meenemen</span>':''}`:'<p style="margin:0;font-weight:700">Alles is in huis.</p>'}<a class="btn" href="#boodschappen" style="align-self:flex-start">Naar de lijst</a></section>`:''}
   ${veilig(()=>finTegel(),'Onze pot')}
  ${openC?`<section class="card l"><h2>Samen thuis</h2><p style="margin:0;font-weight:700">${openC+(openC===1?' activiteit':' activiteiten')} om samen te doen</p><a class="btn" href="#taken" style="align-self:flex-start">Naar Samen</a></section>`:''}
@@ -2262,7 +2308,7 @@ function instDeel(s){
  if(s==='backup')return bkHTML();
  return''}
 // Back-up: de databank bewaart 30 dagen de vorige versies van elk onderdeel (hub_docs_hist in supabase/schema.sql).
-const BKNAAM={smaak:'Beoordelingen',weeks:'Weekmenu',recipes:'Recepten',stock:'Voorraad',tips:'Recepten van de week',extra:'Boodschappenlijst',basics:'Basisvoorraad',prijzen:'Prijzen',feesten:'Feestmenu’s',events:'Agenda',hobbies:'Hobby’s',homework:'Huiswerk',studie:'Studiedagen',verjaardagen:'Verjaardagen',exc:'Uitzonderingen',pack:'Meegeeflijst',notes:'Overdrachtsnotities',bring:'Mee te nemen',board:'Gezinsbord',moments:'Fijne momenten',memos:'Berichtjes',uitjes:'Uitjes',huis:'Ons huis',fin:'Financiën',rules:'Afspraken',afval:'Afvalophaling',couple:'Samen sinds',snel:'Snelle boodschappen'};
+const BKNAAM={sport:'Sport',smaak:'Beoordelingen',weeks:'Weekmenu',recipes:'Recepten',stock:'Voorraad',tips:'Recepten van de week',extra:'Boodschappenlijst',basics:'Basisvoorraad',prijzen:'Prijzen',feesten:'Feestmenu’s',events:'Agenda',hobbies:'Hobby’s',homework:'Huiswerk',studie:'Studiedagen',verjaardagen:'Verjaardagen',exc:'Uitzonderingen',pack:'Meegeeflijst',notes:'Overdrachtsnotities',bring:'Mee te nemen',board:'Gezinsbord',moments:'Fijne momenten',memos:'Berichtjes',uitjes:'Uitjes',huis:'Ons huis',fin:'Financiën',rules:'Afspraken',afval:'Afvalophaling',couple:'Samen sinds',snel:'Snelle boodschappen'};
 const bkNaam=k=>BKNAAM[k]||'Instelling · '+k;
 let bk={l:null,t:0,err:'',open:'',bezig:false,msg:''};
 const bkTijd=iso=>{const d=new Date(iso);return`${['zo','ma','di','wo','do','vr','za'][d.getDay()]} ${d.getDate()} ${['jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'][d.getMonth()]} · ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
@@ -2307,8 +2353,8 @@ function vRegels(){
  <button type="submit" style="align-self:flex-start">Afspraak toevoegen</button></form></section>`}
 
 // Zijlade (1 januari 2027, op vraag van Koen, in de plaats van de boog): knop linksboven op de gsm, alle onderdelen in groepjes, Instellingen en licht/donker onderaan.
-const LIC={thuis:['#FFE7A1','<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'],'eten/menu':['#FFC2D6','<path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M9 7c0-1.5 1.5-1.5 1.5-3M14 7c0-1.5 1.5-1.5 1.5-3"/>'],boodschappen:['#B8EBD5','<path d="M5 8h14l-1.2 12H6.2zM9 8V6.5a3 3 0 0 1 6 0V8"/>'],agenda:['#D9CAFF','<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>'],taken:['#FFC2D6','<path d="M12 20s-7.5-4.6-9.2-9.2A5 5 0 0 1 12 7.2a5 5 0 0 1 9.2 3.6C19.5 15.4 12 20 12 20z"/>'],uitjes:['#B8EBD5','<path d="M4 20l6-14 4 8 2-4 4 10z"/><circle cx="17" cy="5" r="2"/>'],huis:['#BFDDFF','<path d="M3.5 11 12 4l8.5 7M6 9.5V20h12V9.5M10 20v-5h4v5"/>'],geld:['#FFD1B8','<rect x="4" y="7" width="16" height="12" rx="2"/><path d="M4 11h16M8 15h3"/>'],regels:['#FFE7A1','<rect x="7" y="4" width="10" height="16" rx="2"/><path d="M10 8h4M10 12h4M10 16h2"/>'],instellingen:['#E6DDE3','<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>']};
-const LADE=()=>[['Elke dag',[['thuis','Overzicht'],['eten/menu','Eten'],['boodschappen','Boodschappen'],['agenda','Agenda']]],['Samen',[['taken','Samen'],['uitjes','Uitjes']]],['Thuis',[['huis','Ons huis'],...(magGeld()?[['geld','Financiën']]:[]),['regels','Afspraken']]]];
+const LIC={thuis:['#FFE7A1','<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'],'eten/menu':['#FFC2D6','<path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M9 7c0-1.5 1.5-1.5 1.5-3M14 7c0-1.5 1.5-1.5 1.5-3"/>'],boodschappen:['#B8EBD5','<path d="M5 8h14l-1.2 12H6.2zM9 8V6.5a3 3 0 0 1 6 0V8"/>'],agenda:['#D9CAFF','<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>'],taken:['#FFC2D6','<path d="M12 20s-7.5-4.6-9.2-9.2A5 5 0 0 1 12 7.2a5 5 0 0 1 9.2 3.6C19.5 15.4 12 20 12 20z"/>'],uitjes:['#B8EBD5','<path d="M4 20l6-14 4 8 2-4 4 10z"/><circle cx="17" cy="5" r="2"/>'],sport:['#FFD1B8','<path d="M3 12h4l3-8 4 16 3-8h4"/>'],huis:['#BFDDFF','<path d="M3.5 11 12 4l8.5 7M6 9.5V20h12V9.5M10 20v-5h4v5"/>'],geld:['#FFD1B8','<rect x="4" y="7" width="16" height="12" rx="2"/><path d="M4 11h16M8 15h3"/>'],regels:['#FFE7A1','<rect x="7" y="4" width="10" height="16" rx="2"/><path d="M10 8h4M10 12h4M10 16h2"/>'],instellingen:['#E6DDE3','<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>']};
+const LADE=()=>[['Elke dag',[['thuis','Overzicht'],['eten/menu','Eten'],['boodschappen','Boodschappen'],['agenda','Agenda']]],['Samen',[['taken','Samen'],['uitjes','Uitjes'],['sport','Sport']]],['Thuis',[['huis','Ons huis'],...(magGeld()?[['geld','Financiën']]:[]),['regels','Afspraken']]]];
 let boogOpen=false;
 function boogAct(v){return v==='eten'?(sub==='boodschappen'?'boodschappen':'eten/menu'):v==='wisseldag'?'agenda':v}
 function bnavHTML(v){const act=boogAct(v),wie=ik(),t=document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'),tab=boogOpen?0:-1;
@@ -2322,10 +2368,162 @@ function ladeVast(open){const h=document.documentElement;if(open===h.classList.c
 function boogZet(open){boogOpen=open;ladeVast(open);const n=$('#bnav');if(!n)return;n.classList.toggle('open',open);const l=$('#lade');if(l){open?l.removeAttribute('aria-hidden'):l.setAttribute('aria-hidden','true');l.querySelectorAll('a,button').forEach(a=>a.tabIndex=open?0:-1)}
  $('.ladeknop')?.setAttribute('aria-expanded',open)}
 function vMeer(){const todo=huisL().filter(x=>!x.gekocht).length,gepl=uitL().filter(u=>u.plan).length;
- const R=[['uitjes','Uitjes',gepl?`${gepl} gepland`:'Ideeën om samen te doen','#E9F6EE','U'],['huis','Ons huis',todo?`${todo} ${todo===1?'ding':'dingen'} nog te kopen`:'Alles gekocht','#FFF1D6','H'],...(magGeld()?[['geld','Financiën','Onze pot','#E7F0FD','€']]:[]),['regels','Afspraken','Huisregels met prentjes','#FFE4EE','A'],['instellingen','Instellingen','Regelingen, meldingen, account','#F5EEF1','I']];
+ const R=[['uitjes','Uitjes',gepl?`${gepl} gepland`:'Ideeën om samen te doen','#E9F6EE','U'],['sport','Sport',(t=>t.length?'Vandaag: '+t.map(x=>x.t).join(', '):'Hyrox, trainingen, voor mij')(spVandaag()),'#FFE9DE','S'],['huis','Ons huis',todo?`${todo} ${todo===1?'ding':'dingen'} nog te kopen`:'Alles gekocht','#FFF1D6','H'],...(magGeld()?[['geld','Financiën','Onze pot','#E7F0FD','€']]:[]),['regels','Afspraken','Huisregels met prentjes','#FFE4EE','A'],['instellingen','Instellingen','Regelingen, meldingen, account','#F5EEF1','I']];
  return`<section class="card mlist" aria-label="Meer onderdelen">${R.map(([k,t,sub,c,l])=>`<a href="#${k}"><span class="mt" style="background:${c}" aria-hidden="true">${l}</span><span class="grow"><b>${t}</b><span class="hint">${esc(sub)}</span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:var(--soft)"><path d="m9 6 6 6-6 6"/></svg></a>`).join('')}</section><section class="card mthema" style="flex-direction:row;align-items:center;justify-content:space-between"><b>Kleuren</b><div class="thema" role="group" aria-label="Kleuren">${(t=>`<button type="button" data-thema="light" aria-pressed="${t==='light'}">Licht</button><button type="button" data-thema="dark" aria-pressed="${t==='dark'}">Donker</button>`)(document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))}</div></section>`}
 function vAgendaTab(){return`<div class="grid" style="grid-template-columns:minmax(0,1fr)"><div class="stores subnav" role="group" aria-label="Agenda">${AGSUBS.map(([k,t])=>`<button type="button" data-agsub="${k}" aria-pressed="${agSub===k}">${t}</button>`).join('')}</div>${agSub==='wissels'?vWissel():vAgenda()}</div>`}
-const VIEWS={meer:vMeer,geld:vGeld,instellingen:vInst,thuis:vThuis,eten:vEten,agenda:vAgendaTab,taken:vTaken,uitjes:vUitjes,huis:vHuis,wisseldag:vWissel,regels:vRegels};
+// ===== Sport (1 januari 2027, op vraag van Koen en Saartje: samen naar een Hyrox) =====
+// Samen (S.sport, gedeeld in hub_docs): wedstrijd, schema per week, wie welke training deed, beste tijden op de stations.
+// Voor mij (PRV.sport, tabel hub_prive: enkel de eigenaar leest en schrijft): gewicht, calorieën, stappen, wandelingen. Nooit op de koelkast.
+const STATIONS=[['ski','SkiErg','1000 m'],['push','Sled push','50 m'],['pull','Sled pull','50 m'],['burpee','Burpee broad jumps','80 m'],['roei','Roeien','1000 m'],['farmer','Farmers carry','200 m'],['lunge','Sandbag lunges','100 m'],['wall','Wall balls','100 ×']];
+const SP_VB=[{d:0,t:'Lopen 5 km',oef:['10 min rustig inlopen','5 km lopen in een rustig tempo','5 min rekken']},
+ {d:2,t:'Stations',oef:['10 min opwarmen','3 × 20 wall balls','3 × 20 m sandbag lunges','3 × 10 burpee broad jumps','3 × 250 m roeien','10 min uitlopen']},
+ {d:4,t:'4 × 1 km + roeien',samen:true,oef:['10 min rustig inlopen','1 km lopen','500 m roeien','1 km lopen','500 m roeien','1 km lopen','500 m roeien','1 km lopen','10 min uitlopen en rekken']},
+ {d:5,t:'Lange wandeling',samen:true,oef:['60 tot 90 min stevig wandelen']}];
+const SP_GV=[[1,'Zwaar'],[2,'Goed'],[3,'Top']],SP_WIE=['Koen','Saartje'];
+let spWeek=0,spForm=null,spWedOpen=false,spStOpen='',spVink={},spGvKeuze={},spInv='wandel',spMsg='';
+const SP=()=>{if(!isO(S.sport))S.sport={};const s=S.sport;['wk','gedaan','tijden'].forEach(k=>{if(!isO(s[k]))s[k]={}});return s};
+const spMa=()=>ymd(addDays(parse(THIS),spWeek*7));
+const spL=m=>{const a=SP().wk[m];return Array.isArray(a)?a.filter(x=>x&&x.id&&x.t).sort((a,b)=>(a.d-b.d)||String(a.u||'').localeCompare(String(b.u||''))):[]};
+const spVind=id=>{for(const [m,a] of Object.entries(SP().wk))if(Array.isArray(a)){const t=a.find(x=>x&&x.id===id);if(t)return{m,t}}return null};
+const spGedaan=(id,n)=>{const g=SP().gedaan[id];return isO(g)&&isO(g[n])?g[n]:null};
+const spSub=()=>{const p=location.hash.slice(1).split('/');return p[0]==='sport'?(p[1]||'samen'):'samen'};
+const spUur=ts=>{const d=new Date(ts);return isNaN(d)?'':`${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`};
+const spRond=(n,s=28)=>`<span class="mini" style="background:${col(n)};color:${fg(n)};width:${s}px;height:${s}px;font-size:${Math.round(s*.42)}px" aria-hidden="true">${esc(ini(n))}</span>`;
+const spNum=v=>{const n=parseFloat(String(v||'').replace(',','.'));return isFinite(n)?n:NaN};
+const spTijd=v=>{const m=String(v||'').trim().match(/^(\d{1,2})[:.,](\d{2})$/);return m&&+m[2]<60?`${+m[1]}:${m[2]}`:''};
+const spSec=t=>{const m=String(t||'').match(/^(\d+):(\d{2})$/);return m?+m[1]*60+ +m[2]:Infinity};
+const spVandaag=()=>spL(THIS).filter(t=>t.d===IDX);
+function spWedHTML(){const w=SP().wed;
+ if(!w||spWedOpen){return`<section class="card sptel"><h2>${w?'Jullie wedstrijd aanpassen':'Wanneer is jullie Hyrox?'}</h2>
+ <form data-form="spwed" class="spform"><label class="hint" for="spwd">Datum</label><input id="spwd" type="date" value="${esc(w?.d||'')}" required>
+ <label class="hint" for="spwn">Naam (optioneel)</label><input id="spwn" maxlength="40" value="${esc(w?.n||'')}" placeholder="bv. Hyrox Gent">
+ <label class="chk"><input type="checkbox" id="spwduo"${!w||w.duo?' checked':''}><span>Samen als duo</span></label>
+ <div class="row"><button type="submit">Bewaren</button>${w?'<button type="button" class="ghost" data-act="spwed">Annuleren</button>':''}</div></form></section>`}
+ const n=dd(w.d,TODAY),wk=Math.ceil(n/7);
+ return`<section class="card sptel"><div class="row" style="justify-content:space-between"><span class="lab">${esc((w.n||'Hyrox').toUpperCase())}${w.duo?' · DUO':''}</span><button type="button" class="linkish" data-act="spwed">Aanpassen</button></div>
+ ${n>0?`<div class="spgroot"><b>${n}</b><span>${n===1?'dag':'dagen'}</span></div><p style="margin:0;font-weight:700">${esc(cap(nice(parse(w.d))))}${wk>1?` · nog ${wk} weken`:''}</p>`:n===0?`<div class="spgroot"><b>Vandaag</b></div><p style="margin:0;font-weight:700">Veel succes samen.</p>`:`<p style="margin:0;font-weight:700">Gedaan op ${esc(nice(parse(w.d)))}.</p>`}</section>`}
+function spRijHTML(t,m){const ds=dayOf(m,t.d),wie=SP_WIE.filter(n=>spGedaan(t.id,n));
+ return`<a class="sprij${ds===TODAY?' spnu':''}" href="#sport/training/${esc(t.id)}"><span class="spdag">${DAYS[parse(ds).getDay()].slice(0,2)}</span><span class="grow"><b>${esc(t.t)}</b>${t.u||t.samen?`<span class="hint" style="display:block">${[t.u,t.samen?'samen':''].filter(Boolean).map(esc).join(' · ')}</span>`:''}</span><span class="row" style="gap:4px;flex-wrap:nowrap">${wie.length?wie.map(n=>spRond(n)).join(''):`<span class="hint">${ds<TODAY?'niet gedaan':'nog niet'}</span>`}</span></a>`}
+function spFormHTML(t){const f=t||{d:spWeek===0?IDX:0,t:'',u:'',samen:false,oef:[]};
+ return`<form data-form="sptr" class="spform" data-id="${esc(t?.id||'')}"><h3 style="margin:0">${t?'Training aanpassen':'Nieuwe training'}</h3>
+ <div class="spform2"><span><label class="hint" for="sptd">Dag</label><select id="sptd">${[0,1,2,3,4,5,6].map(i=>`<option value="${i}"${i===+f.d?' selected':''}>${esc(cap(DAYS[parse(dayOf(spMa(),i)).getDay()]))} ${parse(dayOf(spMa(),i)).getDate()}</option>`).join('')}</select></span>
+ <span><label class="hint" for="sptu">Uur (optioneel)</label><input id="sptu" type="time" value="${esc(f.u||'')}"></span></div>
+ <label class="hint" for="sptt">Wat</label><input id="sptt" maxlength="60" value="${esc(f.t)}" placeholder="bv. Lopen 5 km" required>
+ <label class="hint" for="spto">Oefeningen, één per regel (optioneel)</label><textarea id="spto" rows="5" placeholder="10 min inlopen&#10;3 × 20 wall balls">${esc((Array.isArray(f.oef)?f.oef:[]).join('\n'))}</textarea>
+ <label class="chk"><input type="checkbox" id="sptsam"${f.samen?' checked':''}><span>Samen trainen</span></label>
+ <div class="row"><button type="submit">Bewaren</button><button type="button" class="ghost" data-act="spformdicht">Annuleren</button>${t?`<button type="button" class="ghost" data-delsport="${esc(t.id)}" aria-label="${esc(t.t)} verwijderen" style="margin-left:auto">Verwijderen</button>`:''}</div></form>`}
+function spWeekHTML(){const m=spMa(),L=spL(m),vorige=spL(ymd(addDays(parse(m),-7))),sun=ymd(addDays(parse(m),6));
+ const tel=n=>L.filter(t=>spGedaan(t.id,n)).length,bars=n=>L.map(t=>`<i${spGedaan(t.id,n)?' class="af"':''}></i>`).join('');
+ const dagen=[0,1,2,3,4,5,6].map(i=>{const a=L.filter(t=>t.d===i);return a.length?a.map(t=>spRijHTML(t,m)).join(''):L.length?`<div class="sprij rust"><span class="spdag">${DAYS[parse(dayOf(m,i)).getDay()].slice(0,2)}</span><span>Rust</span></div>`:''}).join('');
+ return`<section class="card"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><button type="button" class="ghost sppijl" data-spwk="-1" aria-label="Vorige week">‹</button><span style="text-align:center"><b>${spWeek===0?'Deze week':spWeek===1?'Volgende week':spWeek===-1?'Vorige week':'Week'}</b><span class="hint" style="display:block">${parse(m).getDate()} ${MONTHS[parse(m).getMonth()].slice(0,3)} – ${parse(sun).getDate()} ${MONTHS[parse(sun).getMonth()].slice(0,3)}</span></span><button type="button" class="ghost sppijl" data-spwk="1" aria-label="Volgende week">›</button></div>
+ ${L.length?`<div class="spwie">${SP_WIE.map(n=>`<div class="row" style="gap:10px;flex-wrap:nowrap">${spRond(n)}<b class="grow">${n}</b><span class="spbl" aria-hidden="true">${bars(n)}</span><span class="hint">${tel(n)} van ${L.length}</span></div>`).join('')}</div>
+ <div class="spdagen">${dagen}</div>`:`<p class="hint" style="margin:0">Nog geen trainingen deze week.</p><div class="row">${vorige.length?'<button type="button" data-act="spkopie">Zelfde als vorige week</button>':''}<button type="button" class="${vorige.length?'ghost':''}" data-act="spvb">Voorbeeldweek Hyrox</button></div>`}
+ ${spForm&&!spForm.id?spFormHTML(null):`<button type="button" class="ghost" data-act="spnieuw" style="align-self:flex-start">+ Training</button>`}</section>`}
+function spStatHTML(){const T=SP().tijden;
+ return`<section class="card"><div class="row" style="justify-content:space-between"><h2>De 8 stations</h2><span class="hint">beste tijd</span></div>
+ <div class="spst">${STATIONS.map(([k,n,a],i)=>{const t=isO(T[k])?T[k]:{};return`<div><button type="button" class="spstr" data-spst="${k}" aria-expanded="${spStOpen===k}"><span class="spnr">${i+1}</span><span class="grow" style="text-align:left"><b>${n}</b><span class="hint" style="display:block">${a}</span></span>${SP_WIE.map(w=>`<span class="sptk">${spRond(w,20)}${esc(t[w]||'–')}</span>`).join('')}</button>
+ ${spStOpen===k?`<form data-form="spst" data-st="${k}" class="spform spstf">${SP_WIE.map(w=>`<span><label class="hint" for="spst${w}">${w} (min:sec)</label><input id="spst${w}" inputmode="numeric" placeholder="4:30" value="${esc(t[w]||'')}"></span>`).join('')}<button type="submit">Bewaren</button></form>`:''}</div>`}).join('')}</div>
+ <p class="hint" style="margin:0">Tussen elk station 1 km lopen. Tik op een station om een tijd in te vullen.</p></section>`}
+function spTrainingHTML(id){const f=spVind(id);if(!f)return`<div class="grid"><section class="card"><h2>Training niet gevonden</h2><a class="btn" href="#sport" style="align-self:flex-start">Naar Sport</a></section></div>`;
+ const {m,t}=f,ds=dayOf(m,t.d),me=ik(),oef=Array.isArray(t.oef)?t.oef:[],V=spVink[id]||(spVink[id]=new Set()),gv=spGvKeuze[id]||2;
+ if(spForm&&spForm.id===id)return`<div class="grid"><section class="card">${spFormHTML(t)}</section></div>`;
+ const wie=SP_WIE.map(n=>{const g=spGedaan(id,n);return`<div class="row" style="gap:10px;flex-wrap:nowrap">${spRond(n)}<span class="grow"><b>${n}</b><span class="hint" style="display:block">${g?`gedaan om ${spUur(g.op)}${g.gv?' · '+(SP_GV.find(x=>x[0]===g.gv)||[])[1]:''}`:'nog niet'}</span></span>${g&&(!me||me===n)?`<button type="button" class="ghost" data-spniet="${n}">Toch niet</button>`:''}</div>`}).join('');
+ const klaar=me?(spGedaan(id,me)?'':`<button type="button" class="spklaar" data-spklaar="${me}">Training klaar</button>`):SP_WIE.filter(n=>!spGedaan(id,n)).map(n=>`<button type="button" class="spklaar" data-spklaar="${n}">Klaar voor ${n}</button>`).join('');
+ return`<div class="grid"><section class="card" style="grid-column:1/-1"><div class="row" style="flex-wrap:nowrap;gap:10px"><a class="btn ghost" href="#sport" aria-label="Terug naar Sport">‹</a><span class="grow"><h2 style="margin:0">${esc(t.t)}</h2><span class="hint">${esc(cap(nice(parse(ds))))}${t.u?' · '+esc(t.u):''}${t.samen?' · samen':''}</span></span><button type="button" class="linkish" data-spedit="${esc(id)}">Aanpassen</button></div></section>
+ ${oef.length?`<section class="card"><div class="row" style="justify-content:space-between"><h2>Oefeningen</h2><span class="hint">${V.size} van ${oef.length}</span></div><div class="spoef">${oef.map((o,i)=>`<button type="button" class="spo${V.has(i)?' af':''}" data-spv="${i}" data-spid="${esc(id)}" aria-pressed="${V.has(i)}"><span class="spvk" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span><span class="grow" style="text-align:left">${esc(o)}</span></button>`).join('')}</div></section>`:''}
+ <section class="card"><h2>Wie trainde</h2>${wie}
+ ${klaar?`<span class="hint">Hoe ging het?</span><div class="spgv" role="group" aria-label="Hoe ging het">${SP_GV.map(([k,n])=>`<button type="button" data-spgv="${k}" data-spid="${esc(id)}" aria-pressed="${gv===k}"><span class="spniv" aria-hidden="true">${[0,1,2].map(j=>`<i class="${j<k?'af':''}" style="height:${8+j*6}px"></i>`).join('')}</span>${n}</button>`).join('')}</div>${klaar}`:''}</section></div>`}
+// ---- Voor mij: afgeschermd per account (tabel hub_prive; zonder databank op dit toestel)
+const PRKEY='gezinshub-prive';let PRV={},prvOk=null,prvDirty=false,prvT=null;
+const PS=()=>{if(!isO(PRV.sport))PRV.sport={};const s=PRV.sport;['gew','wandel'].forEach(k=>{if(!Array.isArray(s[k]))s[k]=[]});['kcal','stap','doel'].forEach(k=>{if(!isO(s[k]))s[k]={}});return s};
+const prvMe=()=>SB?(ME?.id||''):'lokaal';
+function prvCache(){if(!prvMe())return;try{localStorage.setItem(PRKEY,JSON.stringify({me:prvMe(),P:PRV,dirty:prvDirty}))}catch(e){}}
+function prvLees(){try{const c=JSON.parse(localStorage.getItem(PRKEY)||'null');if(c&&c.me&&c.me===prvMe()&&isO(c.P)){PRV=c.P;prvDirty=!!c.dirty}}catch(e){}}
+async function priveLaad(){prvLees();if(!SB)prvOk=true;if(view()==='sport')safeRender();if(!SB||!ME||geenNet())return;
+ try{const {data,error}=await SB.from('hub_prive').select('key,value').eq('owner',ME.id);if(error)throw error;
+  if(!prvDirty)data.forEach(r=>{if(r.key==='sport'&&isO(r.value))PRV.sport=r.value});prvOk=true;prvCache();if(prvDirty)prvPush()}
+ catch(e){prvOk=/hub_prive|does not exist|schema cache|PGRST205|42P01/i.test(String((e&&(e.message||e.code))||e))?false:prvOk}
+ if(view()==='sport')safeRender()}
+function prvSave(){prvDirty=true;prvCache();clearTimeout(prvT);prvT=setTimeout(prvPush,600)}
+async function prvPush(){if(!SB){prvDirty=false;prvCache();return}if(!ME||!prvOk||geenNet())return;
+ try{const {error}=await SB.from('hub_prive').upsert({owner:ME.id,key:'sport',value:PS(),updated_at:new Date().toISOString()});if(error)throw error;prvDirty=false;prvCache()}catch(e){clearTimeout(prvT);prvT=setTimeout(prvPush,8000)}}
+addEventListener('online',()=>{if(prvDirty)prvPush()});
+const spWeekVan=ds=>{const d=parse(ds);return ymd(addDays(d,-((d.getDay()+6)%7)))};
+function spGewicht(){const g=PS().gew.filter(x=>x&&/^\d{4}-\d{2}-\d{2}$/.test(x.d)&&x.kg>0).sort((a,b)=>a.d.localeCompare(b.d));
+ const perW=new Map();g.forEach(x=>perW.set(spWeekVan(x.d),x));const W=[...perW.values()].slice(-12);return{g,W}}
+function spGrafiek(W){if(W.length<2)return'';const kg=W.map(x=>x.kg),mn=Math.min(...kg)-.5,mx=Math.max(...kg)+.5,w=320,h=110;
+ const pt=W.map((x,i)=>[i*w/(W.length-1),h-(x.kg-mn)/(mx-mn)*h]);
+ return`<svg class="spgraf" viewBox="-8 -8 336 126" role="img" aria-label="Gewicht per week, van ${String(W[0].kg).replace('.',',')} naar ${String(W[W.length-1].kg).replace('.',',')} kilo"><path d="M${pt.map(p=>p[0].toFixed(0)+' '+p[1].toFixed(0)).join(' L')}" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>${pt.map((p,i)=>`<circle cx="${p[0].toFixed(0)}" cy="${p[1].toFixed(0)}" r="${i===pt.length-1?4:2.5}" fill="currentColor"/>`).join('')}</svg>
+ <div class="row hint" style="justify-content:space-between"><span>${esc(kortD(W[0].d))}</span><span>${esc(kortD(W[W.length-1].d))}</span></div>`}
+const spKg=n=>String(Math.round(n*10)/10).replace('.',',');
+function spMijHTML(){const s=PS(),me=ik()||'jou',{g,W}=spGewicht(),laatst=g[g.length-1],eerst=W[0],kcal=+s.kcal[TODAY]||0,stap=+s.stap[TODAY]||0,dk=+s.doel.kcal||0,dst=+s.doel.stap||8000;
+ const weekStap=[0,1,2,3,4,5,6].map(i=>{const ds=dayOf(THIS,i);return{ds,v:+s.stap[ds]||0}}),mxs=Math.max(dst,...weekStap.map(x=>x.v)),boven=weekStap.filter(x=>x.v>=dst).length;
+ const wand=s.wandel.filter(x=>x&&x.id).sort((a,b)=>String(b.d).localeCompare(String(a.d))).slice(0,5);
+ const nota=prvOk===false?`<section class="card y" style="grid-column:1/-1"><h2>Nog één stap</h2><p style="margin:0">Voor mij wordt afgeschermd per account bewaard, zodat enkel jij het ziet. Daarvoor moet de databank één keer bijgewerkt worden: Koen voert <b>supabase/schema.sql</b> uit in de SQL Editor van Supabase. Tot dan blijft wat je invult enkel op dit toestel.</p></section>`:'';
+ return`${nota}<section class="card"><div class="row" style="justify-content:space-between"><h2>Gewicht</h2><span class="hint">zelf ingevuld</span></div>
+ ${laatst?`<div class="row" style="align-items:baseline;gap:10px"><span class="spgroot"><b>${spKg(laatst.kg)} kg</b></span>${eerst&&W.length>1&&eerst!==W[W.length-1]?(d=>{const n=Math.max(1,Math.round(dd(laatst.d,eerst.d)/7));return`<span class="spverschil">${d>0?'+':d<0?'−':''}${spKg(Math.abs(d))} kg in ${n} ${n===1?'week':'weken'}</span>`})(laatst.kg-eerst.kg):''}</div>${spGrafiek(W)}`:'<p class="hint" style="margin:0">Nog geen gewicht. Vul het in met <b>Invullen</b>.</p>'}
+ ${g.length?`<details><summary class="hint" style="cursor:pointer">Alle metingen</summary><ul class="list">${g.slice(-8).reverse().map(x=>`<li class="li"><time>${esc(kortD(x.d))}</time><span class="grow"><b>${spKg(x.kg)} kg</b></span><button type="button" class="icon" data-delgew="${esc(x.d)}" aria-label="Gewicht van ${esc(kortD(x.d))} verwijderen">×</button></li>`).join('')}</ul></details>`:''}</section>
+ <div class="spmini2"><section class="card y spmini"><span class="lab">VANDAAG GEGETEN</span><b>${kcal?kcal.toLocaleString('nl-BE'):'–'}</b><span class="hint">${dk?`van ${dk.toLocaleString('nl-BE')} kcal`:'kcal'}</span>${dk?`<span class="spbalk"><i style="width:${Math.min(100,Math.round(kcal/dk*100))}%"></i></span>`:''}</section>
+ <section class="card m spmini"><span class="lab">STAPPEN VANDAAG</span><b>${stap?stap.toLocaleString('nl-BE'):'–'}</b><span class="hint">doel ${dst.toLocaleString('nl-BE')}</span><span class="spbalk"><i style="width:${Math.min(100,Math.round(stap/dst*100))}%"></i></span></section></div>
+ <section class="card"><div class="row" style="justify-content:space-between"><h2>Stappen deze week</h2><span class="hint">${boven} ${boven===1?'dag':'dagen'} boven ${dst.toLocaleString('nl-BE')}</span></div>
+ <div class="spstap">${weekStap.map(x=>`<div><i style="height:${Math.max(4,Math.round(x.v/mxs*80))}px"${x.v>=dst?' class="af"':''} title="${x.v}"></i><span>${DAYS[parse(x.ds).getDay()].slice(0,2)}</span></div>`).join('')}</div></section>
+ <section class="card"><h2>Wandelingen</h2>${wand.length?`<ul class="list">${wand.map(x=>`<li class="li"><time>${esc(kortD(x.d))}</time><span class="grow"><b>${esc(x.n||'Wandeling')}</b><span class="hint" style="display:block">${[x.km?spKg(x.km)+' km':'',x.min?x.min+' min':'',x.samen?'samen met '+ander(ik()||'Koen'):''].filter(Boolean).map(esc).join(' · ')}</span></span><button type="button" class="icon" data-delwandel="${esc(x.id)}" aria-label="Wandeling van ${esc(kortD(x.d))} verwijderen">×</button></li>`).join('')}</ul>`:'<p class="hint" style="margin:0">Nog geen wandelingen.</p>'}</section>
+ <section class="card"><details><summary style="cursor:pointer;font-weight:700">Doelen</summary><form data-form="spdoel" class="spform" style="margin-top:10px"><div class="spform2"><span><label class="hint" for="spdk">Calorieën per dag</label><input id="spdk" inputmode="numeric" value="${dk||''}" placeholder="optioneel"></span><span><label class="hint" for="spds">Stappen per dag</label><input id="spds" inputmode="numeric" value="${dst}"></span></div><button type="submit" style="align-self:flex-start">Bewaren</button></form></details></section>`}
+function spInvHTML(){const s=PS(),K=[['wandel','Wandeling'],['stap','Stappen'],['kcal','Calorieën'],['gew','Gewicht']],dv=`<label class="hint" for="spid">Datum</label><input id="spid" type="date" value="${TODAY}" max="${TODAY}">`;
+ const F={wandel:`${dv}<label class="hint" for="spin">Naam (optioneel)</label><input id="spin" maxlength="40" placeholder="bv. Rondje Kelchterhoef"><div class="spform2"><span><label class="hint" for="spikm">Afstand in km</label><input id="spikm" inputmode="decimal" placeholder="5,2"></span><span><label class="hint" for="spimin">Duur in minuten</label><input id="spimin" inputmode="numeric" placeholder="65"></span></div><label class="chk"><input type="checkbox" id="spisam"><span>Samen met ${esc(ander(ik()||'Koen'))}</span></label>`,
+  stap:`${dv}<label class="hint" for="spist">Aantal stappen</label><input id="spist" inputmode="numeric" placeholder="8000" value="${+s.stap[TODAY]||''}">`,
+  kcal:`${dv}<label class="hint" for="spik">Calorieën die dag (totaal)</label><input id="spik" inputmode="numeric" placeholder="1800" value="${+s.kcal[TODAY]||''}">`,
+  gew:`${dv}<label class="hint" for="spig">Gewicht in kg</label><input id="spig" inputmode="decimal" placeholder="84,1">`};
+ return`<section class="card" style="grid-column:1/-1"><div class="row" style="flex-wrap:nowrap;gap:10px"><a class="btn ghost" href="#sport/mij" aria-label="Terug naar Voor mij">‹</a><h2 class="grow" style="margin:0">Invullen</h2></div>
+ <div class="spkies" role="group" aria-label="Wat vul je in">${K.map(([k,n])=>`<button type="button" data-spinv="${k}" aria-pressed="${spInv===k}">${n}</button>`).join('')}</div>
+ <form data-form="spinv" class="spform">${F[spInv]||F.wandel}<button type="submit" style="align-self:flex-start">Bewaren</button></form>
+ ${spMsg?`<p class="hint" role="status" style="margin:0">${esc(spMsg)}</p>`:''}
+ <p class="hint" style="margin:0">Enkel jij ziet wat je hier invult. Stappen en wandelingen van je horloge vul je voorlopig zelf in.</p></section>`}
+function vSport(){const sub=spSub(),fr=isFridge();SP();
+ if(sub==='training')return spTrainingHTML(decodeURIComponent(location.hash.split('/')[2]||''));
+ const mij=!fr&&(sub==='mij'||sub==='invullen');
+ const seg=`<nav class="spseg" aria-label="Sport" style="grid-column:1/-1"><a href="#sport"${mij?'':' aria-current="page"'}>Samen</a>${fr?'':`<a href="#sport/mij"${mij?' aria-current="page"':''}>Voor mij</a>`}</nav>`;
+ if(mij&&sub==='invullen')return`<div class="grid">${spInvHTML()}</div>`;
+ if(mij)return`<div class="grid">${seg}<p class="spslot" style="grid-column:1/-1"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Alleen jij ziet dit${ik()?' · '+esc(ik()):''}</p>${spMijHTML()}<a class="btn spplus" href="#sport/invullen" style="grid-column:1/-1">+ Invullen</a></div>`;
+ return`<div class="grid">${seg}${spWedHTML()}${spWeekHTML()}${spStatHTML()}</div>`}
+function sportTegel(){const L=spVandaag();if(!L.length)return'';const w=SP().wed,n=w?dd(w.d,TODAY):-1;
+ return`<section class="card m"><div class="row" style="justify-content:space-between"><h2>Sport vandaag</h2>${n>0?`<span class="pill">${esc(w.n||'Hyrox')} over ${n} ${n===1?'dag':'dagen'}</span>`:''}</div>
+ ${L.map(t=>`<a class="sprij" href="#sport/training/${esc(t.id)}" style="background:var(--card)"><span class="grow"><b>${esc(t.t)}</b>${t.u?`<span class="hint" style="display:block">${esc(t.u)}</span>`:''}</span><span class="row" style="gap:4px;flex-wrap:nowrap">${SP_WIE.filter(x=>spGedaan(t.id,x)).map(x=>spRond(x)).join('')||'<span class="hint">nog niet</span>'}</span></a>`).join('')}</section>`}
+function spKlik(d){
+ if(d.spwk){spWeek=Math.max(-8,Math.min(8,spWeek+ +d.spwk));spForm=null;render();return true}
+ if(d.spst!=null){spStOpen=spStOpen===d.spst?'':d.spst;render();setTimeout(()=>$('#spst'+(ik()||'Koen'))?.focus(),50);return true}
+ if(d.spv!=null&&d.spid){const V=spVink[d.spid]||(spVink[d.spid]=new Set()),i=+d.spv;V.has(i)?V.delete(i):V.add(i);render();return true}
+ if(d.spgv&&d.spid){spGvKeuze[d.spid]=+d.spgv;render();return true}
+ if(d.spinv){spInv=d.spinv;spMsg='';render();return true}
+ if(d.spedit){spForm={id:d.spedit};render();return true}
+ if(d.spklaar&&SP_WIE.includes(d.spklaar)){const id=decodeURIComponent(location.hash.split('/')[2]||''),f=spVind(id);if(!f)return true;const G=SP().gedaan;if(!isO(G[id]))G[id]={};
+  G[id][d.spklaar]={op:Date.now(),gv:spGvKeuze[id]||2};render();if(ik()===d.spklaar)meld(ander(d.spklaar),`💪 ${d.spklaar} heeft getraind`,f.t.t,'/#sport','sport');return true}
+ if(d.spniet&&SP_WIE.includes(d.spniet)){const id=decodeURIComponent(location.hash.split('/')[2]||''),G=SP().gedaan;if(isO(G[id]))delete G[id][d.spniet];render();return true}
+ if(d.delsport){const f=spVind(d.delsport);if(f){const a=JSON.stringify(SP().wk[f.m]);SP().wk[f.m]=SP().wk[f.m].filter(x=>x.id!==d.delsport);setUndo('Training verwijderd.',()=>{SP().wk[f.m]=JSON.parse(a)})}spForm=null;if(spSub()==='training')location.hash='#sport';else render();return true}
+ if(d.delwandel){PS().wandel=PS().wandel.filter(x=>x.id!==d.delwandel);prvSave();render();return true}
+ if(d.delgew){PS().gew=PS().gew.filter(x=>x.d!==d.delgew);prvSave();render();return true}
+ const a=d.act;
+ if(a==='spwed'){spWedOpen=!spWedOpen;render();return true}
+ if(a==='spnieuw'){spForm={};render();setTimeout(()=>$('#sptt')?.focus(),50);return true}
+ if(a==='spformdicht'){spForm=null;render();return true}
+ if(a==='spvb'||a==='spkopie'){const m=spMa(),src=a==='spvb'?SP_VB:spL(ymd(addDays(parse(m),-7)));SP().wk[m]=src.map(t=>({id:newId(),d:t.d,t:t.t,u:t.u||'',samen:!!t.samen,oef:[...(t.oef||[])]}));render();return true}
+ return false}
+function spSubmit(k,f,val){
+ if(k==='spwed'){const d=val('spwd');if(!/^\d{4}-\d{2}-\d{2}$/.test(d))return true;SP().wed={d,n:val('spwn').slice(0,40),duo:!!$('#spwduo')?.checked};spWedOpen=false;render();return true}
+ if(k==='sptr'){const t=val('sptt').slice(0,60);if(!t)return true;const m=spForm?.id?(spVind(spForm.id)?.m||spMa()):spMa(),W=SP().wk;if(!Array.isArray(W[m]))W[m]=[];
+  const o={d:Math.max(0,Math.min(6,+val('sptd')||0)),t,u:/^\d{2}:\d{2}$/.test(val('sptu'))?val('sptu'):'',samen:!!$('#sptsam')?.checked,oef:($('#spto')?.value||'').split('\n').map(x=>x.trim().slice(0,80)).filter(Boolean).slice(0,30)};
+  const x=spForm?.id&&W[m].find(y=>y.id===spForm.id);if(x)Object.assign(x,o);else W[m].push({id:newId(),...o});spForm=null;render();return true}
+ if(k==='spst'){const st=f.dataset.st;if(!STATIONS.some(s=>s[0]===st))return true;const T=SP().tijden;if(!isO(T[st]))T[st]={};
+  SP_WIE.forEach(w=>{const raw=val('spst'+w),t=spTijd(raw);if(!raw)delete T[st][w];else if(t)T[st][w]=t});spStOpen='';render();return true}
+ if(k==='spdoel'){const s=PS(),a=Math.round(spNum(val('spdk'))),b=Math.round(spNum(val('spds')));s.doel.kcal=a>0&&a<10000?a:0;s.doel.stap=b>0&&b<100000?b:8000;prvSave();render();return true}
+ if(k==='spinv'){const s=PS(),d=val('spid');if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||d>TODAY)return true;let ok=false;
+  if(spInv==='wandel'){const km=spNum(val('spikm')),min=Math.round(spNum(val('spimin')));if(km>0||min>0){s.wandel.push({id:newId(),d,n:val('spin').slice(0,40),km:km>0&&km<200?Math.round(km*10)/10:0,min:min>0&&min<1500?min:0,samen:!!$('#spisam')?.checked});ok=true}}
+  if(spInv==='stap'){const n=Math.round(spNum(val('spist')));if(n>=0&&n<200000){s.stap[d]=n;ok=true}}
+  if(spInv==='kcal'){const n=Math.round(spNum(val('spik')));if(n>=0&&n<20000){s.kcal[d]=n;ok=true}}
+  if(spInv==='gew'){const n=spNum(val('spig'));if(n>20&&n<400){s.gew=s.gew.filter(x=>x.d!==d);s.gew.push({d,kg:Math.round(n*10)/10});ok=true}}
+  spMsg=ok?'Bewaard.':'Dat kon niet bewaard worden: kijk de getallen na.';if(ok)prvSave();render();return true}
+ return false}
+const VIEWS={sport:vSport,meer:vMeer,geld:vGeld,instellingen:vInst,thuis:vThuis,eten:vEten,agenda:vAgendaTab,taken:vTaken,uitjes:vUitjes,huis:vHuis,wisseldag:vWissel,regels:vRegels};
 function render(){
  const v=view();
  if(v==='eten'&&location.hash!=='#eten/'+sub)history.replaceState(null,'','#eten/'+sub);
@@ -2376,6 +2574,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(!d.ok&&!b.closest('#ask')&&(d.act==='vastlos'||(wk().vast&&(d.put!=null||d.putbij!=null||d.delbij!=null||d.weg!=null||d.nietmee!=null||d.welmee!=null||d.feestnew!=null||d.feestvan!=null||d.act==='fillmenu'||d.act==='newmenu')))){e.preventDefault();askVast(b);return}
  if(!d.ok&&d.bkzet&&!b.closest('#ask')){e.preventDefault();askZet(b);return}
  if(d.ok)delete d.ok;
+ if(spKlik(d))return;
  if(d.bkzet){bkZet(b);return}
  if(d.bkkey){bk.open=bk.open===d.bkkey?'':d.bkkey;render();return}
  if(d.act==='bkdown'){bkDown();return}
@@ -2600,6 +2799,7 @@ function onChange(e){const t=e.target,d=t.dataset;
 document.addEventListener('change',onChange);
 document.addEventListener('input',e=>{const t=e.target,k=t.dataset?.draft;if(t.id==='zoek'){idee.q=t.value;idee.max=12;loadNames();planWeb();$('#hits').innerHTML=hits();return}if(t.id==='lnk'){idee.link=t.value;return}if(!k||!draft)return;draft[k]=t.type==='checkbox'?t.checked:t.value;if(k==='i'||k==='s')$('#ingprev').innerHTML=ingPreview()});
 document.addEventListener('submit',e=>{const f=e.target,k=f.dataset.form;if(!k)return;e.preventDefault();const val=id=>($('#'+CSS.escape(id))?.value||'').trim();
+ if(spSubmit(k,f,val))return;
  if(k==='zoek'){$('#zoek').blur();return}
  if(k==='buy'){saveBuy(f);return}
  if(k==='soep'){const r=val('soepr'),n=Math.round(+val('soepp'));if(!rec(r)||!(n>=2&&n<=40))return;const w=wk();if(!Array.isArray(w.soep))w.soep=[];w.soep.push({id:newId(),r,por:n});soepOpen=false;render();return}
@@ -2698,7 +2898,7 @@ function start(data){
  $('#today').textContent=nice(now)[0].toUpperCase()+nice(now).slice(1);
  render();idleArm();locUpdate(true);pushState();if(started)return;started=true;navigator.serviceWorker?.addEventListener('message',e=>{const g=e.data?.go;if(typeof g==='string'){const h=new URL(g,location.href).hash;if(h)location.hash=h}});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')locUpdate()});addEventListener('hashchange',()=>{const h=location.hash||'#thuis',y=terugNav&&SCROLL[h]||0;terugNav=false;hierHash=h;hashSub();render();scrollTo(0,y)});
  const mid=new Date(now);mid.setHours(24,0,30,0);setTimeout(()=>location.reload(),mid-now)}
-if(SB)boot();else{$('#app').hidden=false;start({})}
+if(SB)boot();else{$('#app').hidden=false;start({});priveLaad()}
 }
 </script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))</script>
