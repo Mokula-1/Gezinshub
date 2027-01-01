@@ -410,10 +410,11 @@ button,.btn{background:var(--knop);color:var(--knopInk);font-weight:700;font-siz
 @media (max-width:899px){
  body:not(.fridge) .bnav{display:block;position:static;background:none;border:0;padding:0;box-shadow:none}
  body:not(.fridge) .ladeknop{display:grid;place-items:center;width:44px;height:44px;min-height:44px;padding:0;border-radius:14px;background:var(--card);color:var(--ink);border:1px solid var(--line);flex:none}
- body:not(.fridge) .top .badge{display:none}
+ body:not(.fridge) .top>.row:first-child{gap:8px!important}
+ body:not(.fridge) header{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--bg);padding-block:10px 8px;box-shadow:0 1px 0 var(--line)}
  .ladefond{position:fixed;inset:0;z-index:20;background:rgb(43 33 48/.35);opacity:0;pointer-events:none;transition:opacity .25s ease}
  .bnav.open .ladefond{opacity:1;pointer-events:auto}
- .lade{position:fixed;top:0;bottom:0;left:0;z-index:21;width:min(300px,86vw);background:var(--bg);box-shadow:12px 0 40px rgb(43 33 48/.18);padding:calc(18px + env(safe-area-inset-top,0px)) 14px calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:2px;overflow-y:auto;transform:translateX(-105%);visibility:hidden;transition:transform .32s cubic-bezier(.2,.8,.3,1),visibility 0s .32s}
+ .lade{position:fixed;top:0;bottom:0;left:0;z-index:21;overscroll-behavior:contain;width:min(300px,86vw);background:var(--bg);box-shadow:12px 0 40px rgb(43 33 48/.18);padding:calc(18px + env(safe-area-inset-top,0px)) 14px calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:2px;overflow-y:auto;transform:translateX(-105%);visibility:hidden;transition:transform .32s cubic-bezier(.2,.8,.3,1),visibility 0s .32s}
  .bnav.open .lade{transform:none;visibility:visible;transition:transform .32s cubic-bezier(.2,.8,.3,1)}
  .ladekop{display:flex;align-items:center;gap:12px;padding:2px 4px 10px}.ladekop .mini{width:46px;height:46px;font-size:17px}.ladekop b{display:block}.ladekop .grow{flex:1}
  .ladesluit{width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;background:var(--sub);color:var(--ink);font-size:20px}
@@ -427,9 +428,10 @@ button,.btn{background:var(--knop);color:var(--knopInk);font-weight:700;font-siz
  body:not(.fridge) #dock{bottom:calc(14px + env(safe-area-inset-bottom,0px))}
 }
 @media (prefers-reduced-motion:reduce){.lade,.ladefond{transition:none!important}}
+html.ladeopen body{position:fixed;left:0;right:0;top:var(--ladey,0);overflow:hidden}.ladefond{touch-action:none}
 @media (max-width:899px) and (max-height:700px){.bnav .lade a{min-height:38px;font-size:14px}.lade .lic{width:30px;height:30px}.ladegk{padding-top:6px}.ladekop{padding-bottom:4px}}
 @media (max-width:899px){body:not(.fridge) .top .thema{display:none}}
-.mthema .thema button{width:auto;padding:0 14px}@media (max-width:359px){body:not(.fridge) .top{flex-wrap:nowrap}body:not(.fridge) .top .badge{display:none}body:not(.fridge) .top h1{font-size:20px}}.mthema{display:none}@media (max-width:899px){body:not(.fridge) .mthema{display:flex}}
+.mthema .thema button{width:auto;padding:0 14px}@media (max-width:359px){body:not(.fridge) .top{flex-wrap:nowrap}body:not(.fridge) .top .badge{width:34px;height:34px;border-radius:10px}body:not(.fridge) .top h1{font-size:18px}}.mthema{display:none}@media (max-width:899px){body:not(.fridge) .mthema{display:flex}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
@@ -2259,8 +2261,10 @@ function bnavHTML(v){const act=boogAct(v),wie=ik(),t=document.documentElement.da
  <div class="ladekop">${wie?`<span class="mini" style="background:${col(wie)};color:${fg(wie)}" aria-hidden="true">${esc(ini(wie))}</span>`:''}<span class="grow"><b>${esc(wie||'Hartjesheuvel')}</b><span class="hint">Hartjesheuvel</span></span><button type="button" class="ladesluit" data-boog="dicht" aria-label="Menu sluiten" tabindex="${tab}">×</button></div>
  ${LADE().map(([g,l])=>`<div class="ladegk">${g.toUpperCase()}</div>${l.map(rij).join('')}`).join('')}
  <div class="ladeonder">${rij(['instellingen','Instellingen'])}<div class="thema" role="group" aria-label="Kleuren"><button type="button" data-thema="light" aria-pressed="${t==='light'}" tabindex="${tab}">Licht</button><button type="button" data-thema="dark" aria-pressed="${t==='dark'}" tabindex="${tab}">Donker</button></div></div></aside>`}
-function boogZet(open){boogOpen=open;const n=$('#bnav');if(!n)return;n.classList.toggle('open',open);const l=$('#lade');if(l){open?l.removeAttribute('aria-hidden'):l.setAttribute('aria-hidden','true');l.querySelectorAll('a,button').forEach(a=>a.tabIndex=open?0:-1)}
- $('.ladeknop')?.setAttribute('aria-expanded',open);if(open)setTimeout(()=>$('#lade [aria-current]')?.focus({preventScroll:true})||$('#lade a')?.focus(),60)}
+// De pagina achter de open lade staat stil (vastgezet op dezelfde plek), zodat de lade niet meeschuift.
+function ladeVast(open){const h=document.documentElement;if(open===h.classList.contains('ladeopen'))return;if(open){const y=scrollY;h.style.setProperty('--ladey',-y+'px');h.dataset.ladey=y;h.classList.add('ladeopen')}else{const y=+(h.dataset.ladey||0);h.classList.remove('ladeopen');h.style.removeProperty('--ladey');scrollTo(0,y)}}
+function boogZet(open){boogOpen=open;ladeVast(open);const n=$('#bnav');if(!n)return;n.classList.toggle('open',open);const l=$('#lade');if(l){open?l.removeAttribute('aria-hidden'):l.setAttribute('aria-hidden','true');l.querySelectorAll('a,button').forEach(a=>a.tabIndex=open?0:-1)}
+ $('.ladeknop')?.setAttribute('aria-expanded',open)}
 function vMeer(){const todo=huisL().filter(x=>!x.gekocht).length,gepl=uitL().filter(u=>u.plan).length;
  const R=[['uitjes','Uitjes',gepl?`${gepl} gepland`:'Ideeën om samen te doen','#E9F6EE','U'],['huis','Ons huis',todo?`${todo} ${todo===1?'ding':'dingen'} nog te kopen`:'Alles gekocht','#FFF1D6','H'],...(magGeld()?[['geld','Financiën','Onze pot','#E7F0FD','€']]:[]),['regels','Afspraken','Huisregels met prentjes','#FFE4EE','A'],['instellingen','Instellingen','Regelingen, meldingen, account','#F5EEF1','I']];
  return`<section class="card mlist" aria-label="Meer onderdelen">${R.map(([k,t,sub,c,l])=>`<a href="#${k}"><span class="mt" style="background:${c}" aria-hidden="true">${l}</span><span class="grow"><b>${t}</b><span class="hint">${esc(sub)}</span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:var(--soft)"><path d="m9 6 6 6-6 6"/></svg></a>`).join('')}</section><section class="card mthema" style="flex-direction:row;align-items:center;justify-content:space-between"><b>Kleuren</b><div class="thema" role="group" aria-label="Kleuren">${(t=>`<button type="button" data-thema="light" aria-pressed="${t==='light'}">Licht</button><button type="button" data-thema="dark" aria-pressed="${t==='dark'}">Donker</button>`)(document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))}</div></section>`}
@@ -2271,7 +2275,7 @@ function render(){
  if(v==='eten'&&location.hash!=='#eten/'+sub)history.replaceState(null,'','#eten/'+sub);
  if(v==='agenda'&&location.hash!=='#agenda/'+agSub)history.replaceState(null,'','#agenda/'+agSub);
  if(v==='thuis'&&location.hash==='#thuis/liefjes'){history.replaceState(null,'','#thuis');setTimeout(()=>$('.liefjes')?.scrollIntoView({block:'start',behavior:'smooth'}),80)}
- $('#tabs').innerHTML=tabsZicht().map(([k,t])=>`<a href="#${k}"${k===v?' aria-current="page"':''}>${t}</a>`).join('');boogOpen=false;$('#bnav').innerHTML=bnavHTML(v);$('#bnav').classList.remove('open');const pk=$('#profkn');if(pk)pk.textContent=ini(ik()||'Koen');document.body.classList.toggle('fridge',isFridge());
+ $('#tabs').innerHTML=tabsZicht().map(([k,t])=>`<a href="#${k}"${k===v?' aria-current="page"':''}>${t}</a>`).join('');if(boogOpen||document.documentElement.classList.contains('ladeopen')){boogOpen=false;const h=document.documentElement;h.classList.remove('ladeopen');h.style.removeProperty('--ladey')}$('#bnav').innerHTML=bnavHTML(v);$('#bnav').classList.remove('open');const pk=$('#profkn');if(pk)pk.textContent=ini(ik()||'Koen');document.body.classList.toggle('fridge',isFridge());
  const fid=document.activeElement?.id;let html;try{html=VIEWS[v]()}catch(e){console.error(e);html=`<div class="grid"><section class="card"><h2>Deze pagina kon niet getoond worden</h2><p class="hint" style="margin:0">Er liep iets mis. Stuur dit naar Koen: ${esc(String(e&&e.message||e))}</p><a class="btn" href="#instellingen" style="align-self:flex-start">Naar Instellingen</a></section></div>`}$("#main").innerHTML=html;if(fid)document.getElementById(fid)?.focus({preventScroll:true});mountCanvas();vecKaart();dock();save();tabZicht();wakeKoken();if(veegNa){veeg(veegNa);veegNa=0}if(v==='eten'&&sub==='recepten')wantTips()}
 
 function newMenu(all){const w=wk(),prev=JSON.stringify(w),was=JSON.parse(prev).menu,m=plan,old=S.weeks[ymd(addDays(parse(m),-7))]?.menu||[];
