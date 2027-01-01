@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
 <script>try{const t=localStorage.getItem('gezinshub-thema');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
 :root{color-scheme:light dark;
@@ -21,8 +21,8 @@
 --yellow:light-dark(#FFF6DE,#3A2F12);--mint:light-dark(#ECF7F0,#173D31);--lav:light-dark(#F4F0FF,#2A2448);--peach:light-dark(#FFF2EA,#3D2418);--violet:light-dark(#6A4ED6,#7B61E8);--sun:#FFC94D}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;margin:0}
-h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.1;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Sora,system-ui,sans-serif;overflow-x:clip;margin:0}
+h1,h2,h3{font-family:Sora,sans-serif;font-weight:600;line-height:1.1;margin:0}
 h1{font-size:clamp(30px,5vw,44px)}h2{font-size:24px}h3{font-size:19px}
 .wrap{max-width:1240px;margin:0 auto;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
 header{padding-block:20px 8px}
@@ -41,15 +41,15 @@ main{padding-block:12px 48px}
 .hero{background:var(--pink);color:#fff;position:relative;overflow:hidden;min-height:220px}
 .hero>*{position:relative}.hero .blob{position:absolute;border-radius:50%}
 .lab{font-size:13px;font-weight:800;color:var(--soft)}.hero .lab{color:#fff}
-.big{font-family:Fredoka,sans-serif;font-weight:600;font-size:clamp(30px,4vw,40px);line-height:1.05}
-button,.btn{font:800 15px Nunito,sans-serif;min-height:44px;padding:0 18px;border-radius:16px;border:none;cursor:pointer;background:var(--pink);color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.big{font-family:Sora,sans-serif;font-weight:600;font-size:clamp(30px,4vw,40px);line-height:1.05}
+button,.btn{font:800 15px Sora,sans-serif;min-height:44px;padding:0 18px;border-radius:16px;border:none;cursor:pointer;background:var(--pink);color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
 button.ghost,a.btn.ghost{background:transparent;color:var(--ink);border:2px solid currentColor}
 button.soft{background:var(--sub);color:var(--ink)}
 button.violet{background:var(--violet)}
 button.icon{padding:0;width:44px;background:transparent;color:var(--soft)}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--violet);outline-offset:2px}
 .hero button,.hero .btn{background:#fff;color:#A3184E}
-input,select,textarea{font:16px Nunito,sans-serif;min-height:44px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:8px 12px;width:100%}
+input,select,textarea{font:16px Sora,sans-serif;min-height:44px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:8px 12px;width:100%}
 textarea{min-height:96px;resize:vertical}
 form.row,.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 form.row>input,form.row>select{flex:1 1 140px;width:auto}
@@ -58,13 +58,13 @@ label.chk input{width:26px;height:26px;min-height:0;accent-color:var(--pink);fle
 label.chk.done span{text-decoration:line-through;opacity:.6}
 .fam{display:flex;gap:14px;flex-wrap:wrap}
 .who{display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:800;font-size:14px;transition:opacity .3s}
-.who .av{width:68px;height:68px;border-radius:50%;display:grid;place-items:center;font:600 28px Fredoka,sans-serif;color:#3A1F2B;border:4px solid var(--card);box-shadow:0 3px 10px rgb(199 40 106/.2)}
+.who .av{width:68px;height:68px;border-radius:50%;display:grid;place-items:center;font:600 28px Sora,sans-serif;color:#3A1F2B;border:4px solid var(--card);box-shadow:0 3px 10px rgb(199 40 106/.2)}
 .who.away .av{opacity:.4;filter:grayscale(1)}.who .hint{font-size:12px;margin-top:-4px}
 .cal{border-collapse:collapse;font-size:13px}.cal th,.cal td{padding:6px 3px;text-align:center;min-width:32px}.cal tbody th{text-align:left;padding-right:10px;font-weight:800}.cal thead th{font-weight:800;color:var(--soft)}.cal th.now{color:var(--pink)}.cal td.we{background:var(--pinkSoft)}
 .dot{display:inline-block;width:20px;height:20px;border-radius:50%;vertical-align:middle}
 .month{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
 .mh{text-align:center;font-size:12px;font-weight:800;color:var(--soft)}
-.mday{min-height:52px;padding:6px 2px;border-radius:14px;background:var(--bg);color:var(--ink);border:2px solid transparent;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;font:800 15px Nunito,sans-serif}
+.mday{min-height:52px;padding:6px 2px;border-radius:14px;background:var(--bg);color:var(--ink);border:2px solid transparent;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;font:800 15px Sora,sans-serif}
 .mday.other{opacity:.45}.mday.now{border-color:var(--pink)}.mday.sel{background:var(--pinkSoft);border-color:var(--pinkInk)}
 .mday.exc span:first-child{text-decoration:underline dotted;text-underline-offset:3px}
 .mday .dots{display:flex;gap:2px;flex-wrap:wrap;justify-content:center;min-height:9px}
@@ -79,7 +79,7 @@ label.chk.done span{text-decoration:line-through;opacity:.6}
 .misk{background:#FF5C93;color:#fff}
 .wblokken{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:16px}.wblok{display:flex;flex-direction:column;gap:6px}.wblok+.wblok{border-top:1px solid rgb(0 0 0/.08);padding-top:14px}@media (min-width:600px){.wblok+.wblok{border-top:0;padding-top:0}}
 .samenk{width:44px;padding:0;font-size:20px;color:#E0457B}.samenk[aria-pressed=true]{background:#FF8FB4;color:#fff;border-color:#FF8FB4}
-.helper{width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;background:var(--bg);color:var(--ink);border:2px dashed var(--line);font:600 16px Fredoka,sans-serif}
+.helper{width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;background:var(--bg);color:var(--ink);border:2px dashed var(--line);font:600 16px Sora,sans-serif}
 .helper.on{background:var(--c);border:2px solid var(--c);color:var(--t,#3A1F2B)}
 .li.board{flex-wrap:wrap;padding:10px}.li.board .grow{flex:1 1 230px}.li.board.done b{text-decoration:line-through;opacity:.6}
 .seg{display:inline-flex;border:2px solid var(--line);border-radius:14px;overflow:hidden;flex:none}
@@ -131,11 +131,11 @@ label.chk.done span{text-decoration:line-through;opacity:.6}
 .q{color:var(--soft);font-weight:600}
 .list{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
 .li{display:flex;align-items:center;gap:12px;background:var(--sub);border-radius:16px;padding:6px 6px 6px 14px}
-.li .grow{flex:1}.li time{font:600 18px Fredoka,sans-serif;color:var(--pink);min-width:56px}
-.mini{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:600 16px Fredoka,sans-serif;color:#3A1F2B;flex:none}
+.li .grow{flex:1}.li time{font:600 18px Sora,sans-serif;color:var(--pink);min-width:56px}
+.mini{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:600 16px Sora,sans-serif;color:#3A1F2B;flex:none}
 .star{width:44px;height:44px;padding:0;background:transparent;color:#C99A12}
 .rules{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr));gap:14px}
-.rule{border-radius:26px;padding:20px;display:flex;flex-direction:column;gap:12px;align-items:flex-start;font:600 22px/1.2 Fredoka,sans-serif}
+.rule{border-radius:26px;padding:20px;display:flex;flex-direction:column;gap:12px;align-items:flex-start;font:600 22px/1.2 Sora,sans-serif}
 .rule svg{width:64px;height:64px}
 .note{background:var(--sub);border-radius:18px;padding:14px;white-space:pre-wrap}
 .hint{font-size:13px;color:var(--soft);font-weight:600}
@@ -146,7 +146,7 @@ details summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;alig
 .grow{flex:1}.warn{color:var(--pinkInk)}
 label.chk.x2{font-size:14px}label.chk.x2 input{width:22px;height:22px}
 .step.now{background:var(--pinkSoft);outline:2px solid var(--pink)}.step .tick{display:grid;place-items:center;width:44px;height:44px;flex:none;cursor:pointer}.tick input{width:28px;height:28px;min-height:0;accent-color:var(--pink)}
-summary{gap:10px}summary small{display:block;color:var(--soft);font-weight:600;font-size:13px}summary time{font:600 18px Fredoka,sans-serif;color:var(--pinkInk)}
+summary{gap:10px}summary small{display:block;color:var(--soft);font-weight:600;font-size:13px}summary time{font:600 18px Sora,sans-serif;color:var(--pinkInk)}
 .ing{margin:6px 0 10px;padding-left:20px}.ing li{padding:2px 0}.step p,.rcp p{margin:0 0 10px}.rcp{border-top:2px solid var(--line);padding-top:8px}
 .thema{display:flex;border:2px solid var(--line);background:var(--card);border-radius:16px;padding:2px}.thema button{width:44px;padding:0;background:transparent;color:var(--soft);border-radius:12px}.thema button[aria-pressed=true]{background:var(--sun);color:#3A1F2B}
 .bar{height:10px;border-radius:99px;background:var(--sub);overflow:hidden}.bar i{display:block;height:100%;background:var(--sun)}
@@ -166,10 +166,10 @@ summary{gap:10px}summary small{display:block;color:var(--soft);font-weight:600;f
 .put3 .putm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink);font-weight:600}
 .put3 .putm.vrij{color:var(--soft)}
 .put3 .putn{display:inline-flex;align-items:center;gap:3px;color:var(--soft);font-weight:700;font-variant-numeric:tabular-nums}button:disabled{opacity:.5;cursor:default}
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;align-items:end}.tub{border-radius:18px;padding:12px 16px;font-weight:700;font-size:14px}.tub b{display:block;font:600 22px Fredoka,sans-serif}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;align-items:end}.tub{border-radius:18px;padding:12px 16px;font-weight:700;font-size:14px}.tub b{display:block;font:600 22px Sora,sans-serif}
 .stk{flex-wrap:wrap}.stk .grow{flex:1 1 170px}.cnt{display:flex;align-items:center}.cnt .icon{font-size:22px}.stk .soft{background:var(--pinkSoft);padding:0 12px}
 #dock{position:fixed;inset:auto 0 0;z-index:10;display:flex;flex-direction:column;gap:6px;padding:0 12px calc(10px + env(safe-area-inset-bottom,0px));max-width:640px;margin:auto;pointer-events:none}
-.dk{pointer-events:auto;display:flex;align-items:center;gap:12px;background:light-dark(#5B40C4,#5B40C4);color:#fff;border-radius:18px;padding:8px 8px 8px 16px;font-weight:800;box-shadow:0 4px 16px rgb(0 0 0/.25)}.dk b{font:600 22px Fredoka,sans-serif}.dk button{background:#fff;color:#3A1F2B}
+.dk{pointer-events:auto;display:flex;align-items:center;gap:12px;background:light-dark(#5B40C4,#5B40C4);color:#fff;border-radius:18px;padding:8px 8px 8px 16px;font-weight:800;box-shadow:0 4px 16px rgb(0 0 0/.25)}.dk b{font:600 22px Sora,sans-serif}.dk button{background:#fff;color:#3A1F2B}
 #frame{position:fixed;inset:0;z-index:20;background:#1E1218;color:#fff;display:flex;flex-direction:column}
 #frame .slide{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #frame .slide.nieuw{animation:frin .7s ease}@keyframes frin{from{opacity:0}}
@@ -178,14 +178,14 @@ summary{gap:10px}summary small{display:block;color:var(--soft);font-weight:600;f
 #frame .top,#frame .over{position:absolute;left:0;right:0;z-index:2;display:flex;justify-content:space-between;gap:16px;padding:0 max(4vw,16px);text-shadow:0 1px 8px rgb(0 0 0/.45);pointer-events:none}
 #frame .top{top:calc(14px + env(safe-area-inset-top,0px));align-items:flex-start}
 #frame .over{bottom:calc(20px + env(safe-area-inset-bottom,0px));align-items:flex-end;flex-wrap:wrap}
-#frame .samen{font:600 clamp(20px,3vw,28px)/1.15 Fredoka,sans-serif;color:#FFD3E5}#frame .samen svg{vertical-align:-2px;margin-right:6px}
-#frame .wanneer{font:700 14px/1.35 Nunito,sans-serif;opacity:.9;margin-top:4px;max-width:62vw}
+#frame .samen{font:600 clamp(20px,3vw,28px)/1.15 Sora,sans-serif;color:#FFD3E5}#frame .samen svg{vertical-align:-2px;margin-right:6px}
+#frame .wanneer{font:700 14px/1.35 Sora,sans-serif;opacity:.9;margin-top:4px;max-width:62vw}
 #frame .ctl{display:flex;gap:10px;pointer-events:auto;flex:none}
 #frame .ctl button,#frame .ctl label{width:44px;min-height:44px;height:44px;padding:0;border-radius:50%;background:rgb(0 0 0/.28);color:#fff;border:1px solid rgb(255 255 255/.3);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
-#frame .clock{font:600 clamp(52px,9vw,100px)/1 Fredoka,sans-serif}#frame .datum{font:600 clamp(18px,2.4vw,24px) Fredoka,sans-serif;opacity:.95;margin-top:2px}
-#frame .info{display:flex;flex-direction:column;gap:6px;align-items:flex-end;font:700 clamp(15px,1.9vw,18px)/1.3 Nunito,sans-serif;text-align:right;max-width:min(52vw,460px)}
+#frame .clock{font:600 clamp(52px,9vw,100px)/1 Sora,sans-serif}#frame .datum{font:600 clamp(18px,2.4vw,24px) Sora,sans-serif;opacity:.95;margin-top:2px}
+#frame .info{display:flex;flex-direction:column;gap:6px;align-items:flex-end;font:700 clamp(15px,1.9vw,18px)/1.3 Sora,sans-serif;text-align:right;max-width:min(52vw,460px)}
 #frame .info div{opacity:.95}#frame .info span{opacity:.8;margin-right:6px}
-#frame .tel{font:700 12px Nunito,sans-serif;opacity:.7;letter-spacing:.05em}
+#frame .tel{font:700 12px Sora,sans-serif;opacity:.7;letter-spacing:.05em}
 @media (max-width:560px){#frame .info{align-items:flex-start;text-align:left;max-width:none}#frame .over{flex-direction:column;align-items:flex-start;gap:12px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 .auth{max-width:440px;margin:8vh auto 0;display:flex;flex-direction:column;gap:14px}
@@ -217,7 +217,7 @@ summary{gap:10px}summary small{display:block;color:var(--soft);font-weight:600;f
  .bonh{display:none}}
 .bonp{display:flex;flex-direction:column;gap:8px;border-top:2px dashed var(--line);padding-top:10px;min-width:0}
 #ask{border:0;border-radius:24px;padding:22px;max-width:min(360px,calc(100vw - 32px));background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.25)}#ask::backdrop{background:rgba(40,10,25,.45)}
-.liefjes{grid-column:1/-1}.lbig{font:600 clamp(30px,6vw,44px)/1.05 Fredoka,sans-serif;color:var(--pinkInk)}
+.liefjes{grid-column:1/-1}.lbig{font:600 clamp(30px,6vw,44px)/1.05 Sora,sans-serif;color:var(--pinkInk)}
 .lgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:12px}.lgrid>div{background:var(--sub);border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
 .afst{display:block;width:100%;max-width:340px;margin:0 auto;height:auto;overflow:visible}
 .afst .beat,.khart .beat{transform-box:fill-box;transform-origin:50% 100%;animation:beat 1.4s ease-in-out infinite}
@@ -226,14 +226,14 @@ summary{gap:10px}summary small{display:block;color:var(--soft);font-weight:600;f
 .kaart{position:relative;aspect-ratio:360/200;overflow:hidden;border-radius:16px;background:#f2f2f2;border:2px solid var(--line)}
 .kaart img{position:absolute;max-width:none;filter:grayscale(1) contrast(1.08) brightness(1.07);pointer-events:none}
 .kaart svg.lijn{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.pin{position:absolute;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:600 18px Fredoka,sans-serif;border:3px solid #fff;box-shadow:0 2px 10px rgba(0,0,0,.28)}
+.pin{position:absolute;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:600 18px Sora,sans-serif;border:3px solid #fff;box-shadow:0 2px 10px rgba(0,0,0,.28)}
 .khart{position:absolute;width:40px;height:40px;transform:translate(-50%,-50%);pointer-events:none}.khart svg{width:100%;height:100%;overflow:visible}
 .osm{position:absolute;right:6px;bottom:6px;z-index:3;font-size:11px;color:#777}.osm summary{list-style:none;cursor:pointer;width:22px;height:22px;display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.7);font-size:12px;line-height:1}.osm summary::-webkit-details-marker{display:none}.osm[open]{display:flex;flex-direction:row-reverse;align-items:center;gap:4px;background:rgba(255,255,255,.9);border-radius:11px;padding-left:8px}.osm a{color:#555;text-decoration:none;white-space:nowrap}.osm:not([open]) a{display:none}
 .fgrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}.fgrid .fpot,.fgrid .fuit{grid-column:1/-1}
-.fstats{display:flex;gap:12px}.fstats>div{flex:1;background:var(--sub);border-radius:16px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}.fstats b{font:600 20px Fredoka,sans-serif}.fstats .nu{box-shadow:inset 0 0 0 2px var(--pink)}
+.fstats{display:flex;gap:12px}.fstats>div{flex:1;background:var(--sub);border-radius:16px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}.fstats b{font:600 20px Sora,sans-serif}.fstats .nu{box-shadow:inset 0 0 0 2px var(--pink)}
 .stortr{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
 .stortk{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:60px;padding:8px 14px;border-radius:16px;background:var(--sub);color:var(--ink);border:2px solid var(--line);text-align:left}.stortk[aria-pressed=true]{border-color:transparent}
-.sk-n{font:600 18px Fredoka,sans-serif}.sk-b{font-size:13px;font-weight:700;opacity:.8}
+.sk-n{font:600 18px Sora,sans-serif}.sk-b{font-size:13px;font-weight:700;opacity:.8}
 .frij{display:flex;align-items:center;gap:10px;min-height:52px;border-bottom:1px solid var(--line)}.frij .grow{display:flex;flex-direction:column;min-width:0}.frij .grow b{overflow-wrap:anywhere}.fb{white-space:nowrap}.fb.plus{color:#2E8B57}
 .fform{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
 .fset{display:grid;grid-template-columns:1fr 1fr;gap:10px}.fset .breed{grid-column:1/-1}
@@ -262,7 +262,7 @@ summary{gap:10px}summary small{display:block;color:var(--soft);font-weight:600;f
 .koop .soft,.sugg .soft{background:var(--pinkSoft);color:var(--pinkInk)}
 .hrij{background:var(--sub);border-radius:16px;padding:4px 4px 4px 12px}.hrij.open{box-shadow:inset 0 0 0 2px var(--pink)}
 .hrow{display:flex;align-items:center;gap:8px;min-height:52px}.hrow .grow{display:flex;flex-direction:column;min-width:0}.hrow .grow b{overflow-wrap:anywhere}.hrow .hint a{color:var(--pinkInk);font-weight:800;text-decoration:none}
-.hp{white-space:nowrap;font:600 17px Fredoka,sans-serif}.hp.leeg{color:var(--soft);font-weight:500}
+.hp{white-space:nowrap;font:600 17px Sora,sans-serif}.hp.leeg{color:var(--soft);font-weight:500}
 .hedit{width:44px;height:44px;min-height:44px;padding:0;background:none;color:var(--soft);font-size:18px}
 .hpanel{display:flex;flex-direction:column;gap:8px;padding:4px 8px 10px 0}.hl{display:flex;gap:6px}.hl input{flex:1 1 auto;min-width:0}.hl button{flex:none;padding:0 12px;background:var(--pinkSoft);color:var(--pinkInk)}
 .hnum{display:grid;grid-template-columns:1fr 1fr;gap:8px}.hrij .buy{margin:0 8px 10px 0}
@@ -296,7 +296,7 @@ button,.btn{border-radius:14px}
 .prepregel{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;background:var(--sub)}.prepregel .ghost{flex:none}
 .mlist2{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}.mrow{border-radius:16px;background:var(--sub);border:1.5px solid transparent}.mrow.today{border-color:var(--pink)}.mrow.weg .mn{color:var(--soft)}
 .mrb{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:8px 12px;cursor:pointer;border-radius:16px;color:var(--ink)}.mrb:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
-.md{display:flex;flex-direction:column;align-items:center;width:32px;flex:none;font:600 19px/1.1 Fredoka,sans-serif}.md b{font:800 11px Nunito,sans-serif;text-transform:uppercase;color:var(--soft)}
+.md{display:flex;flex-direction:column;align-items:center;width:32px;flex:none;font:600 19px/1.1 Sora,sans-serif}.md b{font:800 11px Sora,sans-serif;text-transform:uppercase;color:var(--soft)}
 .mn{display:block;font-weight:800;font-size:16px;line-height:1.25}.mn.leeg{color:var(--soft);font-style:italic}.mrb .hint{display:block}
 .mtag{display:inline-block;font-size:11px;font-weight:800;padding:0 7px;border-radius:999px;background:var(--pinkSoft);color:var(--pinkInk);margin-right:4px}
 .mw{flex:none;width:22px;height:22px;border-radius:50%;background:#F2B84B;color:#3a2600;display:grid;place-items:center;font-weight:900;font-size:13px}
@@ -327,12 +327,12 @@ button,.btn{border-radius:14px}
 .storesel{display:flex;align-items:center;gap:8px;font-weight:800}.storesel select{width:auto;flex:1;max-width:220px}
 .kokdagen.p8{grid-template-columns:repeat(8,minmax(0,1fr))}.kokdagen.p8 button:first-child{background:var(--yellow)}.kokdagen.p8 button:first-child[aria-pressed=true]{background:var(--pinkSoft)}
 .vastb{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;background:var(--pinkSoft);color:var(--pinkInk)}.vastb .hint{color:inherit}.vastd{min-height:44px;display:flex;align-items:center;padding:0 14px;border-radius:14px;background:var(--sub);font-weight:800}
-.kokdagen{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.kokdagen button{min-height:56px;padding:4px 0;border-radius:14px;background:var(--sub);color:var(--ink);border:1.5px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:12px;position:relative}.kokdagen b{font:600 18px Fredoka,sans-serif}.kokdagen button[aria-pressed=true]{background:var(--pinkSoft);border-color:var(--pink);color:var(--pinkInk)}.kokdagen i{position:absolute;bottom:5px;width:5px;height:5px;border-radius:50%;background:var(--pink)}
-.kokt{font:600 clamp(24px,6vw,32px)/1.15 Fredoka,sans-serif}.kokl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px;font-size:18px}.kv{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer}.kv input{width:24px;height:24px;accent-color:var(--pink);flex:none}.kv.on span{text-decoration:line-through;color:var(--soft)}.kstap{display:flex;flex-direction:column;gap:6px;padding:14px;border-radius:16px;background:var(--sub)}.kstap h3{margin:0}.kstap p{margin:0;font-size:18px;line-height:1.5;white-space:pre-line}
+.kokdagen{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.kokdagen button{min-height:56px;padding:4px 0;border-radius:14px;background:var(--sub);color:var(--ink);border:1.5px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:12px;position:relative}.kokdagen b{font:600 18px Sora,sans-serif}.kokdagen button[aria-pressed=true]{background:var(--pinkSoft);border-color:var(--pink);color:var(--pinkInk)}.kokdagen i{position:absolute;bottom:5px;width:5px;height:5px;border-radius:50%;background:var(--pink)}
+.kokt{font:600 clamp(24px,6vw,32px)/1.15 Sora,sans-serif}.kokl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px;font-size:18px}.kv{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer}.kv input{width:24px;height:24px;accent-color:var(--pink);flex:none}.kv.on span{text-decoration:line-through;color:var(--soft)}.kstap{display:flex;flex-direction:column;gap:6px;padding:14px;border-radius:16px;background:var(--sub)}.kstap h3{margin:0}.kstap p{margin:0;font-size:18px;line-height:1.5;white-space:pre-line}
 .hobkids{display:grid;grid-template-columns:repeat(auto-fit,minmax(74px,1fr));gap:6px}.hobkid{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:56px;padding:10px 4px;border-radius:16px;background:var(--sub);color:var(--ink);border:1.5px solid var(--line);text-align:center;font-weight:700}.hobkid>span:last-child{display:flex;flex-direction:column;min-width:0;line-height:1.2}.hobkid .hint{font-size:12px}.hobkid[aria-expanded=true]{background:var(--pinkSoft);border-color:var(--pink);color:var(--pinkInk)}
 .inst{grid-template-columns:minmax(0,1fr);max-width:640px;margin:0 auto;gap:8px}
 .inst>.card:not(.ilist){margin-top:4px}
-.igrp{font:700 13px Nunito,sans-serif;color:var(--soft);margin:14px 6px 2px;letter-spacing:.02em}
+.igrp{font:700 13px Sora,sans-serif;color:var(--soft);margin:14px 6px 2px;letter-spacing:.02em}
 .ilist{padding:0;gap:0;overflow:hidden}
 .ilist2{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:18px;overflow:hidden}
 .bklist .irow[aria-expanded=true] .ich{transform:rotate(90deg)}.bkv{padding:4px 12px 12px;gap:6px;border-top:1px solid var(--line)}.bkv li{display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:12px;background:var(--sub)}.bkv .grow{min-width:0;font-weight:700}.bkv .grow .hint{display:block;margin:0;font-weight:600}.bkv button{flex:none;min-height:40px;padding:0 12px;background:var(--card);color:var(--pinkInk);border:1.5px solid var(--line2)}
@@ -349,7 +349,7 @@ button.irow:hover,a.irow:hover{background:var(--sub)}
 .iic.iav .mini{width:30px;height:30px;font-size:13px;border:2px solid var(--card)}
 .iic.iav .mini+.mini{margin-left:-6px}
 .ime b{font-size:17px}
-.icode{display:block;font:600 18px Fredoka,sans-serif;letter-spacing:.06em}
+.icode{display:block;font:600 18px Sora,sans-serif;letter-spacing:.06em}
 .ikl{min-height:36px;padding:4px 12px;font-size:14px}
 .iback{display:inline-flex;align-items:center;gap:4px;color:var(--pink);font-weight:700;text-decoration:none;min-height:44px;align-self:flex-start;padding-right:8px}
 input.sw{appearance:none;-webkit-appearance:none;width:50px;height:30px;min-height:0;border-radius:15px;background:var(--line);position:relative;flex:none;cursor:pointer;transition:background .15s;border:0;padding:0;margin:0}
@@ -362,19 +362,67 @@ input.sw:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
 .mbreg span{color:var(--soft)}
 .mlist{display:flex;flex-direction:column;padding:4px 14px;gap:0}
 .mlist a{display:flex;align-items:center;gap:12px;min-height:64px;padding:8px 2px;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line)}.mlist a:last-child{border-bottom:0}
-.mlist .mt{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font:600 17px Fredoka,sans-serif;color:#3A1F2B;flex:none}
+.mlist .mt{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font:600 17px Sora,sans-serif;color:#3A1F2B;flex:none}
 .mlist b{display:block;font-size:16px}.mlist .grow{min-width:0}
 @media (max-width:899px){
  body:not(.fridge) .topnav{display:none}
  body:not(.fridge) .bnav{display:grid;position:fixed;left:0;right:0;bottom:0;top:auto;z-index:8;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--card);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));box-shadow:0 -4px 16px rgb(150 21 74/.06)}
  body:not(.fridge) main{padding-bottom:110px}
  body:not(.fridge) #dock{bottom:calc(68px + env(safe-area-inset-bottom,0px));padding-bottom:10px}
- .bnav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;color:var(--soft);text-decoration:none;font:800 11px Nunito,sans-serif}
+ .bnav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;color:var(--soft);text-decoration:none;font:800 11px Sora,sans-serif}
  .bnav .ic{width:56px;height:30px;border-radius:15px;display:grid;place-items:center}
  .bnav a[aria-current=page]{color:var(--pink)}.bnav a[aria-current=page] .ic{background:var(--pinkSoft)}
 }
 @media (max-width:480px){.hbtn .lbl{display:none}.hbtn{width:44px;padding:0}header{padding-block:14px 4px}.top{align-items:center}.top h1{font-size:22px;white-space:nowrap}.top .date{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.badge{width:40px;height:40px;border-radius:12px}.thema button{width:40px}}
 @media (min-width:360px) and (max-width:480px){.top{flex-wrap:nowrap}.top>.row{flex-wrap:nowrap;gap:6px}}
+
+/* Redesign B licht (1 januari 2027, op vraag van Koen; proefversie in het Design-artefact "Hartjesheuvel · redesign B licht"): warm wit, pastels, Sora, boogmenu */
+:root{--bg:light-dark(#FBF7F5,#1C1424);--sub:light-dark(#F7F1F4,#33283D);--line:light-dark(#F0E6EC,#3A2E45);--line2:light-dark(#E6D6E0,#4A3D55);--card:light-dark(#FFFFFF,#2A2033);--ink:light-dark(#2B2130,#F6EDF3);--soft:light-dark(#6F6174,#B3A3B8);
+--pink:light-dark(#C42F68,#FF8FB4);--pinkSoft:light-dark(#FFC2D6,#4A2A40);--pinkInk:light-dark(#9C2358,#FFC2DA);--yellow:light-dark(#FFF0C4,#3A3020);--mint:light-dark(#D6F3E6,#1E3A30);--lav:light-dark(#E9E0FF,#2E2648);--peach:light-dark(#FFE3D3,#3D2A20);
+--knop:light-dark(#2B2130,#F6EDF3);--knopInk:light-dark(#FFFFFF,#1C1424)}
+body{font-size:15px}
+h1,h2,h3{font-weight:800;letter-spacing:-.02em}h2{font-size:19px}h3{font-size:17px}
+button,.btn{background:var(--knop);color:var(--knopInk);font-weight:700;font-size:14px;border-radius:999px}
+.card{border-radius:24px;border:1px solid var(--line);box-shadow:0 4px 16px rgb(43 33 48/.05)}
+.card.s{background:light-dark(#FFEAF1,#3A2030)}
+.card a.btn,.card button.ghost{background:var(--card);color:var(--ink);border:1.5px solid var(--line2)}
+.card.hero{background:light-dark(#FFC2D6,#4A2A40);color:var(--ink);box-shadow:none}.hero .lab{color:var(--ink);opacity:.7}
+.card.hero button{background:var(--knop);color:var(--knopInk)}.card.hero a.btn{background:rgb(255 255 255/.6);color:#2B2130;border:0}
+.subnav.n4,.btabs{background:var(--sub);border:0}.subnav.n4 button[aria-pressed=true],.btabs button[aria-pressed=true]{background:var(--card);border-color:transparent;color:var(--ink);box-shadow:0 2px 8px rgb(43 33 48/.1)}.btabs .bn{background:var(--line)}
+.tabs a{font-weight:700}.tabs a[aria-current=page]{background:var(--knop);color:var(--knopInk);border-color:var(--knop)}
+.hbtn{color:var(--ink)}
+.lab{letter-spacing:.06em}
+/* Nu: het Overzicht volgt het uur */
+.nu{display:flex;flex-direction:column;gap:14px}
+.nutop{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.nuklok{font:800 46px/1 Sora,sans-serif;letter-spacing:-.04em}.nugroet{font-weight:700;color:var(--soft)}
+.nublok{border-radius:26px;padding:20px;display:flex;flex-direction:column;gap:8px;color:#2B2130;text-decoration:none}
+.nublok .nutag{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:.06em}.nublok .nutag b{background:#2B2130;color:#fff;border-radius:999px;padding:3px 10px}
+.nublok .nut{font:800 25px/1.15 Sora,sans-serif;letter-spacing:-.02em;overflow-wrap:anywhere}
+.nublok button,.nublok .btn{align-self:flex-start;background:#2B2130;color:#fff}.nublok .row{margin-top:6px}
+.straks{display:flex;flex-direction:column;gap:6px;margin:0;padding:0;list-style:none}
+.straks li{display:grid;grid-template-columns:52px 10px minmax(0,1fr);column-gap:10px;align-items:center;background:var(--sub);border-radius:16px;padding:10px 12px}
+.straks time{font-weight:800;color:var(--soft);font-size:13px;text-align:right}.straks i{width:10px;height:10px;border-radius:50%}.straks b{display:block}.straks small{color:var(--soft);font-weight:600}
+/* Boogmenu op de gsm */
+.prof{display:none}
+@media (max-width:899px){
+ body:not(.fridge) .bnav{display:block;position:static;background:none;border:0;padding:0;box-shadow:none}
+ body:not(.fridge) .prof{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--knop);color:var(--knopInk);font:800 14px Sora,sans-serif;text-decoration:none;flex:none}
+ .boogfab{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));width:64px;height:64px;margin-left:-32px;border-radius:50%;padding:0;background:var(--knop);color:var(--knopInk);z-index:12;box-shadow:0 10px 24px rgb(43 33 48/.28)}
+ .boogfab svg{transition:transform .3s ease}.bnav.open .boogfab svg{transform:rotate(45deg)}
+ .boogfond{position:fixed;inset:0;z-index:10;background:light-dark(rgb(251 247 245/.9),rgb(28 20 36/.9));backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .25s ease}
+ .bnav.open .boogfond{opacity:1;pointer-events:auto}
+ .boog a{--rx:min(150px,50vw - 44px);position:fixed;z-index:11;width:100px;left:calc(50% + var(--rx) * var(--c) - 50px);bottom:calc(env(safe-area-inset-bottom,0px) + 50px + 210px * var(--s) - 54px);display:flex;flex-direction:column;align-items:center;gap:6px;font:800 11px Sora,sans-serif;color:var(--ink);text-decoration:none;
+  opacity:0;pointer-events:none;transform:translate(calc(var(--rx) * var(--c) * -1),calc(210px * var(--s))) scale(.3);transition:transform .42s cubic-bezier(.2,.9,.3,1.15),opacity .25s ease;transition-delay:0ms}
+ .bnav.open .boog a{opacity:1;pointer-events:auto;transform:none;transition-delay:var(--d)}
+ .boog .bol{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;color:#2B2130}
+ .boog a[aria-current=page] .bol{box-shadow:0 0 0 3px var(--ink)}.bnav .boog a[aria-current=page]{color:var(--ink)}
+ body:not(.fridge) main{padding-bottom:120px}
+ body:not(.fridge) #dock{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+}
+@media (prefers-reduced-motion:reduce){.boog a,.boogfond,.boogfab svg{transition:none!important}}
+@media (max-width:899px){body:not(.fridge) .top .thema{display:none}}
+.mthema .thema button{width:auto;padding:0 14px}.mthema{display:none}@media (max-width:899px){body:not(.fridge) .mthema{display:flex}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
@@ -385,7 +433,7 @@ input.sw:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
 <header class="wrap">
 <div class="top">
 <div class="row" style="flex-wrap:nowrap;gap:12px"><span class="badge" aria-hidden="true"><img src="icons/hh2-badge.png" alt=""></span><div><div class="date" id="today"></div><h1>Hartjesheuvel</h1><div id="sync" role="status"></div></div></div>
-<div class="row"><div class="thema" role="group" aria-label="Kleuren"><button type="button" data-thema="light" aria-label="Lichte kleuren" title="Lichte kleuren"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button><button type="button" data-thema="dark" aria-label="Donkere kleuren" title="Donkere kleuren"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z"/></svg></button></div><button class="hbtn" data-act="frame" type="button" aria-label="Fotolijst"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 16l5-5 4 4 3-3 6 6"/><circle cx="16" cy="9" r="1.6"/></svg><span class="lbl">Fotolijst</span></button></div>
+<div class="row"><div class="thema" role="group" aria-label="Kleuren"><button type="button" data-thema="light" aria-label="Lichte kleuren" title="Lichte kleuren"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button><button type="button" data-thema="dark" aria-label="Donkere kleuren" title="Donkere kleuren"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z"/></svg></button></div><button class="hbtn" data-act="frame" type="button" aria-label="Fotolijst"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 16l5-5 4 4 3-3 6 6"/><circle cx="16" cy="9" r="1.6"/></svg><span class="lbl">Fotolijst</span></button><a class="prof" id="profkn" href="#meer" aria-label="Meer en instellingen">Ko</a></div>
 </div>
 </header>
 <nav class="wrap topnav" aria-label="Onderdelen"><div class="tabs" id="tabs"></div></nav>
@@ -904,7 +952,7 @@ function countdown(){const ev=swapEvents();if(!ev.length)return`<div class="lab"
  const groepen=[...G.values()].sort((a,b)=>a[0].ds.localeCompare(b[0].ds));
  return`<div class="wblokken">${groepen.map(g=>wblok(g)).join('')}</div>`}
 function wblok(g){const who=g.map(e=>e.k),d1=g[0].ds,n=dd(d1,TODAY);
- return`<div class="wblok"><div class="row" style="gap:8px">${who.map(k=>`<span class="mini" style="background:${col(k)};color:${fg(k)};width:32px;height:32px;font-size:15px" aria-hidden="true">${ini(k)}</span>`).join('')}<span style="font:600 20px Fredoka,sans-serif">${esc(names(who))}</span></div><div class="big">${n===0?'Vandaag':`Nog ${n} ${n===1?'nachtje':'nachtjes'}`}</div>${n?`<div class="moons" aria-hidden="true">${MOON.repeat(Math.min(n,7))}</div>`:''}
+ return`<div class="wblok"><div class="row" style="gap:8px">${who.map(k=>`<span class="mini" style="background:${col(k)};color:${fg(k)};width:32px;height:32px;font-size:15px" aria-hidden="true">${ini(k)}</span>`).join('')}<span style="font:600 20px Sora,sans-serif">${esc(names(who))}</span></div><div class="big">${n===0?'Vandaag':`Nog ${n} ${n===1?'nachtje':'nachtjes'}`}</div>${n?`<div class="moons" aria-hidden="true">${MOON.repeat(Math.min(n,7))}</div>`:''}
  <p style="margin:0;font-weight:700">${esc(n===0?swapPhrase(g):dayTxt(d1)+': '+swapPhrase(g))}.</p></div>`}
 
 // Afvalophaling van Limburg.net: per toestel onthouden (hooguit om de 12 uur opnieuw gevraagd), op het Overzicht en in de fotolijst.
@@ -927,7 +975,7 @@ function afvalNu(){if(!afvalAan())return null;const morgen=ymd(addDays(parse(TOD
  if(m.length)return{zin:'Vanavond buitenzetten',wat:enLijst(m),dring:true};if(v.length&&new Date().getHours()<9)return{zin:'Vandaag ophaling',wat:enLijst(v),dring:true};
  const vol=(afvalC()?.items||[]).find(i=>i.d>TODAY);if(!vol)return null;return{zin:'Volgende ophaling',wat:enLijst(afvalOp(vol.d)),wanneer:nice(parse(vol.d)),dring:false}}
 function afvalTegel(){if(!afvalAan())return'';afvalLaad();const a=afvalNu();if(!a)return'';
- return`<section class="card${a.dring?' y':''}"><div class="lab">${esc(a.zin.toUpperCase())}</div><div style="font:600 26px/1.15 Fredoka,sans-serif">🗑️ ${esc(a.wat)}</div>${a.wanneer?`<p class="hint" style="margin:0">${esc(a.wanneer[0].toUpperCase()+a.wanneer.slice(1))}</p>`:''}</section>`}
+ return`<section class="card${a.dring?' y':''}"><div class="lab">${esc(a.zin.toUpperCase())}</div><div style="font:600 26px/1.15 Sora,sans-serif">🗑️ ${esc(a.wat)}</div>${a.wanneer?`<p class="hint" style="margin:0">${esc(a.wanneer[0].toUpperCase()+a.wanneer.slice(1))}</p>`:''}</section>`}
 function afvalInst(){const a=afvalA(),c=afvalC(),kom=(c?.items||[]).filter(i=>i.d>=TODAY),dagen=[...new Set(kom.map(i=>i.d))].slice(0,4);
  return`<section class="card"><h2>Afvalophaling</h2><p class="hint" style="margin:0">Limburg.net · op het Overzicht en in de fotolijst.</p>
  <div class="fset"><label><span>Gemeente</span><input data-afval="gemeente" value="${esc(a.gemeente)}" autocomplete="off"></label><label><span>Straat</span><input data-afval="straat" value="${esc(a.straat)}" autocomplete="off"></label>
@@ -939,17 +987,48 @@ function afvalInst(){const a=afvalA(),c=afvalC(),kom=(c?.items||[]).filter(i=>i.
  ${a.vanaf&&a.vanaf>TODAY?`<p class="hint" style="margin:0">Op het Overzicht vanaf ${esc(nice(parse(a.vanaf)))} ${a.vanaf.slice(0,4)}.</p>`:''}</section>`}
 // Vangnet (31 december 2026: een feestmenu op Oudejaarsavond liet het hele Overzicht leeg): loopt één kaartje vast, dan blijft de rest staan.
 const veilig=(f,n)=>{try{return f()}catch(e){console.error(e);return`<section class="card"><h2>${esc(n)}</h2><p class="hint" style="margin:0">Dit kaartje kon niet getoond worden (${esc(String(e&&e.message||e))}).</p></section>`}};
+// Nu (redesign B licht, 1 januari 2027, op vraag van Koen): bovenaan het Overzicht de klok en één groot blok met wat er nu telt, daaronder Straks. Alles komt uit wat er al is.
+const uurVan=t=>{const m=/^(\d{1,2})[:.u](\d{2})?/.exec(String(t||''));return m?+m[1]+(+(m[2]||0))/60:null};
+function nuLijst(){const L=[],kids=KIDS.map(k=>k.n),wd=parse(TODAY).getDay(),tn=meal(THIS,IDX),tm=IDX===6?meal(NEXT,0):meal(THIS,IDX+1),eaten=wk(THIS).eaten[IDX];
+ const st=studieOp(TODAY).map(x=>x.who),school=wd>=1&&wd<=5&&!vakOp(TODAY)?hwKids().filter(k=>here(k.n,TODAY)&&!st.includes(k.n)).map(k=>k.n):[];
+ const hobs=hobbyOn(TODAY);
+ if(school.length){const h=hobs.filter(x=>school.includes(x.who)).map(x=>x.w.toLowerCase());L.push({h:7.25,e:8.5,u:'7:15',c:'#FFE7A1',k:'SCHOOL',t:'Brooddoos voor '+enLijst(school),d:h.length?`vandaag ${enLijst(h)}: niet vergeten`:'en dan naar school',href:'#agenda'})}
+ {const a=afvalNu();if(a&&a.zin==='Vandaag ophaling')L.push({h:6,e:9,u:'voor 9u',c:'#FFD1B8',k:'AFVAL',t:'Vandaag ophaling',d:a.wat})}
+ [...evOn(TODAY),...hobs].forEach(e=>{const h=uurVan(e.t);if(h==null)return;const e2=uurVan(e.t2);L.push({h,e:e2!=null&&e2>h?e2:h+1,u:e.t,c:'#D9CAFF',k:e.hob?'HOBBY':'AGENDA',t:e.w,d:[e.who,e.t2?'tot '+e.t2:''].filter(Boolean).join(' · '),href:'#agenda'})});
+ swapEvents(1).filter(x=>x.ds===TODAY).forEach(x=>{const h=uurVan(x.at);L.push({h:h??12,e:(h??12)+1,u:x.at||'vandaag',c:'#BFDDFF',k:'WISSEL',t:x.come?`${x.k} komt`:`${x.k} vertrekt`,d:x.come?'welkom thuis':'meegeeflijst nakijken',href:'#agenda/wissels'})});
+ const wm=[THIS,NEXT,W2].find(m=>winkelOf(m)===TODAY),open=groceries().filter(x=>!x.done).length;
+ if(wm&&open)L.push({h:15,e:19,u:'vandaag',c:'#B8EBD5',k:'BOODSCHAPPEN',t:`Nog ${open} ${open===1?'ding':'dingen'} halen`,d:'boodschappen voor het weekmenu',href:'#boodschappen',knop:'Open de lijst'});
+ const pm=[THIS,NEXT,W2].find(m=>prepOf(m)===TODAY);if(pm){const h=uurVan(S.prepStart||'14:00')??14;L.push({h,e:h+3,u:S.prepStart||'14:00',c:'#B8EBD5',k:'PREPDAG',t:'Prepdag',d:'kookplan met kloktijden en timers',act:'koken',knop:'Naar het prepplan'})}
+ if(tn&&!tn.weg&&!eaten)L.push({h:17.5,e:20,u:'avond',c:'#FFC2D6',k:'VANAVOND',t:menuFor(IDX),d:`${countOn(TODAY)} aan tafel`+(tn.feest?' · feestmenu':tn.vers?' · vers koken':tn.loc?' · uit de '+tn.loc:''),act:'koken',knop:'Koken',eten:true,eat:!tn.fries&&!tn.rest&&!tn.prep});
+ if(tm?.loc===LOC.diepvries)L.push({h:20,e:23,u:'avond',c:'#BFDDFF',k:'ONTDOOIEN',t:`${tm.n} uit de diepvries`,d:'voor morgen',thaw:tm.st?.id});
+ const a=afvalNu();if(a&&a.zin==='Vanavond buitenzetten')L.push({h:20.5,e:24,u:'avond',c:'#FFD1B8',k:'AFVAL',t:'Buitenzetten: '+a.wat,d:'ophaling morgen'});
+ L.sort((x,y)=>x.h-y.h);
+ const mo=IDX===6?null:menuFor(IDX+1);if(tm&&!tm.weg&&mo)L.push({h:30,e:40,u:'morgen',c:'#FFE7A1',k:'MORGEN',t:mo,d:tm.loc?'uit de '+tm.loc:tm.vers?'vers koken':'',href:'#eten/menu'});
+ return L}
+function nuHTML(){const d=new Date(),h=d.getHours()+d.getMinutes()/60,L=nuLijst(),rest=L.filter(x=>x.e>h),nu=rest[0],straks=rest.slice(1,4),wie=ik();
+ const groet=(h<12?'Goedemorgen':h<18?'Goedemiddag':h<23?'Goedenavond':'Goedenacht')+(wie?', '+wie:'');
+ const knop=x=>x.act?`<div class="row"><button type="button" data-act="${x.act}">${esc(x.knop)}</button>${x.eat?'<button type="button" data-act="eat" style="background:rgb(255 255 255/.7);color:#2B2130">Opgegeten</button>':''}</div>`:x.thaw?`<button type="button" data-thaw="${esc(x.thaw)}">Ligt in de koelkast</button>`:x.knop&&x.href?`<a class="btn" href="${x.href}">${esc(x.knop)}</a>`:'';
+ const blok=nu?`<${nu.href&&!nu.act&&!nu.thaw?`a href="${nu.href}"`:'div'} class="nublok" style="background:${nu.c}"><span class="nutag"><b>NU</b>${esc(nu.k)}${nu.u&&!/^[a-z]/.test(nu.u)?' · '+esc(nu.u):''}</span><span class="nut">${esc(nu.t)}</span>${nu.d?`<span style="font-weight:600">${esc(nu.d)}</span>`:''}${nu.href&&!nu.act&&!nu.thaw?'':knop(nu)}</${nu.href&&!nu.act&&!nu.thaw?'a':'div'}>`:'';
+ nuEten=!!nu?.eten;
+ return`<section class="card nu" style="grid-column:1/-1"><div class="nutop"><div><div class="nuklok" id="nuklok">${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}</div><div class="nugroet">${esc(groet)}</div></div></div>${blok}
+ ${straks.length?`<div class="lab">STRAKS</div><ul class="straks">${straks.map(x=>`<li><time>${esc(x.u)}</time><i style="background:${x.c}" aria-hidden="true"></i><span><b>${esc(x.t)}</b>${x.d?`<small>${esc(x.d)}</small>`:''}</span></li>`).join('')}</ul>`:''}</section>`}
+let nuEten=false,nuSl='';
+const nuSleutel=()=>{const d=new Date(),h=d.getHours()+d.getMinutes()/60;try{const n=nuLijst().find(x=>x.e>h);return(n?n.k+n.t:'')+'|'+(h<12?0:h<18?1:h<23?2:3)}catch(e){return''}};
+setInterval(()=>{const k=$('#nuklok');if(!k)return;const d=new Date();k.textContent=`${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+ const sl=nuSleutel();if(nuSl&&sl!==nuSl&&view()==='thuis'&&!document.activeElement?.matches?.('input,textarea,select')&&!$('#ask').open&&$('#frame').hidden&&!boogOpen)render();nuSl=sl},20000);
 function vThuis(){
  const tn=meal(THIS,IDX),tm=IDX===6?meal(NEXT,0):meal(THIS,IDX+1),eaten=wk(THIS).eaten[IDX],evs=[...studieOp(TODAY),...studieOp(ymd(addDays(now,1))).map(e=>({...e,t:'morgen'})),...evOn(TODAY),...hobbyOn(TODAY)].sort((a,b)=>(a.studie?0:1)-(b.studie?0:1)||String(a.t).localeCompare(String(b.t)));
  const g=groceries(),open=g.filter(x=>!x.done).length,openC=(Array.isArray(S.board)?S.board:[]).filter(c=>!c.done).length;
  const thaw=tm?.loc===LOC.diepvries?`<section class="card s"><div class="lab">Vanavond niet vergeten</div><h3>Haal de ${esc(tm.n.toLowerCase())} uit de diepvries voor morgen.</h3>${tm.st?`<button type="button" data-thaw="${esc(tm.st.id)}" style="align-self:flex-start">Ligt in de koelkast</button>`:''}</section>`:'';
  const how=tn?.weg?'Geen avondeten thuis':tn?.feest?(n=>`Feestmenu · ${n} ${n===1?'gang':'gangen'}`)((Array.isArray(tn.feest.g)?tn.feest.g:[]).length):tn?.vers&&!eaten?`Vers koken · ${(+tn.r?.a||0)+(+tn.r?.w||0)} min`:eaten?'Opgegeten.':tn?.fries?'Vrije avond':tn?.rest?'Prepdag: vanavond eten we de restjes':tn?.prep?'Prepdag: vanavond eten we vers van het prepgerecht':!tn?'Kies een gerecht in het weekmenu':tn.loc?`Uit de ${tn.loc}${tn.r?.v?' · '+tn.r.v:''}`:'';
+ const nuS=veilig(()=>nuHTML(),'Nu');
  return `<div class="grid">
+ ${nuS}
  <section class="card"><div class="row" style="justify-content:space-between"><h2>Thuis vandaag</h2><span class="pill">Koken voor ${countOn(TODAY)}</span></div>${veilig(()=>famHTML(),'Thuis vandaag')}
  <a class="btn" href="#wisseldag" style="align-self:flex-start">Regeling en uitzonderingen</a></section>
- <section class="card hero"><span class="blob" style="right:-40px;top:-56px;width:120px;height:120px;background:var(--sun)" aria-hidden="true"></span><span class="blob" style="right:60px;bottom:-30px;width:70px;height:70px;background:#FF8FB4" aria-hidden="true"></span>
+ ${nuEten?'':`<section class="card hero"><span class="blob" style="right:-40px;top:-56px;width:120px;height:120px;background:var(--sun)" aria-hidden="true"></span><span class="blob" style="right:60px;bottom:-30px;width:70px;height:70px;background:#FF8FB4" aria-hidden="true"></span>
  <div class="lab">VANAVOND</div><div class="big">${esc(menuFor(IDX))}</div><p style="margin:0;font-weight:700">${esc(how)}</p>
- <div class="row" style="margin-top:auto">${tn&&!tn.fries&&!tn.rest&&!tn.prep&&!tn.weg&&!eaten?`<button type="button" data-act="eat">Opgegeten</button>`:''}${tn?.r?.url?`<a class="btn" href="${esc(safe(tn.r.url))}" target="_blank" rel="noopener noreferrer">Bereiding</a>`:''}<button type="button" data-act="koken">Koken</button><a class="btn" href="#eten/menu">Menu</a></div></section>
+ <div class="row" style="margin-top:auto">${tn&&!tn.fries&&!tn.rest&&!tn.prep&&!tn.weg&&!eaten?`<button type="button" data-act="eat">Opgegeten</button>`:''}${tn?.r?.url?`<a class="btn" href="${esc(safe(tn.r.url))}" target="_blank" rel="noopener noreferrer">Bereiding</a>`:''}<button type="button" data-act="koken">Koken</button><a class="btn" href="#eten/menu">Menu</a></div></section>`}
  <section class="card p">${veilig(()=>countdown(),'Wissels')}<a class="btn" href="#wisseldag" style="align-self:flex-start">Wisseldag voorbereiden</a></section>
  ${veilig(()=>afvalTegel(),'Afval')}
  ${veilig(()=>liefjesHTML(),'Liefjes')}
@@ -958,7 +1037,7 @@ function vThuis(){
   const bdRij=x=>`<li class="li"><time>${x.off===0?'vandaag':x.off===1?'morgen':esc(kortD(x.ds))}</time><span class="mini bd" aria-hidden="true">🎂</span><span class="grow"><b>${esc(x.off===0?'Verjaardag ':'')}${esc(bdTekst(x))}</b>${x.idee?` <span class="hint">· cadeau: ${esc(x.idee)}</span>`:''}</span></li>`;
   return evs.length||bds.length?`<section class="card m"><h2>Vandaag</h2><ul class="list">${bds.map(bdRij).join('')}${evs.map(e=>evRow(e,false)).join('')}</ul><a class="btn" href="#agenda" style="align-self:flex-start">Agenda</a></section>`:''})()}
  ${veilig(()=>hwHome(),'Huiswerk')}
- ${open||[THIS,NEXT,W2].some(m=>winkelOf(m)===TODAY)?`<section class="card y"><h2>Boodschappen</h2>${(m=>m?`<span class="pill" style="align-self:flex-start;background:var(--card)">🛒 Vandaag boodschappen doen</span>`:'')([THIS,NEXT,W2].find(m=>winkelOf(m)===TODAY))}${open?`<p style="margin:0"><b style="font:600 30px Fredoka,sans-serif">${open}</b> <span style="font-weight:700">${open===1?'product':'producten'} op de lijst</span></p>${g.some(x=>x.cat===F&&!x.done)?'<span class="pill" style="align-self:flex-start">🧊 Diepvrieszak meenemen</span>':''}`:'<p style="margin:0;font-weight:700">Alles is in huis.</p>'}<a class="btn" href="#boodschappen" style="align-self:flex-start">Naar de lijst</a></section>`:''}
+ ${open||[THIS,NEXT,W2].some(m=>winkelOf(m)===TODAY)?`<section class="card y"><h2>Boodschappen</h2>${(m=>m?`<span class="pill" style="align-self:flex-start;background:var(--card)">🛒 Vandaag boodschappen doen</span>`:'')([THIS,NEXT,W2].find(m=>winkelOf(m)===TODAY))}${open?`<p style="margin:0"><b style="font:600 30px Sora,sans-serif">${open}</b> <span style="font-weight:700">${open===1?'product':'producten'} op de lijst</span></p>${g.some(x=>x.cat===F&&!x.done)?'<span class="pill" style="align-self:flex-start">🧊 Diepvrieszak meenemen</span>':''}`:'<p style="margin:0;font-weight:700">Alles is in huis.</p>'}<a class="btn" href="#boodschappen" style="align-self:flex-start">Naar de lijst</a></section>`:''}
   ${veilig(()=>finTegel(),'Onze pot')}
  ${openC?`<section class="card l"><h2>Samen thuis</h2><p style="margin:0;font-weight:700">${openC+(openC===1?' activiteit':' activiteiten')} om samen te doen</p><a class="btn" href="#taken" style="align-self:flex-start">Naar Samen</a></section>`:''}
  <section class="card"><h2>Vraag het aan de hub</h2><form class="talk" data-form="talk"><label for="talk" class="hint" style="flex-basis:100%">Typ bijvoorbeeld “melk op de lijst”, “nieuw weekmenu” of “wat eten we?”</label><input id="talk" autocomplete="off" placeholder="Typ je vraag…"><button type="submit">Versturen</button></form>
@@ -1650,6 +1729,8 @@ const datumJ=ds=>{const d=parse(ds);return`${d.getDate()} ${MONTHS[d.getMonth()]
 function garTxt(x){if(!x.garantieTot)return'Geen garantie ingevuld';const n=dd(x.garantieTot,TODAY);if(n<0)return`Garantie verlopen op ${datumJ(x.garantieTot)}`;const m=Math.floor(n/30.4);return`Garantie tot ${datumJ(x.garantieTot)}${n<=60?` · nog ${n} ${n===1?'dag':'dagen'}`:m<24?` · nog ${m} maanden`:''}`}
 function openZoom(src){const z=$('#zoom');if(!src)return;z.innerHTML=`<img src="${esc(src)}" alt="Kasticket"><button type="button" data-zoomclose>Sluiten</button>`;z.hidden=false;z.querySelector('button').focus()}
 function closeZoom(){const z=$('#zoom');z.hidden=true;z.innerHTML=''}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-boog]');if(b){e.preventDefault();boogZet(b.dataset.boog==='wissel'?!boogOpen:false);return}if(boogOpen&&e.target.closest('.boog a'))boogZet(false)});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&boogOpen){boogZet(false);$('.boogfab')?.focus()}});
 $('#zoom').addEventListener('click',e=>{if(e.target.closest('[data-zoomclose]')||e.target.id==='zoom')closeZoom()});
 function buyForm(x){const g=x.gekocht?Math.round(dd(x.garantieTot||x.gekocht,x.gekocht)/365.25):2;
  return`<form class="buy" data-form="buy" data-id="${esc(x.id)}">
@@ -1868,7 +1949,7 @@ function kaartRaster(pts,samen,vk){const W=360,H=200,px=(la,lo,z)=>{const s=256*
 const kort=iso=>{const d=new Date(iso);if(isNaN(d))return'';const hm=`${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`,n=dd(TODAY,ymd(d));return n===0?`om ${hm}`:n===1?`gisteren om ${hm}`:n===2?`eergisteren om ${hm}`:`${short(d)} om ${hm}`};
 function afstandHTML(){const k=S.loc?.Koen,sa=S.loc?.Saartje,me=ik(),ok=x=>x&&isFinite(x.la)&&isFinite(x.lo),both=ok(k)&&ok(sa),d=both?km(k,sa):null,samen=both&&d<1.5;
  const gap=samen?36:both?70+Math.min(1,Math.log10(d+1)/Math.log10(301))*150:150,x1=150-gap/2,x2=150+gap/2;
- const dot=(x,n,on)=>`<g opacity="${on?1:.35}"><circle cx="${x}" cy="78" r="22" fill="${col(n)}" stroke="var(--card)" stroke-width="4"/><text x="${x}" y="85" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="20" font-weight="600" fill="${fg(n)}">${n[0]}</text></g>`;
+ const dot=(x,n,on)=>`<g opacity="${on?1:.35}"><circle cx="${x}" cy="78" r="22" fill="${col(n)}" stroke="var(--card)" stroke-width="4"/><text x="${x}" y="85" text-anchor="middle" font-family="Sora,sans-serif" font-size="20" font-weight="600" fill="${fg(n)}">${n[0]}</text></g>`;
  const heart=(x,y,sc,cls)=>`<g transform="translate(${x} ${y}) scale(${sc})"><path class="${cls}" d="M0 6 C-2 -2 -14 -2 -14 7 C-14 14 -6 19 0 24 C6 19 14 14 14 7 C14 -2 2 -2 0 6Z" fill="#FF4F8B"/></g>`;
  const lab=samen?'Samen':both?`± ${d<10?d.toFixed(1).replace('.',','):Math.round(d)} km`:'';
  const svg=`<svg viewBox="0 0 300 120" class="afst" role="img" aria-label="${samen?'Koen en Saartje zijn samen':both?`Koen en Saartje zijn ongeveer ${esc(lab.replace('± ',''))} van elkaar`:'Afstand nog niet bekend'}">
@@ -1997,7 +2078,7 @@ function vGeld(){if(!magGeld())return vThuis();const f=fin(),st=finStand(),R=fin
  <div class="fstats">${st.doel1>0?`<div${eerst?' class="nu"':''}><span class="hint">Eerste doel · eind ${esc(MONTHS[+st.e1.slice(5)-1])}</span><b>${esc(eur0(st.doel1))}</b></div>`:''}<div${eerst?'':' class="nu"'}><span class="hint">Eind ${esc(MONTHS[+st.eind.slice(5)-1])} · verhuis</span><b>± ${esc(eur0(st.verwacht))}</b></div></div></section>
  <section class="card y"><div class="lab">Storten</div><h2 style="margin:0">${esc(mNaam(sm)[0].toUpperCase()+mNaam(sm).slice(1))}</h2><div class="stortr">${knop(sm,'Koen')}${knop(sm,'Saartje')}</div>
  ${mis.length?`<span class="hint">Nog open: ${mis.map(m=>`${esc(MONTHS[+m.slice(5)-1])} (${['Koen','Saartje'].filter(n=>!(+f.stort[m]?.[n]>0)).join(' en ')})`).join(', ')}</span><div class="stortr">${mis.slice(0,3).flatMap(m=>['Koen','Saartje'].filter(n=>!(+f.stort[m]?.[n]>0)).map(n=>knop(m,n).replace('<span class="sk-b">',`<span class="sk-b">${esc(MONTHS[+m.slice(5)-1])} · `))).join('')}</div>`:''}</section>
- ${vastNu?`<section class="card p"><div class="lab">Vaste woonkosten</div><div class="big" style="font-size:clamp(26px,4vw,34px)">${esc(euro(vastNu))}<span class="hint" style="font:700 14px Nunito,sans-serif"> /maand</span></div><span class="hint">Elk ${esc(euro(vastNu/2))}${vanaf?` · ${vanaf<=THISM?'sinds':'vanaf'} ${esc(mNaam(vanaf))}`:''}</span></section>`:''}
+ ${vastNu?`<section class="card p"><div class="lab">Vaste woonkosten</div><div class="big" style="font-size:clamp(26px,4vw,34px)">${esc(euro(vastNu))}<span class="hint" style="font:700 14px Sora,sans-serif"> /maand</span></div><span class="hint">Elk ${esc(euro(vastNu/2))}${vanaf?` · ${vanaf<=THISM?'sinds':'vanaf'} ${esc(mNaam(vanaf))}`:''}</span></section>`:''}
  <section class="card m"><div class="lab">Ons huis · nog te kopen</div><div class="big" style="font-size:clamp(26px,4vw,34px)">± ${esc(eur0(bud))}</div><span class="hint">${todo.length} ${todo.length===1?'item':'items'}${zonder?` · ${zonder} zonder prijs`:''}</span>
  ${bud?`<b class="${na<0?'warn':''}">${na<0?`Tekort spaargeld: ± ${esc(eur0(-na))}`:`Overschot spaargeld: ± ${esc(eur0(na))}`}</b>`:''}<a class="linkish" href="#huis" style="font-weight:800;color:var(--pinkInk)">Naar Ons huis →</a></section>
  <section class="card fuit"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Uit de pot</h2><button type="button" data-act="finadd" aria-expanded="${finAdd}" style="background:var(--pinkSoft);color:var(--pinkInk)">${finAdd?'Sluiten':'+ Toevoegen'}</button></div>
@@ -2134,12 +2215,17 @@ function vRegels(){
  <label for="rulet" class="hint">Wat spreken we af?</label><input id="rulet" placeholder="bv. Lief zijn voor elkaar">
  <button type="submit" style="align-self:flex-start">Afspraak toevoegen</button></form></section>`}
 
-const BNAV=[['thuis','Overzicht','<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'],['eten','Eten','<path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M9 7c0-1.5 1.5-1.5 1.5-3M14 7c0-1.5 1.5-1.5 1.5-3"/>'],['agenda','Agenda','<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>'],['taken','Samen','<path d="M12 20s-7.5-4.6-9.2-9.2A5 5 0 0 1 12 7.2a5 5 0 0 1 9.2 3.6C19.5 15.4 12 20 12 20z"/>'],['meer','Meer','<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>']];
-function bnavHTML(v){const act=['thuis','eten','agenda','taken'].includes(v)?v:'meer';
- return BNAV.map(([k,t,d])=>`<a href="#${k}"${k===act?' aria-current="page"':''}><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg></span>${t}</a>`).join('')}
+// Boogmenu (redesign B licht, 1 januari 2027): ronde knop onderaan op de gsm, één boog met zes knoppen; de rest (Uitjes, Financiën, Afspraken, Instellingen) zit achter het rondje bovenaan (#meer).
+const BOOG=[['thuis','Overzicht','#FFE7A1','<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',174],['eten/menu','Eten','#FFC2D6','<path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M9 7c0-1.5 1.5-1.5 1.5-3M14 7c0-1.5 1.5-1.5 1.5-3"/>',148],['boodschappen','Boodschappen','#B8EBD5','<path d="M5 8h14l-1.2 12H6.2zM9 8V6.5a3 3 0 0 1 6 0V8"/>',108],['agenda','Agenda','#D9CAFF','<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',72],['taken','Samen','#FFC2D6','<path d="M12 20s-7.5-4.6-9.2-9.2A5 5 0 0 1 12 7.2a5 5 0 0 1 9.2 3.6C19.5 15.4 12 20 12 20z"/>',32],['huis','Ons huis','#BFDDFF','<path d="M3.5 11 12 4l8.5 7M6 9.5V20h12V9.5M10 20v-5h4v5"/>',6]];
+let boogOpen=false;
+function boogAct(v){return v==='eten'?(sub==='boodschappen'?'boodschappen':'eten/menu'):v==='wisseldag'?'agenda':v}
+function bnavHTML(v){const act=boogAct(v);
+ return`<div class="boogfond" data-boog="dicht"></div><div class="boog" id="boog">${BOOG.map(([k,t,c,d,g],i)=>{const r=g*Math.PI/180;return`<a href="#${k}" style="--c:${Math.cos(r).toFixed(3)};--s:${Math.sin(r).toFixed(3)};--d:${i*35}ms"${k===act?' aria-current="page"':''} tabindex="${boogOpen?0:-1}"><span class="bol" style="background:${c}"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg></span>${t}</a>`}).join('')}</div>
+ <button type="button" class="boogfab" data-boog="wissel" aria-expanded="${boogOpen}" aria-controls="boog" aria-label="${boogOpen?'Menu sluiten':'Menu openen'}"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>`}
+function boogZet(open){boogOpen=open;const n=$('#bnav');if(!n)return;n.classList.toggle('open',open);n.querySelectorAll('.boog a').forEach(a=>a.tabIndex=open?0:-1);const f=n.querySelector('.boogfab');if(f){f.setAttribute('aria-expanded',open);f.setAttribute('aria-label',open?'Menu sluiten':'Menu openen')}}
 function vMeer(){const todo=huisL().filter(x=>!x.gekocht).length,gepl=uitL().filter(u=>u.plan).length;
  const R=[['uitjes','Uitjes',gepl?`${gepl} gepland`:'Ideeën om samen te doen','#E9F6EE','U'],['huis','Ons huis',todo?`${todo} ${todo===1?'ding':'dingen'} nog te kopen`:'Alles gekocht','#FFF1D6','H'],...(magGeld()?[['geld','Financiën','Onze pot','#E7F0FD','€']]:[]),['regels','Afspraken','Huisregels met prentjes','#FFE4EE','A'],['instellingen','Instellingen','Regelingen, meldingen, account','#F5EEF1','I']];
- return`<section class="card mlist" aria-label="Meer onderdelen">${R.map(([k,t,sub,c,l])=>`<a href="#${k}"><span class="mt" style="background:${c}" aria-hidden="true">${l}</span><span class="grow"><b>${t}</b><span class="hint">${esc(sub)}</span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:var(--soft)"><path d="m9 6 6 6-6 6"/></svg></a>`).join('')}</section>`}
+ return`<section class="card mlist" aria-label="Meer onderdelen">${R.map(([k,t,sub,c,l])=>`<a href="#${k}"><span class="mt" style="background:${c}" aria-hidden="true">${l}</span><span class="grow"><b>${t}</b><span class="hint">${esc(sub)}</span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:var(--soft)"><path d="m9 6 6 6-6 6"/></svg></a>`).join('')}</section><section class="card mthema" style="flex-direction:row;align-items:center;justify-content:space-between"><b>Kleuren</b><div class="thema" role="group" aria-label="Kleuren">${(t=>`<button type="button" data-thema="light" aria-pressed="${t==='light'}">Licht</button><button type="button" data-thema="dark" aria-pressed="${t==='dark'}">Donker</button>`)(document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))}</div></section>`}
 function vAgendaTab(){return`<div class="grid" style="grid-template-columns:minmax(0,1fr)"><div class="stores subnav" role="group" aria-label="Agenda">${AGSUBS.map(([k,t])=>`<button type="button" data-agsub="${k}" aria-pressed="${agSub===k}">${t}</button>`).join('')}</div>${agSub==='wissels'?vWissel():vAgenda()}</div>`}
 const VIEWS={meer:vMeer,geld:vGeld,instellingen:vInst,thuis:vThuis,eten:vEten,agenda:vAgendaTab,taken:vTaken,uitjes:vUitjes,huis:vHuis,wisseldag:vWissel,regels:vRegels};
 function render(){
@@ -2147,7 +2233,7 @@ function render(){
  if(v==='eten'&&location.hash!=='#eten/'+sub)history.replaceState(null,'','#eten/'+sub);
  if(v==='agenda'&&location.hash!=='#agenda/'+agSub)history.replaceState(null,'','#agenda/'+agSub);
  if(v==='thuis'&&location.hash==='#thuis/liefjes'){history.replaceState(null,'','#thuis');setTimeout(()=>$('.liefjes')?.scrollIntoView({block:'start',behavior:'smooth'}),80)}
- $('#tabs').innerHTML=tabsZicht().map(([k,t])=>`<a href="#${k}"${k===v?' aria-current="page"':''}>${t}</a>`).join('');$('#bnav').innerHTML=bnavHTML(v);document.body.classList.toggle('fridge',isFridge());
+ $('#tabs').innerHTML=tabsZicht().map(([k,t])=>`<a href="#${k}"${k===v?' aria-current="page"':''}>${t}</a>`).join('');boogOpen=false;$('#bnav').innerHTML=bnavHTML(v);$('#bnav').classList.remove('open');const pk=$('#profkn');if(pk)pk.textContent=ini(ik()||'Koen');document.body.classList.toggle('fridge',isFridge());
  const fid=document.activeElement?.id;let html;try{html=VIEWS[v]()}catch(e){console.error(e);html=`<div class="grid"><section class="card"><h2>Deze pagina kon niet getoond worden</h2><p class="hint" style="margin:0">Er liep iets mis. Stuur dit naar Koen: ${esc(String(e&&e.message||e))}</p><a class="btn" href="#instellingen" style="align-self:flex-start">Naar Instellingen</a></section></div>`}$("#main").innerHTML=html;if(fid)document.getElementById(fid)?.focus({preventScroll:true});mountCanvas();vecKaart();dock();save();tabZicht();wakeKoken();if(veegNa){veeg(veegNa);veegNa=0}if(v==='eten'&&sub==='recepten')wantTips()}
 
 function newMenu(all){const w=wk(),prev=JSON.stringify(w),was=JSON.parse(prev).menu,m=plan,old=S.weeks[ymd(addDays(parse(m),-7))]?.menu||[];
