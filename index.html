@@ -418,6 +418,11 @@ button,.btn{background:var(--knop);color:var(--knopInk);font-weight:700;font-siz
 :root:not([data-theme=light]) .bar i{background:#ECECEE}
 :root:not([data-theme=light]) .misk{background:#ECECEE;color:#111113}
 }
+.stapk{background:light-dark(#FFD6E3,#242428);border-radius:24px;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.stapbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.stapbar i{height:6px;border-radius:99px;background:light-dark(rgb(255 255 255/.85),#3A3A40)}.stapbar i.af{background:light-dark(#A2275A,#ECECEE)}
+.stapr{display:flex;align-items:center;gap:12px}.stapr b{display:block;font-size:19px;line-height:1.2;letter-spacing:-.01em}.stapn{display:block;font-size:13px;font-weight:700;color:light-dark(#A2275A,#A3A3AA)}.staps{display:block;font-size:13px;color:var(--soft)}
+.stapr button{flex:none}
+.vastb{background:var(--sub);color:var(--ink)}.vastb .hint{color:var(--soft)}
 /* Nu: het Overzicht volgt het uur */
 .nu{display:flex;flex-direction:column;gap:14px}
 .nutop{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -1183,9 +1188,11 @@ function vMenu(){
   plan===THIS?`<button type="button" data-act="koken">Koken</button>`:''][f];
  const stap=['Kies voor elke weekdag een gerecht.','Klopt het menu? Zet het vast, dan verandert het niet per ongeluk.',`Boodschappen doen op ${kortD(wd)}.`,`Preppen op ${kortD(pd)}.`,'Alles klaar voor deze week.'][f];
  return `<section class="card"><div class="row" style="justify-content:space-between"><h2>Menu</h2>${vast?`<span class="pill">${lock.replace('16','14').replace('16','14')} vast</span>`:''}</div>
- <ol class="flow" aria-label="Stappen van de week">${['Kiezen','Vastzetten','Winkelen','Preppen'].map((t,k)=>`<li class="${k<f?'done':k===f?'now':''}"${k===f?' aria-current="step"':''}>${t}</li>`).join('')}</ol>
- <p style="margin:0;font-weight:700">${esc(stap)}</p>
- ${knop||empty<5&&!vast?`<div class="row">${knop}${f<2&&empty<5?'<button class="ghost" data-act="newmenu" type="button">Alles opnieuw kiezen</button>':''}</div>`:''}
+ ${(()=>{const DN=['zondag','maandag','dinsdag','woensdag','donderdag','vrijdag','zaterdag'],dn=d=>DN[parse(d).getDay()],pdn=nice(parse(pd));
+  const T=[['Kiezen','Kies voor elke weekdag een gerecht'],['Vastzetten','Dan verandert het menu niet per ongeluk'],['Winkelen · '+dn(wd),'Prepdag '+pdn],['Preppen · '+dn(pd),pdn[0].toUpperCase()+pdn.slice(1)],['Alles klaar','Smakelijk deze week']][f];
+  const K=[`<button type="button" data-act="fillmenu">${empty===5?'Voorstel':'Aanvullen'}</button>`,`<button type="button" data-act="vastzet">${lock}Vastzetten</button>`,`<button type="button" data-sub="boodschappen">Naar de lijst</button>`,`<button type="button" data-act="kokprep">Prepplan</button>`,plan===THIS?`<button type="button" data-act="koken">Koken</button>`:''][f];
+  return`<div class="stapk"><div class="stapbar" aria-hidden="true">${[0,1,2,3].map(k=>`<i class="${k<f?'af':''}"></i>`).join('')}</div><div class="stapr"><span class="grow"><span class="stapn">${f<4?`Stap ${f+1} van 4`:'Klaar'}</span><b>${esc(T[0])}</b><span class="staps">${esc(T[1])}</span></span>${K}</div></div>
+ ${f<2?`<div class="row">${f===0?'<button type="button" class="ghost" data-sub="recepten">Recepten zoeken</button>':''}${empty<5&&!vast?'<button class="ghost" data-act="newmenu" type="button">Alles opnieuw kiezen</button>':''}</div>`:''}`})()}
  ${vast?`<div class="vastb">${lock}<span class="grow"><b>Menu vastgezet</b><span class="hint" style="display:block">door ${esc(vast.wie||'iemand')}${vast.op?' op '+esc(nice(parse(vast.op))):''}</span></span><button type="button" class="ghost" data-act="vastlos">Aanpassen</button></div>`:''}
  <div class="prepregel"><span class="grow"><b>Prepdag ${esc(kortD(pd))}</b> · winkelen ${esc(kortD(wd))}<span class="hint${wegOp(pd)?' warn':''}" style="display:block">${esc(thuis(pd))}</span></span><button type="button" class="ghost" data-act="prepopen" aria-expanded="${prepOpen}">${prepOpen?'Sluiten':'Aanpassen'}</button></div>
  ${prepOpen?prepKiezer():''}
