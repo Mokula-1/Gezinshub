@@ -56,6 +56,7 @@ form.row>input,form.row>select{flex:1 1 140px;width:auto}
 label.chk{display:flex;align-items:center;gap:12px;min-height:44px;font-weight:700;cursor:pointer}
 label.chk input{width:26px;height:26px;min-height:0;accent-color:var(--pink);flex:none}
 label.chk.done span{text-decoration:line-through;opacity:.6}
+.agtop{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;min-height:2.9em;align-content:flex-start;margin-top:-4px}.agtop .agdat{font-weight:700;color:var(--soft);font-size:14px}.agtop .agfd{margin:0;font-size:15px}.agtop .agvk{font-size:14px;color:var(--soft);font-weight:600}.agtop>*{min-width:0;overflow-wrap:anywhere}
 .regels{white-space:pre-line}
 .hwl{display:flex;flex-direction:column;gap:4px}.hwl label.chk.done .mini{text-decoration:none}
 .fam{display:flex;gap:14px;flex-wrap:wrap}
@@ -780,7 +781,7 @@ function vakanties(y){if(VKC[y])return VKC[y];const E=pasen(y+1),ma=d=>addDays(d
  v('Krokusvakantie',addDays(E,-48),7);
  v('Paasvakantie',E.getMonth()===2?addDays(E,1):E.getDate()>15?addDays(E,-13):(d=>addDays(d,(8-d.getDay())%7))(new Date(y+1,3,1)),14);
  v('Zomervakantie',new Date(y+1,6,1),62);
- [[new Date(y,10,11),'Geen school (Wapenstilstand)'],[new Date(y+1,4,1),'Geen school (Dag van de Arbeid)'],[addDays(E,39),'Geen school (Hemelvaart)'],[addDays(E,40),'Geen school (brugdag)'],[addDays(E,50),'Geen school (Pinkstermaandag)']].forEach(([d,n])=>v(n,d,1));
+ [[new Date(y,10,11),'Geen school (Wapenstilstand)'],[new Date(y+1,4,1),'Geen school (Dag van de Arbeid)'],[addDays(E,39),'Geen school (Hemelvaart)'],[addDays(E,40),'Geen school (dag na Hemelvaart)'],[addDays(E,50),'Geen school (Pinkstermaandag)']].forEach(([d,n])=>v(n,d,1));
  return VKC[y]=L}
 // Belangrijke verjaardagen (Koen, 22 december 2026): S.verjaardagen = [{id, n, md:'MM-DD', y (geboortejaar of 0), idee}].
 const bdL=()=>(Array.isArray(S.verjaardagen)?S.verjaardagen:[]).filter(x=>x&&x.n&&/^\d{2}-\d{2}$/.test(x.md||''));
@@ -1602,12 +1603,14 @@ const AGKL={uitje:'#2F9E62',afspraak:'var(--pink)'};
 function agMaand(){const first=new Date(now.getFullYear(),now.getMonth()+agOff,1),y=first.getFullYear(),m=first.getMonth(),start=addDays(first,-((first.getDay()+6)%7)),cells=[];
  for(let i=0;i<42;i++){const d=addDays(start,i);if(i>=35&&d.getMonth()!==m)break;cells.push(d)}
  const sel=agDag(agSel),sd=parse(agSel);
- return`<section class="card"><div class="row" style="justify-content:space-between"><h2>Maandoverzicht</h2><span class="hint" style="flex-basis:100%">hobby's, uitjes, afspraken, studiedagen, verjaardagen, feestdagen en schoolvakanties</span></div>
+ return`<section class="card"><div class="row" style="justify-content:space-between"><h2>Maandoverzicht</h2></div>
+ ${(()=>{const fd=fdOp(agSel),vk=vakOp(agSel),vn=vk?(m=>m?cap(m[1])+' · geen school':vk.n)(String(vk.n).match(/^Geen school \((.+)\)$/)):'',dup=fd&&vn&&vn.toLowerCase().startsWith(fd.toLowerCase());
+  const L=[...(fd&&!dup?[`<b class="agfd">${esc(fd)}</b>`]:[]),...bdOp(agSel).map(x=>`<b class="agfd agbd">🎂 ${esc(bdTekst(x))}</b>`),...(vn?[`<span class="agvk">${esc(vn)}${vk.from!==vk.to?` · ${short(parse(vk.from))} – ${short(parse(vk.to))}`:''}</span>`]:[])];
+  return`<div class="agtop" aria-live="polite"><span class="agdat">${agSel===TODAY?'Vandaag':esc(cap(nice(sd)))}</span>${L.join('')}</div>`})()}
  <div class="row" style="justify-content:space-between"><button class="icon" type="button" data-agcal="-1" aria-label="Vorige maand">‹</button><h3 style="text-transform:capitalize">${MONTHS[m]} ${y}</h3><button class="icon" type="button" data-agcal="1" aria-label="Volgende maand">›</button></div>
  <div class="month agm" role="grid" aria-label="Wat we doen in ${MONTHS[m]} ${y}">${WK.map(w=>`<span class="mh" aria-hidden="true">${w}</span>`).join('')}${cells.map(d=>{const ds=ymd(d),L=agDag(ds);const vk=vakOp(ds),bd=bdOp(ds),fd=[fdOp(ds),...bd.map(x=>'verjaardag '+x.n)].filter(Boolean).join(', ');return`<button type="button" class="mday${d.getMonth()!==m?' other':''}${ds===TODAY?' now':''}${ds===agSel?' sel':''}${vk?' vak':''}${fdOp(ds)?' fd':''}${bd.length?' bdg':''}" data-agday="${ds}" aria-pressed="${ds===agSel}" aria-label="${nice(d)}${fd?', '+fd:''}${vk?', '+vk.n:''}: ${L.length?L.length+(L.length===1?' ding':' dingen'):'niets gepland'}"><span>${d.getDate()}</span><span class="dots">${L.slice(0,4).map(e=>`<i class="cd" style="--c:${e.soort==='hobby'||e.soort==='studie'?col(e.who):AGKL[e.soort]}"${e.soort==='studie'?' data-s="1"':''}></i>`).join('')}</span></button>`}).join('')}</div>
  <div class="row" style="gap:14px"><span class="hint" style="display:inline-flex;align-items:center;gap:6px"><i class="cd" style="--c:${KIDS[0].c}"></i>hobby (kleur van het kind)</span><span class="hint" style="display:inline-flex;align-items:center;gap:6px"><i class="cd" data-s="1" style="--c:${KIDS[0].c}"></i>studiedag</span><span class="hint" style="display:inline-flex;align-items:center;gap:6px"><i class="cd" style="--c:${AGKL.uitje}"></i>uitje</span><span class="hint" style="display:inline-flex;align-items:center;gap:6px"><i class="cd" style="--c:${AGKL.afspraak}"></i>afspraak</span><span class="hint" style="display:inline-flex;align-items:center;gap:6px"><i class="vaksw"></i>schoolvakantie</span><span class="hint" style="display:inline-flex;align-items:center;gap:6px"><i class="fdsw"></i>feestdag</span><span class="hint" style="display:inline-flex;align-items:center;gap:6px"><i class="fdsw bdsw"></i>verjaardag</span></div>
- <div><div class="cat"><span>${agSel===TODAY?'Vandaag':nice(sd)[0].toUpperCase()+nice(sd).slice(1)}</span></div>
- ${(()=>{const fd=fdOp(agSel),vk=vakOp(agSel);return(fd?`<p class="agfd">${esc(fd)}</p>`:'')+bdOp(agSel).map(x=>`<p class="agfd agbd">🎂 ${esc(bdTekst(x))}${x.idee?` <span class="hint">· cadeau: ${esc(x.idee)}</span>`:''}</p>`).join('')+(vk?`<p class="hint" style="margin:0 0 6px">${esc(vk.n)}${vk.from!==vk.to?` · ${short(parse(vk.from))} – ${short(parse(vk.to))}`:''}</p>`:'')})()}
+ <div>${bdOp(agSel).filter(x=>x.idee).map(x=>`<p class="hint" style="margin:0 0 6px">🎂 Cadeau voor ${esc(x.n)}: ${esc(x.idee)}</p>`).join('')}
  ${sel.length?`<ul class="list">${sel.map(e=>evRow(e,false)).join('')}</ul>`:'<p class="hint" style="margin:0">Niets gepland.</p>'}</div>
  </section>`}
 function vAgenda(){
