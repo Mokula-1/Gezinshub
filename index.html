@@ -377,14 +377,14 @@ input.sw:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
 @media (min-width:360px) and (max-width:480px){.top{flex-wrap:nowrap}.top>.row{flex-wrap:nowrap;gap:6px}}
 
 /* Redesign B licht (1 januari 2027, op vraag van Koen; proefversie in het Design-artefact "Hartjesheuvel · redesign B licht"): warm wit, pastels, Sora, boogmenu */
-:root{--bg:light-dark(#FBF7F5,#1C1424);--sub:light-dark(#F7F1F4,#33283D);--line:light-dark(#F0E6EC,#3A2E45);--line2:light-dark(#E6D6E0,#4A3D55);--card:light-dark(#FFFFFF,#2A2033);--ink:light-dark(#2B2130,#F6EDF3);--soft:light-dark(#6F6174,#B3A3B8);
---pink:light-dark(#C42F68,#FF8FB4);--pinkSoft:light-dark(#FFC2D6,#4A2A40);--pinkInk:light-dark(#9C2358,#FFC2DA);--yellow:light-dark(#FFF0C4,#3A3020);--mint:light-dark(#D6F3E6,#1E3A30);--lav:light-dark(#E9E0FF,#2E2648);--peach:light-dark(#FFE3D3,#3D2A20);
---knop:light-dark(#2B2130,#F6EDF3);--knopInk:light-dark(#FFFFFF,#1C1424)}
+:root{--bg:light-dark(#FBF7F5,#111113);--sub:light-dark(#F7F1F4,#242428);--line:light-dark(#F0E6EC,#2C2C31);--line2:light-dark(#E6D6E0,#3A3A40);--card:light-dark(#FFFFFF,#1B1B1E);--ink:light-dark(#2B2130,#ECECEE);--soft:light-dark(#6F6174,#A3A3AA);
+--pink:light-dark(#C42F68,#E6E6E9);--pinkSoft:light-dark(#FFC2D6,#2E2E33);--pinkInk:light-dark(#9C2358,#F2F2F4);--yellow:light-dark(#FFF0C4,#1B1B1E);--mint:light-dark(#D6F3E6,#1B1B1E);--lav:light-dark(#E9E0FF,#1B1B1E);--peach:light-dark(#FFE3D3,#1B1B1E);
+--knop:light-dark(#2B2130,#ECECEE);--knopInk:light-dark(#FFFFFF,#111113);--violet:light-dark(#6A4ED6,#8A8A92)}
 body{font-size:15px}
 h1,h2,h3{font-weight:800;letter-spacing:-.02em}h2{font-size:19px}h3{font-size:17px}
 button,.btn{background:var(--knop);color:var(--knopInk);font-weight:700;font-size:14px;border-radius:999px}
 .card{border-radius:24px;border:1px solid var(--line);box-shadow:0 4px 16px rgb(43 33 48/.05)}
-.card.s{background:light-dark(#FFEAF1,#3A2030)}
+.card.s{background:light-dark(#FFEAF1,#1B1B1E)}
 .card a.btn,.card button.ghost{background:var(--card);color:var(--ink);border:1.5px solid var(--line2)}
 .card.hero{background:light-dark(#FFC2D6,#4A2A40);color:var(--ink);box-shadow:none}.hero .lab{color:var(--ink);opacity:.7}
 .card.hero button{background:var(--knop);color:var(--knopInk)}.card.hero a.btn{background:rgb(255 255 255/.6);color:#2B2130;border:0}
@@ -392,6 +392,27 @@ button,.btn{background:var(--knop);color:var(--knopInk);font-weight:700;font-siz
 .tabs a{font-weight:700}.tabs a[aria-current=page]{background:var(--knop);color:var(--knopInk);border-color:var(--knop)}
 .hbtn{color:var(--ink)}
 .lab{letter-spacing:.06em}
+/* Donker = monochroom (1 januari 2027, op vraag van Koen: 'veel minder kleur in de nachtmodus'); enkel de kleuren van de personen blijven */
+:root[data-theme=dark] .nublok{background:#242428!important;color:#ECECEE;border:1px solid #2C2C31}
+:root[data-theme=dark] .nublok .nutag b{background:#ECECEE;color:#111113}
+:root[data-theme=dark] .nublok button,:root[data-theme=dark] .nublok .btn{background:#ECECEE;color:#111113}
+:root[data-theme=dark] .nublok [data-act=oordeel],:root[data-theme=dark] .card.hero a.btn,:root[data-theme=dark] .card.hero [data-act=oordeel]{background:#3A3A40!important;color:#ECECEE!important}
+:root[data-theme=dark] .straks i{background:#6A6A72!important}
+:root[data-theme=dark] .lade .lic,:root[data-theme=dark] .mlist .mt{background:#242428!important;color:#ECECEE}
+:root[data-theme=dark] .card.hero{background:#242428;color:#ECECEE}
+:root[data-theme=dark] .thema button[aria-pressed=true]{background:#ECECEE;color:#111113}
+:root[data-theme=dark] .bar i{background:#ECECEE}
+@media (prefers-color-scheme:dark){
+:root:not([data-theme=light]) .nublok{background:#242428!important;color:#ECECEE;border:1px solid #2C2C31}
+:root:not([data-theme=light]) .nublok .nutag b{background:#ECECEE;color:#111113}
+:root:not([data-theme=light]) .nublok button,:root:not([data-theme=light]) .nublok .btn{background:#ECECEE;color:#111113}
+:root:not([data-theme=light]) .nublok [data-act=oordeel],:root:not([data-theme=light]) .card.hero a.btn,:root:not([data-theme=light]) .card.hero [data-act=oordeel]{background:#3A3A40!important;color:#ECECEE!important}
+:root:not([data-theme=light]) .straks i{background:#6A6A72!important}
+:root:not([data-theme=light]) .lade .lic,:root:not([data-theme=light]) .mlist .mt{background:#242428!important;color:#ECECEE}
+:root:not([data-theme=light]) .card.hero{background:#242428;color:#ECECEE}
+:root:not([data-theme=light]) .thema button[aria-pressed=true]{background:#ECECEE;color:#111113}
+:root:not([data-theme=light]) .bar i{background:#ECECEE}
+}
 /* Nu: het Overzicht volgt het uur */
 .nu{display:flex;flex-direction:column;gap:14px}
 .nutop{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -467,7 +488,7 @@ const parse=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
 const now=new Date(),TODAY=ymd(now),DOW=now.getDay(),IDX=(DOW+6)%7;
 const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const nice=d=>`${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`;
-const ADULTS=[{n:'Koen',c:'#1F1F1F',t:'#FFFFFF'},{n:'Saartje',c:'#FF8FB4',t:'#3A1F2B'}];
+const ADULTS=[{n:'Koen',c:'light-dark(#1F1F1F,#ECECEE)',t:'light-dark(#FFFFFF,#111113)'},{n:'Saartje',c:'#FF8FB4',t:'#3A1F2B'}];
 const KIDS=[{n:'Millie',c:'#7C3AED',t:'#FFFFFF'},{n:'Maybelle',c:'#D62839',t:'#FFFFFF'},{n:'Jerom',c:'#2563EB',t:'#FFFFFF'}];
 const ALL=[...ADULTS,...KIDS],col=n=>(ALL.find(p=>p.n===n)||{c:'#ddd'}).c,fg=n=>(ALL.find(p=>p.n===n)||{t:'#3A1F2B'}).t;
 const CATS=['Groenten & fruit','Brood','Vlees & vis','Zuivel & eieren','Droog & conserven','Overig','Diepvries'];
