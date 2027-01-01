@@ -59,6 +59,8 @@ Verblijf van de kinderen:
 ## Roadmap
 Werkwijze van Koen en Saartje: ideeën eerst op deze roadmap, dan blok per blok (tabblad per tabblad) inbouwen.
 
+Overzicht dat het uur volgt (op vraag van Koen, 1 januari 2027, uit de proefversie "Hartjesheuvel · redesign C"): bovenaan het Overzicht één groot blok "Nu" dat vanzelf verandert met de klok, zodat je eerst ziet wat op dat moment telt. Ochtend: brooddozen en wat mee moet naar school (hobby's van die dag, bv. zwemzak). Namiddag: boodschappen (op de winkeldag) of ontdooien. Avond: wat we eten, met "Koken". Nacht: wat er buiten moet (afval) en een blik op morgen. Daaronder "Straks" met de volgende 3 dingen van de dag. Werkt ook op de koelkast. Geen SQL nodig; gegevens komen uit wat er al is (weekmenu, agenda, hobby's, afval, huiswerk).
+
 Uit de brainstorm van 17 december 2026:
 - Na de verhuis de weken van Millie en Jerom zo leggen dat ze samen met Maybelle zijn (wissel op zondag, dezelfde weekends als Maybelle). Agenda daarop afstemmen.
 - Werkagenda's van Koen en Saartje tonen op het Overzicht (Google Calendar), pas nadat Koen de agenda in Studio herwerkt heeft.
