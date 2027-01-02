@@ -93,6 +93,7 @@ label.chk.done span{text-decoration:line-through;opacity:.6}
 .spmini2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;min-width:0}
 .spmini{gap:4px}.spmini b{font-size:28px;font-weight:800;letter-spacing:-.02em}
 .spbalk{display:block;height:8px;border-radius:99px;background:light-dark(rgba(43,33,48,.12),#2C2C31);margin-top:4px}.spbalk i{display:block;height:100%;border-radius:99px;background:var(--ink)}
+.spplan{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}.spplan i{height:8px;border-radius:99px;background:light-dark(rgba(162,39,90,.16),#3A3A40)}.spplan i.af{background:light-dark(#A2275A,#ECECEE)}
 .spstap{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:end;height:104px}
 .spstap>div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;height:100%}.spstap i{display:block;width:100%;max-width:26px;border-radius:8px;background:light-dark(#D9CAFF,#3A3A40)}.spstap i.af{background:var(--ink)}.spstap span{font-size:11px;font-weight:700;color:var(--soft)}
 .spkies{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -2397,6 +2398,24 @@ const SP_VB=[{d:0,t:'Lopen 5 km',oef:['10 min rustig inlopen','5 km lopen in een
  {d:2,t:'Stations',oef:['10 min opwarmen','3 × 20 wall balls','3 × 20 m sandbag lunges','3 × 10 burpee broad jumps','3 × 250 m roeien','10 min uitlopen']},
  {d:4,t:'4 × 1 km + roeien',samen:true,oef:['10 min rustig inlopen','1 km lopen','500 m roeien','1 km lopen','500 m roeien','1 km lopen','500 m roeien','1 km lopen','10 min uitlopen en rekken']},
  {d:5,t:'Lange wandeling',samen:true,oef:['60 tot 90 min stevig wandelen']}];
+// Basisplan (2 januari 2027, op vraag van Koen: "ik moet van nul beginnen, na 100 meter ben ik kapot"): 10 weken rustig opbouwen voor de Hyrox-fase,
+// zonder materiaal. Per week: twee keer lopen en wandelen door elkaar (steeds iets meer lopen), één keer kracht thuis, een wandeling samen.
+const SP_LOOP=[[8,'1 min','2 min'],[6,'1,5 min','2 min'],[6,'2 min','2 min'],[5,'3 min','2 min'],[4,'4 min','2 min'],[3,'6 min','2 min'],[3,'8 min','2 min'],[2,'12 min','2 min'],[2,'15 min','1 min'],[0,'','']];
+const SP_KRACHT=n=>n<=3?['2 rondes van:','10 squats','8 lunges per been','8 push-ups tegen de tafel','20 sec plank','10 bruggetjes (heupen omhoog)','1 min rust tussen de rondes']
+ :n<=6?['3 rondes van:','12 squats','10 lunges per been','10 push-ups op de knieën','30 sec plank','12 bruggetjes','5 burpees zonder sprong','1 min rust tussen de rondes']
+ :['3 rondes van:','15 squats','12 lunges per been','10 push-ups','40 sec plank','15 bruggetjes','8 burpees','20 m stappen met twee volle boodschappentassen','1 min rust tussen de rondes'];
+function spBasisWeek(n){const l=SP_LOOP[n-1],loop=l[0]?`${l[0]} × ${l[1]} rustig joggen, ${l[2]} wandelen`:'25 tot 30 min rustig doorlopen';
+ const lopen={t:'Lopen en wandelen',oef:['5 min stevig wandelen om op te warmen',loop,'Zo traag dat je nog kan praten','5 min uitwandelen en rekken']};
+ return[{d:0,...lopen},{d:2,t:'Kracht thuis',oef:SP_KRACHT(n)},{d:4,...lopen},{d:5,t:'Wandeling',samen:true,oef:[`${n<=3?45:n<=7?60:75} min stevig wandelen`]}].map(t=>({...t,plan:'basis',pw:n}))}
+const spPlanWeek=m=>{const p=SP().plan;if(!isO(p)||!/^\d{4}-\d{2}-\d{2}$/.test(p.start||''))return 0;const t=spL(m).find(x=>x.plan==='basis'&&x.pw>=1&&x.pw<=10);if(t)return t.pw;const n=Math.round(dd(m,p.start)/7)+1;return n>=1&&n<=10?n:n>10?11:0};
+function spPlanHTML(){const p=SP().plan,start=IDX<=2?THIS:ymd(addDays(parse(THIS),7));
+ if(!isO(p)||!p.start)return`<section class="card"><h2>Rustig beginnen</h2><p style="margin:0">Basisplan van 10 weken, zonder materiaal: twee keer lopen en wandelen door elkaar, één keer kracht thuis en een wandeling samen. Elke week iets meer lopen. Daarna de Hyrox-trainingen.</p>
+ <button type="button" data-act="spbasis" data-start="${start}" style="align-self:flex-start">Start maandag ${parse(start).getDate()} ${MONTHS[parse(start).getMonth()]}</button><p class="hint" style="margin:0">Lukt een week niet, doe ze gerust nog eens. Bij pijn of twijfel: rustiger aan, of vraag raad aan je huisarts.</p></section>`;
+ const n=spPlanWeek(THIS);
+ if(n>10)return`<section class="card m"><h2>Basisplan klaar</h2><p style="margin:0">Tijd voor de Hyrox-trainingen. Kies bij een lege week "Hyrox-week (fitness)".</p><button type="button" class="linkish" data-act="spstop" style="align-self:flex-start">Basisplan wegzetten</button></section>`;
+ return`<section class="card"><div class="row" style="justify-content:space-between"><h2>Basisplan</h2><span class="hint">${n?`week ${n} van 10`:`start ${esc(kortD(p.start))}`}</span></div><div class="spplan" aria-hidden="true">${[1,2,3,4,5,6,7,8,9,10].map(i=>`<i class="${i<n?'af':i===n?'af nu':''}"></i>`).join('')}</div>
+ <p class="hint" style="margin:0">${n?`Deze week: ${esc(SP_LOOP[n-1][0]?`${SP_LOOP[n-1][0]} × ${SP_LOOP[n-1][1]} joggen`:'25 tot 30 min doorlopen')}. Te zwaar? Doe de week gerust nog eens.`:`Begint ${esc(nice(parse(p.start)))}. Met ‹ › zie je de weken van het plan.`}</p>
+ <div class="row">${n?'<button type="button" class="ghost" data-act="spherhaal">Deze week nog eens</button>':''}<button type="button" class="linkish" data-act="spstop">Basisplan stoppen</button></div></section>`}
 const SP_GV=[[1,'Zwaar'],[2,'Goed'],[3,'Top']],SP_WIE=['Koen','Saartje'];
 let spWeek=0,spForm=null,spWedOpen=false,spStOpen='',spVink={},spGvKeuze={},spInv='wandel',spMsg='';
 const SP=()=>{if(!isO(S.sport))S.sport={};const s=S.sport;['wk','gedaan','tijden'].forEach(k=>{if(!isO(s[k]))s[k]={}});return s};
@@ -2435,13 +2454,15 @@ function spWeekHTML(){const m=spMa(),L=spL(m),vorige=spL(ymd(addDays(parse(m),-7
  const dagen=[0,1,2,3,4,5,6].map(i=>{const a=L.filter(t=>t.d===i);return a.length?a.map(t=>spRijHTML(t,m)).join(''):L.length?`<div class="sprij rust"><span class="spdag">${DAYS[parse(dayOf(m,i)).getDay()].slice(0,2)}</span><span>Rust</span></div>`:''}).join('');
  return`<section class="card"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><button type="button" class="ghost sppijl" data-spwk="-1" aria-label="Vorige week">‹</button><span style="text-align:center"><b>${spWeek===0?'Deze week':spWeek===1?'Volgende week':spWeek===-1?'Vorige week':'Week'}</b><span class="hint" style="display:block">${parse(m).getDate()} ${MONTHS[parse(m).getMonth()].slice(0,3)} – ${parse(sun).getDate()} ${MONTHS[parse(sun).getMonth()].slice(0,3)}</span></span><button type="button" class="ghost sppijl" data-spwk="1" aria-label="Volgende week">›</button></div>
  ${L.length?`<div class="spwie">${SP_WIE.map(n=>`<div class="row" style="gap:10px;flex-wrap:nowrap">${spRond(n)}<b class="grow">${n}</b><span class="spbl" aria-hidden="true">${bars(n)}</span><span class="hint">${tel(n)} van ${L.length}</span></div>`).join('')}</div>
- <div class="spdagen">${dagen}</div>`:`<p class="hint" style="margin:0">Nog geen trainingen deze week.</p><div class="row">${vorige.length?'<button type="button" data-act="spkopie">Zelfde als vorige week</button>':''}<button type="button" class="${vorige.length?'ghost':''}" data-act="spvb">Voorbeeldweek Hyrox</button></div>`}
+ <div class="spdagen">${dagen}</div>`:`<p class="hint" style="margin:0">Nog geen trainingen deze week.</p><div class="row">${vorige.length?'<button type="button" data-act="spkopie">Zelfde als vorige week</button>':''}<button type="button" class="ghost" data-act="spvb">Hyrox-week (fitness)</button></div>`}
  ${spForm&&!spForm.id?spFormHTML(null):`<button type="button" class="ghost" data-act="spnieuw" style="align-self:flex-start">+ Training</button>`}</section>`}
-function spStatHTML(){const T=SP().tijden;
- return`<section class="card"><div class="row" style="justify-content:space-between"><h2>De 8 stations</h2><span class="hint">beste tijd</span></div>
+function spStatHTML(){const T=SP().tijden,dicht=isO(SP().plan)&&!!SP().plan.start&&spPlanWeek(THIS)<=10&&!Object.keys(T).length&&!spStOpen;
+ if(dicht)return`<section class="card"><details><summary style="cursor:pointer;font-weight:700">De 8 Hyrox-stations (voor later)</summary><div style="margin-top:10px">${spStatBody(T)}</div></details></section>`;
+ return`<section class="card"><div class="row" style="justify-content:space-between"><h2>De 8 stations</h2><span class="hint">beste tijd</span></div>${spStatBody(T)}</section>`}
+function spStatBody(T){return`
  <div class="spst">${STATIONS.map(([k,n,a],i)=>{const t=isO(T[k])?T[k]:{};return`<div><button type="button" class="spstr" data-spst="${k}" aria-expanded="${spStOpen===k}"><span class="spnr">${i+1}</span><span class="grow" style="text-align:left"><b>${n}</b><span class="hint" style="display:block">${a}</span></span>${SP_WIE.map(w=>`<span class="sptk">${spRond(w,20)}${esc(t[w]||'–')}</span>`).join('')}</button>
  ${spStOpen===k?`<form data-form="spst" data-st="${k}" class="spform spstf">${SP_WIE.map(w=>`<span><label class="hint" for="spst${w}">${w} (min:sec)</label><input id="spst${w}" inputmode="numeric" placeholder="4:30" value="${esc(t[w]||'')}"></span>`).join('')}<button type="submit">Bewaren</button></form>`:''}</div>`}).join('')}</div>
- <p class="hint" style="margin:0">Tussen elk station 1 km lopen. Tik op een station om een tijd in te vullen.</p></section>`}
+ <p class="hint" style="margin:0">Tussen elk station 1 km lopen. Tik op een station om een tijd in te vullen.</p>`}
 function spTrainingHTML(id){const f=spVind(id);if(!f)return`<div class="grid"><section class="card"><h2>Training niet gevonden</h2><a class="btn" href="#sport" style="align-self:flex-start">Naar Sport</a></section></div>`;
  const {m,t}=f,ds=dayOf(m,t.d),me=ik(),oef=Array.isArray(t.oef)?t.oef:[],V=spVink[id]||(spVink[id]=new Set()),gv=spGvKeuze[id]||2;
  if(spForm&&spForm.id===id)return`<div class="grid"><section class="card">${spFormHTML(t)}</section></div>`;
@@ -2503,7 +2524,7 @@ function vSport(){const sub=spSub(),fr=isFridge();SP();
  const seg=`<nav class="spseg" aria-label="Sport" style="grid-column:1/-1"><a href="#sport"${mij?'':' aria-current="page"'}>Samen</a>${fr?'':`<a href="#sport/mij"${mij?' aria-current="page"':''}>Voor mij</a>`}</nav>`;
  if(mij&&sub==='invullen')return`<div class="grid">${spInvHTML()}</div>`;
  if(mij)return`<div class="grid">${seg}<p class="spslot" style="grid-column:1/-1"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Alleen jij ziet dit${ik()?' · '+esc(ik()):''}</p>${spMijHTML()}<a class="btn spplus" href="#sport/invullen" style="grid-column:1/-1">+ Invullen</a></div>`;
- return`<div class="grid">${seg}${spWedHTML()}${spWeekHTML()}${spStatHTML()}</div>`}
+ return`<div class="grid">${seg}${spWedHTML()}${spPlanHTML()}${spWeekHTML()}${spStatHTML()}</div>`}
 function sportTegel(){const L=spVandaag();if(!L.length)return'';const w=SP().wed,n=w?dd(w.d,TODAY):-1;
  return`<section class="card m"><div class="row" style="justify-content:space-between"><h2>Sport vandaag</h2>${n>0?`<span class="pill">${esc(w.n||'Hyrox')} over ${n} ${n===1?'dag':'dagen'}</span>`:''}</div>
  ${L.map(t=>`<a class="sprij" href="#sport/training/${esc(t.id)}" style="background:var(--card)"><span class="grow"><b>${esc(t.t)}</b>${t.u?`<span class="hint" style="display:block">${esc(t.u)}</span>`:''}</span><span class="row" style="gap:4px;flex-wrap:nowrap">${SP_WIE.filter(x=>spGedaan(t.id,x)).map(x=>spRond(x)).join('')||'<span class="hint">nog niet</span>'}</span></a>`).join('')}</section>`}
@@ -2524,6 +2545,15 @@ function spKlik(d){
  if(a==='spwed'){spWedOpen=!spWedOpen;render();return true}
  if(a==='spnieuw'){spForm={};render();setTimeout(()=>$('#sptt')?.focus(),50);return true}
  if(a==='spformdicht'){spForm=null;render();return true}
+ if(a==='spbasis'||a==='spherhaal'){const W=SP().wk,oud=JSON.stringify(W),oudP=JSON.stringify(SP().plan||null),gedaan=t=>SP_WIE.some(n=>spGedaan(t.id,n));
+  let start,van;if(a==='spbasis'){start=/^\d{4}-\d{2}-\d{2}$/.test(d.start||'')?d.start:THIS;SP().plan={naam:'basis',start};van=1}
+  else{const n=spPlanWeek(THIS);if(!n||n>10)return true;SP().plan.start=ymd(addDays(parse(SP().plan.start),7));start=ymd(addDays(parse(THIS),7));van=n}
+  // Vanaf de startweek elke week van het plan invullen; gedane trainingen blijven staan, de rest van die week wordt vervangen.
+  for(let n=van;n<=10;n++){const m=ymd(addDays(parse(start),(n-van)*7)),blijf=(Array.isArray(W[m])?W[m]:[]).filter(gedaan);W[m]=[...blijf,...spBasisWeek(n).map(t=>({id:newId(),u:'',samen:false,...t}))]}
+  setUndo(a==='spbasis'?'Basisplan gestart.':'Deze week komt volgende week nog eens.',()=>{SP().wk=JSON.parse(oud);SP().plan=JSON.parse(oudP)});spWeek=a==='spbasis'?Math.max(0,Math.round(dd(start,THIS)/7)):0;render();return true}
+ if(a==='spstop'){const p=SP().plan,oud=JSON.stringify(SP().wk),oudP=JSON.stringify(p||null);SP().plan=null;
+  if(isO(p)&&p.start)for(const m of Object.keys(SP().wk))if(m>THIS&&Array.isArray(SP().wk[m]))SP().wk[m]=SP().wk[m].filter(t=>t.plan!=='basis'||SP_WIE.some(n=>spGedaan(t.id,n)));
+  setUndo('Basisplan gestopt.',()=>{SP().wk=JSON.parse(oud);SP().plan=JSON.parse(oudP)});render();return true}
  if(a==='spvb'||a==='spkopie'){const m=spMa(),src=a==='spvb'?SP_VB:spL(ymd(addDays(parse(m),-7)));SP().wk[m]=src.map(t=>({id:newId(),d:t.d,t:t.t,u:t.u||'',samen:!!t.samen,oef:[...(t.oef||[])]}));render();return true}
  return false}
 function spSubmit(k,f,val){
