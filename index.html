@@ -805,7 +805,9 @@ const maandagVan=ds=>ymd(addDays(parse(ds),-((parse(ds).getDay()+6)%7)));
 // tenzij ze voor die dag aangetikt zijn (weeks[m].welMee[i] = namen). Op vraag van Koen, 26 december 2026.
 const APART=['Saartje','Maybelle'],samenVan=()=>(S.fin&&/^\d{4}-\d{2}-\d{2}$/.test(S.fin.verhuis||'')?S.fin.verhuis:'2027-07-31');
 const welMeeOp=ds=>{const w=S.weeks[maandagVan(ds)],v=w&&w.welMee&&w.welMee[(parse(ds).getDay()+6)%7];return Array.isArray(v)?v.filter(n=>typeof n==='string'):[]};
-const apartOp=ds=>ds<samenVan()?APART.filter(n=>!welMeeOp(ds).includes(n)):[];
+// Op maandag en dinsdag eten Koen, Saartje en Maybelle altijd samen (2 januari 2027, op vraag van Koen): dan tellen ze gewoon mee.
+const apartDag=ds=>ds<samenVan()&&![1,2].includes(parse(ds).getDay());
+const apartOp=ds=>apartDag(ds)?APART.filter(n=>!welMeeOp(ds).includes(n)):[];
 const nietMeeOp=ds=>{const w=S.weeks[maandagVan(ds)],v=w&&w.nietMee&&w.nietMee[(parse(ds).getDay()+6)%7];return Array.isArray(v)?v.filter(n=>typeof n==='string'):[]};
 const wegOp=ds=>{const w=S.weeks[maandagVan(ds)];return!!(w&&w.weg&&w.weg[(parse(ds).getDay()+6)%7])};
 const vriesDag=(m,i)=>dd(dayOf(m,i),prepOf(m))>=3;
@@ -1037,9 +1039,11 @@ function cdMJ(){const c=nextChange(['Millie','Jerom']);
 function cdMB(){const c=nextChange(['Maybelle']),p=partOn('Maybelle',TODAY),hereNow=here('Maybelle',TODAY);
  const nowTxt=p?`Vandaag thuis ${p.lab}.`:hereNow?'Vandaag thuis.':'Vandaag bij papa.';
  if(!c)return`<div class="lab">Maybelle</div><div class="big">${esc(nowTxt)}</div>`;
- const pc=partOn('Maybelle',c.ds),when=c.n===1?'morgen':`op ${DAYS[parse(c.ds).getDay()]}`;
- return`<div class="lab">Maybelle</div><div class="big" style="font-size:clamp(24px,3vw,32px)">${esc(nowTxt)}</div><p style="margin:0;font-weight:700">${esc(c.come.length?`${when[0].toUpperCase()+when.slice(1)} komt ze naar huis${pc?' '+pc.lab.replace('vanaf ','om '):''}.`:`${when[0].toUpperCase()+when.slice(1)} gaat ze naar papa.`)}</p>`}
-function mbLine(){const c=nextChange(['Maybelle']),p=partOn('Maybelle',TODAY);if(p)return`Maybelle is vandaag thuis ${p.lab}.`;if(!c)return'';const pc=partOn('Maybelle',c.ds),when=c.n===1?'morgen':'op '+DAYS[parse(c.ds).getDay()];return c.come.length?`Maybelle komt ${when} naar huis${pc?' '+pc.lab.replace('vanaf ','om '):''}.`:`Maybelle gaat ${when} naar papa.`}
+ const vd=!c.come.length?ymd(addDays(parse(c.ds),-1)):'',vp=vd&&partOn('Maybelle',vd),gd=vp&&vp.lab.startsWith('tot ')?vd:c.ds,gn=dd(gd,TODAY);
+ if(gd===TODAY)return`<div class="lab">Maybelle</div><div class="big">${esc(nowTxt.replace('.',' · dan naar papa.'))}</div>`;
+ const pc=partOn('Maybelle',c.ds),when=gn===1?'morgen':`op ${DAYS[parse(gd).getDay()]}`,uur=gd!==c.ds?' '+vp.lab.replace('tot ','om '):'';
+ return`<div class="lab">Maybelle</div><div class="big" style="font-size:clamp(24px,3vw,32px)">${esc(nowTxt)}</div><p style="margin:0;font-weight:700">${esc(c.come.length?`${when[0].toUpperCase()+when.slice(1)} komt ze naar huis${pc?' '+pc.lab.replace('vanaf ','om '):''}.`:`${when[0].toUpperCase()+when.slice(1)} gaat ze${uur} naar papa.`)}</p>`}
+function mbLine(){const c=nextChange(['Maybelle']),p=partOn('Maybelle',TODAY);if(p)return`Maybelle is vandaag thuis ${p.lab}.`;if(!c)return'';const vd=!c.come.length&&c.n>1?ymd(addDays(parse(c.ds),-1)):'',vp=vd&&partOn('Maybelle',vd),gd=vp&&vp.lab.startsWith('tot ')?vd:c.ds,uur=gd!==c.ds?' '+vp.lab.replace('tot ','om '):'';const pc=partOn('Maybelle',c.ds),when=dd(gd,TODAY)===1?'morgen':'op '+DAYS[parse(gd).getDay()];return c.come.length?`Maybelle komt ${when} naar huis${pc?' '+pc.lab.replace('vanaf ','om '):''}.`:`Maybelle gaat ${when}${uur} naar papa.`}
 // alle wissels van de drie kinderen samen, met het uur erbij als dat gekend is
 // Ook wie vandaag nog komt (bv. vrijdag "vanaf 15u") is een wissel, tot dat uur voorbij is.
 function swapEvents(days=31){const ev=[],t=new Date(),uur=t.getHours()+t.getMinutes()/60,later=at=>!at||parseInt(at,10)>uur;KIDS.forEach(({n:k})=>{let prev=here(k,TODAY);
@@ -1167,7 +1171,7 @@ function vThuis(){
  return `<div class="grid">
  ${nuS}
  ${oordeelOpen&&nuEten?veilig(()=>oordeelHTML(),'Beoordelen'):''}
- <section class="card"><div class="row" style="justify-content:space-between"><h2>Thuis vandaag</h2><span class="pill">Koken voor ${countOn(TODAY)}</span></div>${veilig(()=>famHTML(),'Thuis vandaag')}
+ <section class="card"><h2>Thuis vandaag</h2>${veilig(()=>famHTML(),'Thuis vandaag')}
  <a class="btn" href="#wisseldag" style="align-self:flex-start">Regeling en uitzonderingen</a></section>
  ${nuEten?'':`<section class="card hero"><span class="blob" style="right:-40px;top:-56px;width:120px;height:120px;background:var(--sun)" aria-hidden="true"></span><span class="blob" style="right:60px;bottom:-30px;width:70px;height:70px;background:#FF8FB4" aria-hidden="true"></span>
  <div class="lab">VANAVOND</div><div class="big">${esc(menuFor(IDX))}</div><p style="margin:0;font-weight:700">${esc(how)}</p>
@@ -1233,7 +1237,7 @@ function feestHTML(i,day,vast){const f=feestM(plan,i),rs=allR();
  <p class="hint" style="margin:0">Staat een gerecht nog niet in de lijst? Zoek het bij <button type="button" class="linkish" data-sub="recepten">Recepten</button> en bewaar het; dan kan je het hier kiezen.</p>
  <div class="row"><button type="button" class="ghost" data-feestbewaar="${i}">Bewaren voor volgend jaar</button><button type="button" class="ghost" data-delfeest="${i}" aria-label="Feestmenu verwijderen">Feestmenu weghalen</button></div></div>`}
 function wieMee(i,day,weg){if(weg)return`<button type="button" class="wegk" data-weg="${i}" aria-pressed="true" style="align-self:flex-start">✈︎ Toch thuis</button>`;
- const nm=nietMeeOp(day),ap=apartOp(day),voor=day<samenVan(),wie=['Koen','Saartje',...kidsOn(day).filter(k=>partOn(k,day)?.eats!==false)],t=tafel(day);
+ const nm=nietMeeOp(day),ap=apartOp(day),voor=apartDag(day),wie=['Koen','Saartje',...kidsOn(day).filter(k=>partOn(k,day)?.eats!==false)],t=tafel(day);
  const alleen=t.n===1?wie.find(n=>!nm.includes(n)):'',st=S.stock.filter(x=>!x.for&&(+x.por||0)>=1).slice(0,3);
  return`<div class="wiemee"><span class="hint">Wie eet er niet mee?</span><div class="chips2" role="group" aria-label="Wie eet er niet mee">${wie.map(n=>voor&&APART.includes(n)?`<button type="button" data-welmee="${i}|${n}" aria-pressed="${ap.includes(n)}"><span class="mini" style="background:${col(n)};color:${fg(n)}" aria-hidden="true">${ini(n)}</span>${n}${ap.includes(n)?' · niet hier':' · eet mee'}</button>`:`<button type="button" data-nietmee="${i}|${n}" aria-pressed="${nm.includes(n)}"><span class="mini" style="background:${col(n)};color:${fg(n)}" aria-hidden="true">${ini(n)}</span>${n}${nm.includes(n)?' · weg':''}</button>`).join('')}<button type="button" class="wegk" data-weg="${i}" aria-pressed="false">✈︎ Iedereen weg</button></div>
  ${voor&&wie.some(n=>APART.includes(n))?`<p class="hint" style="margin:0">Tot de verhuis tellen ${names(wie.filter(n=>APART.includes(n)))} enkel mee als je ze aantikt.</p>`:''}
@@ -2150,7 +2154,7 @@ function dayEditor(ds){const d=parse(ds);
  return`<div class="dayedit"><h3>${nice(d)[0].toUpperCase()+nice(d).slice(1)}</h3>${KIDS.map(k=>{const h=here(k.n,ds),p=partOn(k.n,ds),e=excFor(k.n,ds),other=awayAt(k.n).replace('bij ','Bij ');
   return`<div class="li"><span class="mini" style="background:${k.c};color:${k.t}" aria-hidden="true">${ini(k.n)}</span><span class="grow"><b>${k.n}</b>${p?`<br><span class="hint">${esc(p.lab)}</span>`:''}${e?`<br><button class="linkish" type="button" data-dayreset="${k.n}">Aangepast · terug naar de regeling</button>`:''}</span>
   <span class="seg" role="group" aria-label="Waar is ${k.n}?"><button type="button" data-dayset="${k.n}|1" aria-pressed="${h}">Thuis</button><button type="button" data-dayset="${k.n}|0" aria-pressed="${!h}">${other}</button></span></div>`}).join('')}
- <p class="hint" style="margin:0">Tik op een dag in de kalender om te kiezen waar elk kind die dag is. Dat geldt alleen voor die dag; een vakantie of langere ruil zet je bij Uitzonderingen in Instellingen.</p></div>`}
+ <p class="hint" style="margin:0">Tik op een dag om aan te passen wie er thuis is. Voor een vakantie of langere ruil: Uitzonderingen, hieronder.</p></div>`}
 function vWissel(){
  return `<div class="grid">
  <section class="card" style="grid-column:1/-1"><div class="row" style="justify-content:space-between"><h2>Maandoverzicht</h2><span class="hint" style="flex-basis:100%">wie is er thuis</span></div>${monthHTML()}${dayEditor(calSel)}</section>
