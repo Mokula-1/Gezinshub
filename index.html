@@ -1061,19 +1061,35 @@ function wblok(g){const who=g.map(e=>e.k),d1=g[0].ds,n=dd(d1,TODAY);
  return`<div class="wblok"><div class="row" style="gap:8px">${who.map(k=>`<span class="mini" style="background:${col(k)};color:${fg(k)};width:32px;height:32px;font-size:15px" aria-hidden="true">${ini(k)}</span>`).join('')}<span style="font:600 20px Sora,sans-serif">${esc(names(who))}</span></div><div class="big">${n===0?'Vandaag':`Nog ${n} ${n===1?'nachtje':'nachtjes'}`}</div>${n?`<div class="moons" aria-hidden="true">${MOON.repeat(Math.min(n,7))}</div>`:''}
  <p style="margin:0;font-weight:700">${esc(n===0?swapPhrase(g):dayTxt(d1)+': '+swapPhrase(g))}.</p></div>`}
 
-// Afvalophaling van Limburg.net: per toestel onthouden (hooguit om de 12 uur opnieuw gevraagd), op het Overzicht en in de fotolijst.
+// Afvalophaling van Limburg.net, op het Overzicht en in de fotolijst. Sinds 2 januari 2027 (op vraag van Koen: Limburg.net lag plat en de kalender was leeg)
+// bewaard voor een jaar in de gezinsgegevens (S.afval.kal={k,items,van,tot,op}), zodat elke gsm en de melding van 17u hem hebben, ook als Limburg.net niet antwoordt.
+// Eén keer per week kijkt de app stil of er iets veranderd is; lukt dat niet, dan blijft de bewaarde versie staan. localStorage gezinshub-afval onthoudt per toestel enkel de laatste poging.
 const AFK='gezinshub-afval';let afvalBezig=false;
 const afvalA=()=>{const a=S.afval&&typeof S.afval==='object'?S.afval:{};return{gemeente:String(a.gemeente||''),straat:String(a.straat||''),nr:String(a.nr||''),bus:String(a.bus||''),vanaf:/^\d{4}-\d\d-\d\d$/.test(a.vanaf||'')?a.vanaf:''}};
 const afvalSleutel=()=>{const a=afvalA();return[a.gemeente,a.straat,a.nr,a.bus].join('|').toLowerCase()};
 const afvalAan=()=>{const a=afvalA();return!!(a.gemeente&&a.straat&&a.nr)&&(!a.vanaf||ymd(addDays(parse(a.vanaf),-2))<=TODAY)};
-const afvalC=()=>{try{const c=JSON.parse(localStorage.getItem(AFK)||'null');return c&&c.k===afvalSleutel()?c:null}catch(e){return null}};
-const AFOUT={gemeente:'Die gemeente is niet gevonden bij Limburg.net.',straat:'Die straat is niet gevonden in die gemeente.',adres:'Vul gemeente, straat en huisnummer in.',login:'Log opnieuw in en probeer het opnieuw.'};
-async function afvalLaad(nu){if(!SB||afvalBezig)return;const c=afvalC();if(!nu&&c&&Date.now()-c.t<(c.err?36e5:432e5))return;const a=afvalA();if(!a.gemeente||!a.straat||!a.nr)return;afvalBezig=true;if(nu)render();
- const k=afvalSleutel();let x;
- try{const{data}=await SB.auth.getSession(),r=await fetch('api/afval?'+new URLSearchParams({gemeente:a.gemeente,straat:a.straat,nr:a.nr,bus:a.bus}),{headers:{authorization:'Bearer '+(data.session?.access_token||'')}}),j=await r.json().catch(()=>({}));
-  x=r.ok?{k,t:Date.now(),items:(Array.isArray(j.items)?j.items:[]).filter(i=>/^\d{4}-\d\d-\d\d$/.test(i?.d||'')&&typeof i.t==='string').slice(0,200),gemeente:j.gemeente,straat:j.straat}:{k,t:Date.now(),items:[],err:j.fout||'bron'}}
- catch(e){x={k,t:Date.now(),items:[],err:'bron'}}
- try{localStorage.setItem(AFK,JSON.stringify(x))}catch(e){}afvalBezig=false;safeRender();if(!$('#frame').hidden)drawFrame()}
+const afvalP=()=>{try{const c=JSON.parse(localStorage.getItem(AFK)||'null');return c&&c.k===afvalSleutel()?c:null}catch(e){return null}};
+const afvalKal=()=>{const k=S.afval?.kal;return k&&typeof k==='object'&&k.k===afvalSleutel()&&Array.isArray(k.items)?k:null};
+// Wat de rest van de app gebruikt: de bewaarde kalender, met de fout van de laatste poging op dit toestel (enkel om te tonen).
+const afvalC=()=>{const k=afvalKal(),p=afvalP();return k?{items:k.items,err:p?.err,op:k.op,tot:k.tot}:p?.err?{items:[],err:p.err}:null};
+const afvalOud=()=>{const k=afvalKal();if(!k)return true;return Date.now()-(+k.op||0)>7*864e5||!k.tot||k.tot<ymd(addDays(parse(TODAY),45))};
+const AFOUT={leeg:'Limburg.net gaf voor dat adres geen ophaaldagen terug.',gemeente:'Die gemeente is niet gevonden bij Limburg.net.',straat:'Die straat is niet gevonden in die gemeente.',adres:'Vul gemeente, straat en huisnummer in.',login:'Log opnieuw in en probeer het opnieuw.'};
+async function afvalLaad(nu){if(!SB||afvalBezig||!loaded||offline)return;const a=afvalA();if(!a.gemeente||!a.straat||!a.nr)return;
+ const p=afvalP();
+ // Eenmalig: had deze gsm nog een kalender van vóór 2 januari 2027 (enkel op dit toestel), dan wordt die de eerste bewaarde versie voor iedereen.
+ if(!afvalKal()&&Array.isArray(p?.items)&&p.items.length){const it=p.items.filter(i=>/^\d{4}-\d\d-\d\d$/.test(i?.d||'')&&typeof i.t==='string').map(i=>({d:i.d,t:i.t.slice(0,40)}));
+  if(it.length){if(!isO(S.afval))S.afval={};S.afval.kal={k:afvalSleutel(),items:it,van:it[0].d,tot:it[it.length-1].d,op:+p.t||0};try{localStorage.setItem(AFK,JSON.stringify({k:p.k,t:p.t,err:p.err||''}))}catch(e){}save()}}
+ if(!nu&&(!afvalOud()||(p&&Date.now()-p.t<(p.err?36e5:6*36e5))))return;afvalBezig=true;if(nu)render();
+ const k=afvalSleutel();let err='';
+ try{const{data}=await SB.auth.getSession(),r=await fetch('api/afval?'+new URLSearchParams({gemeente:a.gemeente,straat:a.straat,nr:a.nr,bus:a.bus,maanden:12}),{headers:{authorization:'Bearer '+(data.session?.access_token||'')}}),j=await r.json().catch(()=>({}));
+  const items=(Array.isArray(j.items)?j.items:[]).filter(i=>/^\d{4}-\d\d-\d\d$/.test(i?.d||'')&&typeof i.t==='string').map(i=>({d:i.d,t:i.t.slice(0,40)}));
+  if(!r.ok)err=j.fout||'bron';else if(!items.length)err='leeg';
+  else if(afvalSleutel()===k){const oud=afvalKal(),van=/^\d{4}-\d\d-\d\d$/.test(j.van||'')?j.van:items[0].d,tot=/^\d{4}-\d\d-\d\d$/.test(j.tot||'')?j.tot:items[items.length-1].d,grens=ymd(addDays(parse(TODAY),-14));
+   // Nieuw binnen het opgehaalde bereik; van de oude kalender blijven enkel de dagen vlak ervoor (de voorbije twee weken).
+   const blijf=(oud?.items||[]).filter(i=>i.d<van&&i.d>=grens);
+   if(!isO(S.afval))S.afval={};S.afval.kal={k,items:[...blijf,...items].slice(0,400),van:blijf.length?blijf[0].d:van,tot,op:Date.now()}}}
+ catch(e){err='bron'}
+ try{localStorage.setItem(AFK,JSON.stringify({k,t:Date.now(),err}))}catch(e){}afvalBezig=false;if(!err&&typeof save==='function')save();safeRender();if(!$('#frame').hidden)drawFrame()}
 const afvalOp=d=>(afvalC()?.items||[]).filter(i=>i.d===d).map(i=>i.t);
 const enLijst=l=>l.length>1?l.slice(0,-1).join(', ')+' en '+l[l.length-1]:l[0]||'';
 // Wat moet er nu gebeuren? Morgen ophaling = vanavond buitenzetten; vandaag (tot 9u) = vandaag ophaling.
@@ -1089,7 +1105,9 @@ function afvalInst(){const a=afvalA(),c=afvalC(),kom=(c?.items||[]).filter(i=>i.
  <label class="breed"><span>Tonen vanaf (optioneel)</span><input type="date" data-afval="vanaf" value="${esc(a.vanaf)}"></label></div>
  <p class="hint" style="margin:0">Melding de avond ervoor: ${S.afval?.meld!==false?'aan':'uit'} · <a href="#instellingen/meldingen">Meldingen</a></p>
  <button type="button" class="soft" data-act="afvaltest" style="align-self:flex-start"${afvalBezig?' disabled':''}>${afvalBezig?'Bezig…':'Ophaaldagen nakijken'}</button>
- ${c?.err?`<p class="hint warn" role="alert" style="margin:0">${esc(AFOUT[c.err]||'Limburg.net is momenteel niet bereikbaar. Probeer het later opnieuw.')}</p>`:c?(dagen.length?`<ul class="list">${dagen.map(d=>`<li><span><b>${esc(nice(parse(d)))}</b> · ${esc(enLijst(afvalOp(d)))}</span></li>`).join('')}</ul>`:'<p class="hint" style="margin:0">Geen ophalingen gevonden in de komende drie maanden.</p>'):''}
+ ${c?.err&&!c.items.length?`<p class="hint warn" role="alert" style="margin:0">${esc(AFOUT[c.err]||'Limburg.net is momenteel niet bereikbaar. De app probeert het later vanzelf opnieuw.')}</p>`:''}
+ ${c?.op?`<p class="hint" style="margin:0">Bewaard tot ${esc(nice(parse(c.tot)))}${c.tot?.slice(0,4)!==TODAY.slice(0,4)?' '+esc(c.tot.slice(0,4)):''} · nagekeken ${esc(kortD(ymd(new Date(c.op))))}${c.err?' · Limburg.net nu niet bereikbaar, de bewaarde kalender blijft staan':''}</p>`:''}
+ ${c&&c.items.length||!c?.err?(dagen.length?`<ul class="list">${dagen.map(d=>`<li><span><b>${esc(nice(parse(d)))}</b> · ${esc(enLijst(afvalOp(d)))}</span></li>`).join('')}</ul>`:'<p class="hint" style="margin:0">Geen ophalingen gevonden.</p>'):''}
  ${a.vanaf&&a.vanaf>TODAY?`<p class="hint" style="margin:0">Op het Overzicht vanaf ${esc(nice(parse(a.vanaf)))} ${a.vanaf.slice(0,4)}.</p>`:''}</section>`}
 // Vangnet (31 december 2026: een feestmenu op Oudejaarsavond liet het hele Overzicht leeg): loopt één kaartje vast, dan blijft de rest staan.
 const veilig=(f,n)=>{try{return f()}catch(e){console.error(e);return`<section class="card"><h2>${esc(n)}</h2><p class="hint" style="margin:0">Dit kaartje kon niet getoond worden (${esc(String(e&&e.message||e))}).</p></section>`}};

@@ -1,4 +1,4 @@
-// Elke dag tussen 17 en 18u (Vercel Cron, zie vercel.json): staat er morgen afval op de kalender van Limburg.net, dan krijgen de gsm's
+// Elke dag tussen 17 en 18u (Vercel Cron, zie vercel.json): staat er morgen afval op de kalender (bewaard in de gezinsgegevens, anders live bij Limburg.net), dan krijgen de gsm's
 // met meldingen aan "🗑️ Vanavond buitenzetten: PMD en Papier". Zonder pakketten en zonder kosten.
 // Vercel stuurt bij een geplande oproep zelf "Authorization: Bearer <CRON_SECRET>". Hetzelfde geheim staat in Supabase (hub_secrets,
 // zie supabase/schema.sql) en geeft via de RPC's afval_targets en cron_forget toegang tot enkel wat hiervoor nodig is.
@@ -20,8 +20,12 @@ async function ronde(geheim,dag=morgen()){
  for(const{a,subs}of gezinnen.values()){
   if(a.meld===false||!a.gemeente||!a.straat||!a.nr)continue;
   if(/^\d{4}-\d\d-\d\d$/.test(a.vanaf||'')&&dag<a.vanaf)continue;
-  let x;try{x=await afval.kalender(String(a.gemeente),String(a.straat),String(a.nr).replace(/\D/g,''),String(a.bus||''))}catch(e){continue}
-  const wat=[...new Set(x.items.filter(i=>i.d===dag).map(i=>i.t))];if(!wat.length)continue;gezinnenMet++;
+  // Eerst de kalender die de app in de gezinsgegevens bewaart (S.afval.kal, een jaar vooruit); enkel als die deze dag niet dekt, live bij Limburg.net.
+  const k=[a.gemeente,a.straat,a.nr,a.bus].map(x=>String(x||'')).join('|').toLowerCase(),kal=a.kal&&typeof a.kal==='object'&&a.kal.k===k&&Array.isArray(a.kal.items)?a.kal:null;
+  let items=kal&&kal.van<=dag&&dag<=kal.tot?kal.items:null;
+  if(!items){try{items=(await afval.kalender(String(a.gemeente),String(a.straat),String(a.nr).replace(/\D/g,''),String(a.bus||''))).items}catch(e){items=kal?kal.items:null}}
+  if(!items)continue;
+  const wat=[...new Set(items.filter(i=>i&&i.d===dag&&typeof i.t==='string').map(i=>i.t))];if(!wat.length)continue;gezinnenMet++;
   const inhoud=JSON.stringify({titel:'🗑️ Vanavond buitenzetten',tekst:enLijst(wat),url:'/#thuis',tag:'afval'});
   for(const s of subs.slice(0,10)){try{const st=await push.stuurNaar(s,inhoud,pub,priv);if(st===404||st===410)await rpc('cron_forget',{p_secret:geheim,ep:s.endpoint}).catch(()=>{});else if(st>=200&&st<300)verstuurd++}catch(e){}}}
  return{dag,gezinnen:gezinnen.size,metOphaling:gezinnenMet,verstuurd}}
