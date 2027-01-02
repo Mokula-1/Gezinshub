@@ -474,6 +474,29 @@ button,.btn{background:var(--knop);color:var(--knopInk);font-weight:700;font-siz
 .vastb{background:var(--sub);color:var(--ink)}.vastb .hint{color:var(--soft)}
 /* Nu: het Overzicht volgt het uur */
 .nu{display:flex;flex-direction:column;gap:14px}
+.ideeen{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.idee{border-top:1px solid var(--line)}.idee:first-child{border-top:0}
+.ideeknop{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:6px 0;cursor:pointer}
+.ideeknop:focus-visible{outline:2px solid var(--pink);outline-offset:2px;border-radius:12px}
+.ideeknop .grow{display:flex;flex-direction:column;min-width:0}.ideeknop b{font-size:15px}.ideeknop small{font-size:12px;font-weight:600;color:var(--soft)}
+.ideekl{width:40px;height:40px;border-radius:12px;flex:none;background:light-dark(#FFE7A1,#242428)}.ideekl.uit{background:light-dark(#B8EBD5,#242428)}.ideekl.wij{background:light-dark(#FFD1B8,#242428)}
+.ideek{padding:0 0 12px 52px;flex-wrap:wrap}
+.tlijst{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.tl>a,.tl>div{display:grid;grid-template-columns:54px 1fr auto;align-items:center;gap:10px;min-height:44px;padding:4px 0;border-top:1px solid var(--line);color:inherit;text-decoration:none}
+.tl:first-child>a,.tl:first-child>div{border-top:0}
+.tl time{font-size:13px;font-weight:700;color:var(--soft);font-variant-numeric:tabular-nums}
+.tlw{display:flex;flex-direction:column;min-width:0}.tlw b{font-size:15px;overflow-wrap:anywhere}.tlw small{font-size:12px;font-weight:600;color:var(--soft)}
+.tl.voorbij>a,.tl.voorbij>div{min-height:32px}.tl.voorbij b{font-size:13px;font-weight:600;color:var(--soft)}.tl.voorbij time{font-weight:600}
+.tlok{font-size:12px;color:var(--soft)}
+.tl.tlnu{background:light-dark(#FFF0F5,#242428);border-radius:16px;padding:2px 10px 10px;margin:2px -10px}.tl.tlnu>a,.tl.tlnu>div{border-top:0}.tl.tlnu+.tl>a,.tl.tlnu+.tl>div{border-top:0}
+.tl.tlnu .row{margin-left:64px}
+.tltag{font-size:11px;font-weight:800;letter-spacing:.04em;color:light-dark(#9C2358,#ECECEE);white-space:nowrap}
+.wregels{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}.wrij{display:flex;align-items:center;gap:10px;font-size:14px}.wrond{display:flex}.wrond .mini+.mini{margin-left:-8px}
+.liefrij{padding:10px 12px}.liefknop{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;min-height:48px;cursor:pointer}
+.liefknop:focus-visible{outline:2px solid var(--pink);outline-offset:4px;border-radius:12px}
+.lhart{width:44px;height:44px;border-radius:14px;background:light-dark(#FFC2D6,#242428);color:light-dark(#9C2358,#ECECEE);display:grid;place-items:center;font-size:20px;flex:none}
+.liefknop .grow{display:flex;flex-direction:column;min-width:0}.liefknop small{font-size:12px;font-weight:600;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.klein{list-style:none;margin:0;padding:0 6px;display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--soft)}
 .nutop{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .nuklok{font:800 46px/1 Sora,sans-serif;letter-spacing:-.04em}.nugroet{font-weight:700;color:var(--soft)}
 .nublok{border-radius:26px;padding:20px;display:flex;flex-direction:column;gap:8px;color:#2B2130;text-decoration:none}
@@ -1026,7 +1049,7 @@ function migrate(){
 const basicLow=n=>S.extra.some(e=>e.basic&&e.n===n&&!e.done);
 const addExtra=n=>{const N=n[0].toUpperCase()+n.slice(1);S.extra.push({id:'x'+Date.now(),n:N,cat:guessCat(N)});return N};
 
-const TABS=[['thuis','Overzicht'],['eten','Eten'],['agenda',"Agenda & wissels"],['taken','Samen'],['uitjes','Uitjes'],['sport','Sport'],['huis','Ons huis'],['geld','Financiën'],['regels','Afspraken'],['instellingen','Instellingen']];
+const TABS=[['thuis','Overzicht'],['eten','Eten'],['agenda',"Agenda & wissels"],['taken','Gezinsbord'],['uitjes','Ideeën'],['sport','Sport'],['huis','Ons huis'],['geld','Financiën'],['regels','Afspraken'],['instellingen','Instellingen']];
 // Boodschappen zit nu in Eten: een oude link of bladwijzer naar #boodschappen opent daar.
 const view=()=>{let h=location.hash.slice(1).split('/')[0];if(h==='boodschappen'){sub='boodschappen';h='eten'}if(h==='meer')return'meer';if(h==='wisseldag'){agSub='wissels';return'agenda'}return TABS.some(t=>t[0]===h)&&!(h==='geld'&&!magGeld())?h:'thuis'};
 const magGeld=()=>!isFridge();const tabsZicht=()=>TABS.filter(t=>t[0]!=='geld'||magGeld());
@@ -1104,7 +1127,7 @@ function afvalNu(){if(!afvalAan())return null;const morgen=ymd(addDays(parse(TOD
 function afvalTegel(){if(!afvalAan())return'';afvalLaad();const a=afvalNu();if(!a)return'';
  return`<section class="card${a.dring?' y':''}"><div class="lab">${esc(a.zin.toUpperCase())}</div><div style="font:600 26px/1.15 Sora,sans-serif">🗑️ ${esc(a.wat)}</div>${a.wanneer?`<p class="hint" style="margin:0">${esc(a.wanneer[0].toUpperCase()+a.wanneer.slice(1))}</p>`:''}</section>`}
 function afvalInst(){const a=afvalA(),c=afvalC(),kom=(c?.items||[]).filter(i=>i.d>=TODAY),dagen=[...new Set(kom.map(i=>i.d))].slice(0,4);
- return`<section class="card"><h2>Afvalophaling</h2><p class="hint" style="margin:0">Limburg.net · op het Overzicht en in de fotolijst.</p>
+ return`<section class="card"><h2>Afvalophaling</h2>
  <div class="fset"><label><span>Gemeente</span><input data-afval="gemeente" value="${esc(a.gemeente)}" autocomplete="off"></label><label><span>Straat</span><input data-afval="straat" value="${esc(a.straat)}" autocomplete="off"></label>
  <label><span>Huisnummer</span><input data-afval="nr" inputmode="numeric" value="${esc(a.nr)}"></label><label><span>Bus (optioneel)</span><input data-afval="bus" value="${esc(a.bus)}"></label>
  <label class="breed"><span>Tonen vanaf (optioneel)</span><input type="date" data-afval="vanaf" value="${esc(a.vanaf)}"></label></div>
@@ -1150,47 +1173,65 @@ function nuLijst(){const L=[],kids=KIDS.map(k=>k.n),wd=parse(TODAY).getDay(),tn=
  spVandaag().forEach(t=>{const me=ik();if(me&&spGedaan(t.id,me))return;const h=uurVan(t.u);L.push({h:h??19,e:(h??19)+1.5,u:t.u||'vanavond',c:'#FFD1B8',k:'SPORT',t:t.t,d:t.samen?'samen trainen':'training',href:'#sport/training/'+t.id})});
  const mo=IDX===6?null:menuFor(IDX+1);if(tm&&!tm.weg&&mo)L.push({h:30,e:40,u:'morgen',c:'#FFE7A1',k:'MORGEN',t:mo,d:tm.loc?'uit de '+tm.loc:tm.vers?'vers koken':'',href:'#eten/menu'});
  return L}
-const NUMOM=[['7.25','Ochtend'],['15.5','Middag'],['18','Avond'],['21','Nacht']];let nuMoment='';
-function nuHTML(){const d=new Date(),h=nuMoment?+nuMoment:d.getHours()+d.getMinutes()/60,L=nuLijst(),rest=L.filter(x=>x.e>h),nu=rest[0],straks=rest.slice(1,4),wie=ik();
+let nuMoment='';
+// Overzicht als tijdlijn van de dag (2 januari 2027, op vraag van Koen: "als de ochtend voorbij is, valt dat weg"): alles van vandaag in volgorde,
+// wat voorbij is blijft grijs staan, wat nu of hierna komt is roze met zijn knop, na 20u komt morgen eronder. Geen momentknoppen meer.
+function tlVandaag(){const L=nuLijst().filter(x=>x.k!=='MORGEN');
+ studieOp(TODAY).forEach(x=>L.push({h:0,e:24,u:'',c:'#D9CAFF',k:'STUDIE',t:x.w,d:x.who+' · geen school',href:'#agenda'}));
+ [...evOn(TODAY),...hobbyOn(TODAY)].forEach(e=>{if(uurVan(e.t)!=null)return;L.push({h:0,e:24,u:'',c:'#D9CAFF',k:e.hob?'HOBBY':'AGENDA',t:e.w,d:e.who||'',href:'#agenda'})});
+ return L.sort((a,b)=>a.h-b.h)}
+function tlMorgen(){const ds=ymd(addDays(parse(TODAY),1)),wd=parse(ds).getDay(),L=[];
+ const st=studieOp(ds).map(x=>x.who),school=wd>=1&&wd<=5&&!vakOp(ds)?hwKids().filter(k=>here(k.n,ds)&&!st.includes(k.n)).map(k=>k.n):[];
+ studieOp(ds).forEach(x=>L.push({h:0,u:'',t:x.w,d:x.who+' · geen school'}));
+ if(school.length)L.push({h:7.25,u:'7:15',t:'Brooddoos voor '+enLijst(school)});
+ [...evOn(ds),...hobbyOn(ds)].forEach(e=>{const h=uurVan(e.t);L.push({h:h??0,u:h==null?'':e.t,t:e.w,d:e.who||''})});
+ const tm=IDX===6?meal(NEXT,0):meal(THIS,IDX+1),mo=IDX===6?null:menuFor(IDX+1);
+ if(tm&&!tm.weg&&mo)L.push({h:18,u:'avond',t:mo,d:`${countOn(ds)} aan tafel`+(tm.loc?' · uit de '+tm.loc:tm.vers?' · vers koken':'')});
+ return L.sort((a,b)=>a.h-b.h).slice(0,4)}
+function nuHTML(){const d=new Date(),h=d.getHours()+d.getMinutes()/60,L=tlVandaag(),ci=L.findIndex(x=>x.e>h&&x.h>0),wie=ik();
  const groet=(h<12?'Goedemorgen':h<18?'Goedemiddag':h<23?'Goedenavond':'Goedenacht')+(wie?', '+wie:'');
- const knop=x=>x.act?`<div class="row"><button type="button" data-act="${x.act}">${esc(x.knop)}</button>${x.eat&&kanOordeel()?`<button type="button" data-act="oordeel" style="background:rgb(255 255 255/.7);color:#2B2130">${oordeelOpen?'Beoordelen sluiten':'Beoordelen'}</button>`:''}</div>`:x.thaw?`<button type="button" data-thaw="${esc(x.thaw)}">Ligt in de koelkast</button>`:x.knop&&x.href?`<a class="btn" href="${x.href}">${esc(x.knop)}</a>`:'';
- const blok=nu?`<${nu.href&&!nu.act&&!nu.thaw?`a href="${nu.href}"`:'div'} class="nublok" style="background:${nu.c}"><span class="nutag"><b>${nu.h<=h+0.5?'NU':'HIERNA'}</b>${esc(nu.k)}${nu.u&&!/^[a-z]/.test(nu.u)?' · '+esc(nu.u):''}</span><span class="nut">${esc(nu.t)}</span>${nu.d?`<span style="font-weight:600">${esc(nu.d)}</span>`:''}${nu.href&&!nu.act&&!nu.thaw?'':knop(nu)}</${nu.href&&!nu.act&&!nu.thaw?'a':'div'}>`:'';
- nuEten=!!nu?.eten;
- return`<section class="card nu" style="grid-column:1/-1"><div class="nutop"><div><div class="nuklok" id="nuklok">${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}</div><div class="nugroet">${esc(groet)}</div></div>${nuMoment?'<button type="button" class="nuterug" data-numoment="">Terug naar nu</button>':''}</div><div class="numom" role="group" aria-label="Moment van de dag" data-noswipe>${NUMOM.map(([v,t])=>`<button type="button" data-numoment="${nuMoment===v?'':v}" aria-pressed="${nuMoment===v}">${t}</button>`).join('')}</div>${blok}
- ${straks.length?`<div class="lab">STRAKS</div><ul class="straks">${straks.map(x=>`<li><time>${esc(x.u)}</time><i style="background:${x.c}" aria-hidden="true"></i><span><b>${esc(x.t)}</b>${x.d?`<small>${esc(x.d)}</small>`:''}</span></li>`).join('')}</ul>`:''}</section>`}
+ const knop=x=>x.eten?'':x.act?`<div class="row"><button type="button" data-act="${x.act}">${esc(x.knop)}</button></div>`:x.thaw?`<div class="row"><button type="button" data-thaw="${esc(x.thaw)}">Ligt in de koelkast</button></div>`:x.knop&&x.href?`<div class="row"><a class="btn" href="${x.href}">${esc(x.knop)}</a></div>`:'';
+ const over=x=>{if(!/^\d/.test(x.u))return x.h<=h?'nu':'';const m=Math.round((x.h-h)*60);return m<=10?'nu':m<60?`over ${m} min`:`over ${Math.round(m/60)}u`};
+ const rij=(x,i,morgen)=>{const voorbij=!morgen&&x.h>0&&x.e<=h,nu=!morgen&&i===ci,tag=nu?over(x):'',link=x.href&&!nu;
+  const inh=`<time>${esc(x.u==='vandaag'?'':x.u)}</time><span class="tlw"><b>${esc(x.t)}</b>${x.d&&!voorbij?`<small>${esc(x.d)}</small>`:''}</span>${tag?`<span class="tltag">${esc(tag)}</span>`:voorbij?'<span class="tlok" aria-label="voorbij">✓</span>':''}`;
+  return`<li class="tl${voorbij?' voorbij':''}${nu?' tlnu':''}">${link?`<a href="${x.href}">${inh}</a>`:`<div>${inh}</div>`}${nu?knop(x):''}</li>`};
+ const M=h>=20?tlMorgen():[];
+ return`<section class="card nu" style="grid-column:1/-1"><div class="nutop"><div><div class="nuklok" id="nuklok">${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}</div><div class="nugroet">${esc(groet)}</div></div></div>
+ ${L.length?`<div class="lab">VANDAAG</div><ul class="tlijst">${L.map((x,i)=>rij(x,i)).join('')}</ul>`:h<20?'<p class="hint" style="margin:0">Niets gepland vandaag.</p>':''}
+ ${M.length?`<div class="lab">MORGEN · ${esc(DAYS[parse(ymd(addDays(parse(TODAY),1))).getDay()].toUpperCase())}</div><ul class="tlijst">${M.map((x,i)=>rij(x,i,true)).join('')}</ul>`:''}</section>`}
 let nuEten=false,nuSl='';
 const nuSleutel=()=>{const d=new Date(),h=d.getHours()+d.getMinutes()/60;try{const n=nuLijst().find(x=>x.e>h);return(n?n.k+n.t:'')+'|'+(h<12?0:h<18?1:h<23?2:3)}catch(e){return''}};
 setInterval(()=>{const k=$('#nuklok');if(!k)return;const d=new Date();k.textContent=`${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
  const sl=nuSleutel();if(nuSl&&sl!==nuSl&&view()==='thuis'&&!document.activeElement?.matches?.('input,textarea,select')&&!$('#ask').open&&$('#frame').hidden&&!boogOpen)render();nuSl=sl},20000);
+// Wissels op het Overzicht: één regel per wissel ("Maybelle naar papa · wo 18u"). De maantjes en het aftellen enkel op de koelkast, voor de kinderen.
+function wisselRegels(){const ev=swapEvents(),G=new Map();KIDS.map(k=>k.n).forEach(k=>{const e=ev.find(x=>x.k===k);if(!e)return;const key=[e.ds,e.come?'c':e.k==='Maybelle'?'p':'m',e.at].join('|');G.set(key,[...(G.get(key)||[]),e])});
+ return[...G.values()].sort((a,b)=>a[0].ds.localeCompare(b[0].ds)||String(a[0].at).localeCompare(String(b[0].at),undefined,{numeric:true})).map(g=>{const x=g[0],ks=g.map(e=>e.k),n=dd(x.ds,TODAY),pl=ks.length>1;
+  const wat=x.come?(pl?'komen':'komt'):'naar '+(x.k==='Maybelle'?'papa':'mama'),wanneer=(n===0?'vandaag':n===1?'morgen':kortD(x.ds))+(x.at?' '+x.at:'');
+  return`<li class="wrij"><span class="wrond">${ks.map(k=>`<span class="mini" style="background:${col(k)};color:${fg(k)}" aria-hidden="true">${ini(k)}</span>`).join('')}</span><span><b>${esc(names(ks))}</b> ${esc(wat)} · ${esc(wanneer)}</span></li>`}).join('')}
+let liefOpen=false;
+function liefRij(){const n=daysTogether(),me=ik(),L=Array.isArray(S.memos)?S.memos:[],nieuw=me?L.find(x=>x.to===me&&x.from!==me&&dd(TODAY,ymd(new Date(x.at||0)))<=1):null;
+ const em=['Koen','Saartje'].map(p=>{const mo=MOODS.find(x=>x[0]===S.mood?.[p]?.m);return mo?`<span class="memo-e" title="${esc(p+': '+mo[2])}" aria-label="${esc(p+': '+mo[2])}">${mo[1]}</span>`:''}).join('');
+ return`<section class="card liefrij" style="grid-column:1/-1"><button type="button" class="liefknop" data-act="liefopen" aria-expanded="false"><span class="lhart" aria-hidden="true">♥</span><span class="grow"><b>${n!=null?n+' dagen samen':'Liefjes'}</b><small>${esc(nieuw?`${nieuw.from}: ${nieuw.dr?'een tekening':String(nieuw.t||'').slice(0,60)}`:nextMilestone())}</small></span>${em}<span class="pill">Openen</span></button></section>`}
+function klein(){const out=[];for(let n=0;n<=7;n++){const ds=ymd(addDays(now,n));bdOp(ds).forEach(x=>out.push(`<li><span aria-hidden="true">🎂</span> ${esc(bdTekst(x))} · ${n===0?'vandaag':n===1?'morgen':esc(kortD(ds))}</li>`))}
+ afvalLaad();const a=afvalNu();if(a&&!a.dring)out.push(`<li><span aria-hidden="true">🗑️</span> ${esc(a.wat)} · ${esc(kortD((afvalC()?.items||[]).find(i=>i.d>TODAY)?.d||TODAY))}</li>`);
+ return out.length?`<ul class="klein" style="grid-column:1/-1">${out.join('')}</ul>`:''}
 function vThuis(){
- const tn=meal(THIS,IDX),tm=IDX===6?meal(NEXT,0):meal(THIS,IDX+1),eaten=wk(THIS).eaten[IDX],evs=[...studieOp(TODAY),...studieOp(ymd(addDays(now,1))).map(e=>({...e,t:'morgen'})),...evOn(TODAY),...hobbyOn(TODAY)].sort((a,b)=>(a.studie?0:1)-(b.studie?0:1)||String(a.t).localeCompare(String(b.t)));
- const g=groceries(),open=g.filter(x=>!x.done).length,openC=(Array.isArray(S.board)?S.board:[]).filter(c=>!c.done).length;
- const thaw=tm?.loc===LOC.diepvries?`<section class="card s"><div class="lab">Vanavond niet vergeten</div><h3>Haal de ${esc(tm.n.toLowerCase())} uit de diepvries voor morgen.</h3>${tm.st?`<button type="button" data-thaw="${esc(tm.st.id)}" style="align-self:flex-start">Ligt in de koelkast</button>`:''}</section>`:'';
- const how=tn?.weg?'Geen avondeten thuis':tn?.feest?(n=>`Feestmenu · ${n} ${n===1?'gang':'gangen'}`)((Array.isArray(tn.feest.g)?tn.feest.g:[]).length):tn?.vers&&!eaten?`Vers koken · ${(+tn.r?.a||0)+(+tn.r?.w||0)} min`:eaten?'Opgegeten.':tn?.fries?'Vrije avond':tn?.rest?'Prepdag: vanavond eten we de restjes':tn?.prep?'Prepdag: vanavond eten we vers van het prepgerecht':!tn?'Kies een gerecht in het weekmenu':tn.loc?`Uit de ${tn.loc}${tn.r?.v?' · '+tn.r.v:''}`:'';
- const nuS=veilig(()=>nuHTML(),'Nu');
+ const tn=meal(THIS,IDX),eaten=wk(THIS).eaten[IDX],fr=isFridge();
+ const how=tn?.weg?'Geen avondeten thuis':tn?.feest?(n=>`Feestmenu · ${n} ${n===1?'gang':'gangen'}`)((Array.isArray(tn.feest.g)?tn.feest.g:[]).length):tn?.vers&&!eaten?`${countOn(TODAY)} aan tafel · vers koken · ${(+tn.r?.a||0)+(+tn.r?.w||0)} min`:eaten?'Opgegeten':tn?.fries?'Vrije avond':tn?.rest?'Restjes van de prepdag':tn?.prep?'Vers van het prepgerecht':!tn?'Nog niets gekozen':tn.loc?`${countOn(TODAY)} aan tafel · uit de ${tn.loc}`:'';
+ const toonHero=tn&&!tn.weg&&(!eaten||kanOordeel());
+ const wr=veilig(()=>wisselRegels(),'Wissels');
  return `<div class="grid">
- ${nuS}
- ${oordeelOpen&&nuEten?veilig(()=>oordeelHTML(),'Beoordelen'):''}
- <section class="card"><h2>Thuis vandaag</h2>${veilig(()=>famHTML(),'Thuis vandaag')}
- <a class="btn" href="#wisseldag" style="align-self:flex-start">Regeling en uitzonderingen</a></section>
- ${nuEten?'':`<section class="card hero"><span class="blob" style="right:-40px;top:-56px;width:120px;height:120px;background:var(--sun)" aria-hidden="true"></span><span class="blob" style="right:60px;bottom:-30px;width:70px;height:70px;background:#FF8FB4" aria-hidden="true"></span>
+ ${veilig(()=>nuHTML(),'Vandaag')}
+ ${toonHero||!tn?`<section class="card hero"><span class="blob" style="right:-40px;top:-56px;width:120px;height:120px;background:var(--sun)" aria-hidden="true"></span><span class="blob" style="right:60px;bottom:-30px;width:70px;height:70px;background:#FF8FB4" aria-hidden="true"></span>
  <div class="lab">VANAVOND</div><div class="big">${esc(menuFor(IDX))}</div><p style="margin:0;font-weight:700">${esc(how)}</p>
- <div class="row" style="margin-top:auto"><a class="btn" href="#eten/menu">Menu</a><button type="button" data-act="koken">Koken</button>${tn?.r?.url?`<a class="btn" href="${esc(safe(tn.r.url))}" target="_blank" rel="noopener noreferrer">Bereiding</a>`:''}${kanOordeel()?`<button type="button" data-act="oordeel" style="background:rgb(255 255 255/.7);color:#2B2130">${oordeelOpen?'Beoordelen sluiten':'Beoordelen'}</button>`:''}</div></section>`}
- ${oordeelOpen&&!nuEten?veilig(()=>oordeelHTML(),'Beoordelen'):''}
- <section class="card p">${veilig(()=>countdown(),'Wissels')}<a class="btn" href="#wisseldag" style="align-self:flex-start">Wisseldag voorbereiden</a></section>
- ${veilig(()=>afvalTegel(),'Afval')}
- ${veilig(()=>liefjesHTML(),'Liefjes')}
- ${thaw}
- ${(()=>{const bds=[];for(let n=0;n<=7;n++){const ds=ymd(addDays(now,n));bdOp(ds).forEach(x=>bds.push({...x,ds,off:n}))}
-  const bdRij=x=>`<li class="li"><time>${x.off===0?'vandaag':x.off===1?'morgen':esc(kortD(x.ds))}</time><span class="mini bd" aria-hidden="true">🎂</span><span class="grow"><b>${esc(x.off===0?'Verjaardag ':'')}${esc(bdTekst(x))}</b>${x.idee?` <span class="hint">· cadeau: ${esc(x.idee)}</span>`:''}</span></li>`;
-  return evs.length||bds.length?`<section class="card m"><h2>Vandaag</h2><ul class="list">${bds.map(bdRij).join('')}${evs.map(e=>evRow(e,false)).join('')}</ul><a class="btn" href="#agenda" style="align-self:flex-start">Agenda</a></section>`:''})()}
+ <div class="row" style="margin-top:auto">${eaten?'':`<button type="button" data-act="koken">Koken</button>`}<a class="btn" href="#eten/menu">Menu</a>${tn?.r?.url&&!eaten?`<a class="btn" href="${esc(safe(tn.r.url))}" target="_blank" rel="noopener noreferrer">Bereiding</a>`:''}${kanOordeel()?`<button type="button" data-act="oordeel" style="background:rgb(255 255 255/.7);color:#2B2130">${oordeelOpen?'Beoordelen sluiten':'Beoordelen'}</button>`:''}</div></section>`:''}
+ ${oordeelOpen?veilig(()=>oordeelHTML(),'Beoordelen'):''}
  ${veilig(()=>hwHome(),'Huiswerk')}
- ${veilig(()=>sportTegel(),'Sport')}
- ${open||[THIS,NEXT,W2].some(m=>winkelOf(m)===TODAY)?`<section class="card y"><h2>Boodschappen</h2>${(m=>m?`<span class="pill" style="align-self:flex-start;background:var(--card)">🛒 Vandaag boodschappen doen</span>`:'')([THIS,NEXT,W2].find(m=>winkelOf(m)===TODAY))}${open?`<p style="margin:0"><b style="font:600 30px Sora,sans-serif">${open}</b> <span style="font-weight:700">${open===1?'product':'producten'} op de lijst</span></p>${g.some(x=>x.cat===F&&!x.done)?'<span class="pill" style="align-self:flex-start">🧊 Diepvrieszak meenemen</span>':''}`:'<p style="margin:0;font-weight:700">Alles is in huis.</p>'}<a class="btn" href="#boodschappen" style="align-self:flex-start">Naar de lijst</a></section>`:''}
-  ${veilig(()=>finTegel(),'Onze pot')}
- ${openC?`<section class="card l"><h2>Samen thuis</h2><p style="margin:0;font-weight:700">${openC+(openC===1?' activiteit':' activiteiten')} om samen te doen</p><a class="btn" href="#taken" style="align-self:flex-start">Naar Samen</a></section>`:''}
- <section class="card"><h2>Vraag het aan de hub</h2><form class="talk" data-form="talk"><label for="talk" class="hint" style="flex-basis:100%">Typ bijvoorbeeld “melk op de lijst”, “nieuw weekmenu” of “wat eten we?”</label><input id="talk" autocomplete="off" placeholder="Typ je vraag…"><button type="submit">Versturen</button></form>
- ${talkReply?`<p class="reply" role="status">${esc(talkReply)}</p>`:''}</section>
+ <section class="card thuisk"><div class="row" style="justify-content:space-between"><h2>Thuis</h2><a class="linkish" href="#agenda/wissels">Wissels ›</a></div>${veilig(()=>famHTML(),'Thuis')}
+ ${fr?veilig(()=>countdown(),'Wissels'):wr?`<ul class="wregels">${wr}</ul>`:''}</section>
+ ${liefOpen?veilig(()=>liefjesHTML(),'Liefjes'):veilig(()=>liefRij(),'Liefjes')}
+ ${fr?'':veilig(()=>finTegel(),'Onze pot')}
+ ${veilig(()=>klein(),'Verjaardagen')}
  </div>`}
 
 const clock=min=>{const[h,m]=(S.prepStart||'14:00').split(':').map(Number),t=h*60+m+min;return`${String(Math.floor(t/60)%24).padStart(2,'0')}:${String(t%60).padStart(2,'0')}`};
@@ -1247,7 +1288,7 @@ function soepHTML(){const L=soepL(),pd=prepOf(plan),rs=allR(),soep=rs.filter(r=>
  const vries=S.stock.filter(x=>x.loc===LOC.diepvries&&/soep|velout|potage/i.test(x.n||'')&&(+x.por||0)>0);
  return`<section class="card m"><div class="row" style="justify-content:space-between"><h2>Soep voor de diepvries</h2>${soepOpen?'':'<button type="button" class="ghost sm" data-act="soepopen">+ Soep</button>'}</div>
  ${L.length?`<ul class="list">${L.map(x=>{const r=rec(x.r);return`<li class="li soepr"><span class="grow"><b>${esc(r?r.n:'Soep')}</b><br><span class="hint">koken op de prepdag (${esc(kortD(pd))})</span></span><button class="icon" type="button" data-delsoep="${esc(x.id)}" aria-label="${esc(r?r.n:'Soep')} verwijderen">×</button><span class="stepr"><button class="icon" type="button" data-soeppor="${esc(x.id)}|-2" aria-label="Minder porties">−</button><b>${x.por} porties</b><button class="icon" type="button" data-soeppor="${esc(x.id)}|2" aria-label="Meer porties">+</button></span></li>`}).join('')}</ul>`
-  :`<p class="hint" style="margin:0">Kook een grote pot soep mee op de prepdag. De ingrediënten komen op de boodschappenlijst, en na het koken gaan alle porties naar de diepvries.</p>`}
+  :''}
  ${soepOpen?`<form data-form="soep" class="kform">
   <label class="hint" style="grid-column:1/-1">Welke soep?<select id="soepr" required>${soep.length?`<optgroup label="Soepen">${soep.map(r=>`<option value="${esc(r.id)}">${esc(r.n)}</option>`).join('')}</optgroup>`:''}<optgroup label="Andere recepten">${rest.map(r=>`<option value="${esc(r.id)}">${esc(r.n)}</option>`).join('')}</optgroup></select></label>
   <label class="hint">Porties<input type="number" id="soepp" inputmode="numeric" min="2" max="40" step="1" value="8"></label>
@@ -1274,15 +1315,15 @@ function vMenu(){
   `<button type="button" data-sub="boodschappen">Boodschappen · ${open} te halen</button>`,
   `<button type="button" data-act="kokprep">Naar het prepplan · ${esc(kortD(pd))}</button>`,
   plan===THIS?`<button type="button" data-act="koken">Koken</button>`:''][f];
- const stap=['Kies voor elke weekdag een gerecht.','Klopt het menu? Zet het vast, dan verandert het niet per ongeluk.',`Boodschappen doen op ${kortD(wd)}.`,`Preppen op ${kortD(pd)}.`,'Alles klaar voor deze week.'][f];
+ const stap=['Kies voor elke weekdag een gerecht.','Klopt het menu? Zet het vast.',`Boodschappen doen op ${kortD(wd)}.`,`Preppen op ${kortD(pd)}.`,'Alles klaar voor deze week.'][f];
  return `<section class="card"><div class="row" style="justify-content:space-between"><h2>Menu</h2>${vast?`<span class="pill">${lock.replace('16','14').replace('16','14')} vast</span>`:''}</div>
  ${(()=>{const DN=['zondag','maandag','dinsdag','woensdag','donderdag','vrijdag','zaterdag'],dn=d=>DN[parse(d).getDay()],pdn=nice(parse(pd));
-  const T=[['Kiezen','Kies voor elke weekdag een gerecht'],['Vastzetten','Dan verandert het menu niet per ongeluk'],['Winkelen · '+dn(wd),'Prepdag '+pdn],['Preppen · '+dn(pd),pdn[0].toUpperCase()+pdn.slice(1)],['Alles klaar','Smakelijk deze week']][f];
+  const T=[['Kiezen','Kies voor elke weekdag een gerecht'],['Vastzetten','Prepdag '+pdn],['Winkelen · '+dn(wd),'Prepdag '+pdn],['Preppen · '+dn(pd),pdn[0].toUpperCase()+pdn.slice(1)],['Alles klaar','Smakelijk deze week']][f];
   const K=[`<button type="button" data-act="fillmenu">${empty===5?'Voorstel':'Aanvullen'}</button>`,`<button type="button" data-act="vastzet">${lock}Vastzetten</button>`,`<button type="button" data-sub="boodschappen">Naar de lijst</button>`,`<button type="button" data-act="kokprep">Prepplan</button>`,plan===THIS?`<button type="button" data-act="koken">Koken</button>`:''][f];
   return`<div class="stapk"><div class="stapbar" aria-hidden="true">${['Kiezen','Vastzetten','Winkelen','Preppen'].map((n,k)=>`<span class="${k<f||f===4?'af':k===f?'af nu':''}"><small>${n}</small><i></i></span>`).join('')}</div><div class="stapr"><span class="grow"><span class="stapn">${f<4?`Stap ${f+1} van 4`:'Klaar'}</span><b>${esc(T[0])}</b><span class="staps">${esc(T[1])}</span></span>${K}</div></div>
  ${f<2?`<div class="row">${f===0?'<button type="button" class="ghost" data-sub="recepten">Recepten zoeken</button>':''}${empty<5&&!vast?'<button class="ghost" data-act="newmenu" type="button">Alles opnieuw kiezen</button>':''}</div>`:''}`})()}
  ${vast?`<div class="vastb">${lock}<span class="grow"><b>Menu vastgezet</b><span class="hint" style="display:block">door ${esc(vast.wie||'iemand')}${vast.op?' op '+esc(nice(parse(vast.op))):''}</span></span><button type="button" class="ghost" data-act="vastlos">Aanpassen</button></div>`:''}
- <div class="prepregel"><span class="grow"><b>Prepdag ${esc(kortD(pd))}</b> · winkelen ${esc(kortD(wd))}<span class="hint${wegOp(pd)?' warn':''}" style="display:block">${esc(thuis(pd))}</span></span><button type="button" class="ghost" data-act="prepopen" aria-expanded="${prepOpen}">${prepOpen?'Sluiten':'Aanpassen'}</button></div>
+ <div class="prepregel"><span class="grow"><b>Prep ${esc(kortD(pd))}</b> · winkelen ${esc(kortD(wd))}${wegOp(pd)?`<span class="hint warn" style="display:block">${esc(thuis(pd))}</span>`:''}</span><button type="button" class="ghost" data-act="prepopen" aria-expanded="${prepOpen}">${prepOpen?'Sluiten':'Aanpassen'}</button></div>
  ${prepOpen?prepKiezer():''}
  <ul class="mlist2">${WK.map((d,i)=>{const day=dayOf(plan,i),me=meal(plan,i),tod=day===TODAY,t=tafel(day),weg=wegOp(day),op=menuOpen===i;
   const fd=fdOp(day),fm=me?.feest;
@@ -1295,8 +1336,7 @@ function vMenu(){
   ${weg||vast||fm?'':`<div><label class="hint" for="d${i}">Gerecht</label><div class="dishpick${me?'':' empty'}"><span>${esc(me?me.hoofd||me.n:'Nog kiezen')}</span><select id="d${i}" data-menu="${i}">${opts(i)}</select></div></div>`}
   ${me?.bij&&!weg&&!fm?`<span class="row" style="gap:6px;align-items:center;flex-wrap:nowrap"><span class="hint" style="flex:1">Erbij: <b>${esc(me.bij.n)}</b></span><button class="icon" type="button" data-delbij="${i}" aria-label="Bijgerecht ${esc(me.bij.n)} verwijderen">×</button></span>`:''}
   ${warn?`<span class="hint warn">${warn}</span>`:''}
-  <div class="row">${!weg&&me&&!me.fries&&!me.rest?`<button type="button" class="ghost" data-kokdag="${day}">Koken</button>`:''}</div>${vast||fm?'':wieMee(i,day,weg)}</div>`:''}</li>`}).join('')}</ul>
- <p class="hint" style="margin:0">Tik op een dag om het gerecht te kiezen. Hoeveel er aan tafel zitten, volgt de regeling: klopt een dag niet, <a href="#agenda/wissels" style="color:inherit">pas het aan in Wissels</a>.</p></section>
+  <div class="row">${!weg&&me&&!me.fries&&!me.rest?`<button type="button" class="ghost" data-kokdag="${day}">Koken</button>`:''}</div>${vast||fm?'':wieMee(i,day,weg)}</div>`:''}</li>`}).join('')}</ul></section>
  ${soepHTML()}
  ${vStock()}`}
 
@@ -1463,7 +1503,7 @@ function vIdee(){
  <section class="card"><h2>Recepten van de week</h2>
  ${t?`<div class="tips">${t.l.map(x=>`<button type="button" class="tip" data-tip="${esc(x.id)}">${safe(x.img)?`<img src="${esc(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}<span>${esc(x.n)}<small>${(+x.a||0)+(+x.w||0)} min${wk().menu.includes(x.id)?' · op het menu':''}</small></span></button>`).join('')}</div>`:''}
  ${f?`<p class="hint warn" role="alert" style="margin:0">${esc(f)}</p><button type="button" data-act="retrytips" style="align-self:flex-start">Opnieuw proberen</button>`:idee.busy===plan?'<p class="hint" role="status" style="margin:0">Recepten zoeken…</p>':t?'<button type="button" class="violet" data-act="moretips" style="align-self:flex-start">Toon 8 andere</button>':''}
- <p class="hint" style="margin:0">Elke week een nieuwe selectie van leukerecepten.nl, voor jullie allebei dezelfde.</p></section>
+ <p class="hint" style="margin:0">Van leukerecepten.nl</p></section>
  <section class="card l"><h2>Zelf iets gevonden?</h2><form class="row" data-form="link"><label class="hint" for="lnk" style="flex-basis:100%">Plak de link van een recept</label><input id="lnk" type="url" inputmode="url" autocomplete="off" value="${esc(idee.link)}" placeholder="https://…"><button type="submit">Ophalen</button></form>
  ${idee.err?`<p class="hint warn" role="alert" style="margin:0">${esc(idee.err)}</p><div class="row" style="gap:8px;flex-wrap:wrap">${/^https:\/\//.test(idee.errUrl||'')?`<a class="btn ghost" href="${esc(idee.errUrl)}" target="_blank" rel="noopener">Recept openen</a>`:''}<button type="button" class="ghost" data-act="selfidee">Zelf invullen</button></div>`:''}</section>`}
 // Volgorde zoals jullie werken: eerst bepalen wanneer we preppen, dan ideeën opdoen, dan het weekmenu, dan boodschappen. Jullie recepten staan onderaan Ideeën.
@@ -1612,7 +1652,7 @@ const eur=n=>'€ '+n.toFixed(2).replace('.',',');
 function gRij(x){const p=!x.vaag&&!x.done&&prijsVoor(S.store,x.n),voor=x.voor?.length?`voor ${names(x.voor.map(v=>v.toLowerCase()))}`:'',rs=(x.src||[]).map(o=>rec(o.rid)).filter(Boolean),url=rs.find(r=>r.url)?.url;
  if(x.vaag)return`<div class="gi${x.done?' done':''}"><input type="checkbox" data-g="${esc(x.k)}"${x.done?' checked':''} aria-label="${esc(qTekst(x))} afvinken"><span class="gn">${esc(qTekst(x)||'Iets')} van… <span class="q">welk product?</span><span class="gv">${esc(voor)}</span></span><span class="gp"></span><span class="ga">${url&&/^https:\/\//.test(url)?`<a class="icon zoek" href="${esc(url)}" target="_blank" rel="noopener noreferrer" aria-label="Recept openen om te kijken">↗</a>`:''}</span>
   ${x.done?'':`<form class="vaag" data-form="vaag" data-k="${esc(x.k)}"><input aria-label="Welk product is het?" placeholder="Wat staat er in het recept? bv. Bugles" autocomplete="off"><button type="submit">OK</button></form>`}</div>`;
- return`<label class="gi${x.done?' done':''}"><input type="checkbox" data-g="${esc(x.k)}"${x.done?' checked':''}><span class="gn">${esc(x.n)}${qTekst(x)?` <span class="q">${esc(qTekst(x))}</span>`:''}${voor?`<span class="gv">${esc(voor)}</span>`:''}</span><span class="gp"${p?` title="Ongeveer, bij ${esc(S.store)}"`:''}>${p?'± '+eur(p.p):''}</span><span class="ga">${x.done?'':`<a class="icon zoek" href="${esc(zoekLink(S.store,x.n))}" target="_blank" rel="noopener noreferrer" aria-label="${esc(x.n)} zoeken bij ${esc(S.store)}">${ZOEKICON}</a>`}${x.extra?`<button class="icon" type="button" data-delx="${x.extra}" aria-label="${esc(x.n)} van de lijst halen">×</button>`:''}${x.snel?`<button class="icon" type="button" data-delsnel="${esc(x.snel)}" aria-label="${esc(x.n)} van de lijst halen">×</button>`:''}</span></label>`}
+ return`<label class="gi${x.done?' done':''}"><input type="checkbox" data-g="${esc(x.k)}"${x.done?' checked':''}><span class="gn">${esc(x.n)}${qTekst(x)?` <span class="q">${esc(qTekst(x))}</span>`:''}</span><span class="gp"${p?` title="Ongeveer, bij ${esc(S.store)}"`:''}>${p?'± '+eur(p.p):''}</span><span class="ga">${x.done?'':`<a class="icon zoek" href="${esc(zoekLink(S.store,x.n))}" target="_blank" rel="noopener noreferrer" aria-label="${esc(x.n)} zoeken bij ${esc(S.store)}">${ZOEKICON}</a>`}${x.extra?`<button class="icon" type="button" data-delx="${x.extra}" aria-label="${esc(x.n)} van de lijst halen">×</button>`:''}${x.snel?`<button class="icon" type="button" data-delsnel="${esc(x.snel)}" aria-label="${esc(x.n)} van de lijst halen">×</button>`:''}</span></label>`}
 // Boodschappen (26 december 2026, op vraag van Koen: "te veel info, ruis"): bovenaan enkel titel, aantal, winkel en tassen; meteen de lijst;
 // per gerecht afvinken (gekocht of nu niet nodig), prijzen en basisvoorraad dichtgeklapt onderaan. Datums staan enkel in Menu.
 let prijsOpen=false,basisOpen=false;
@@ -1701,7 +1741,7 @@ function kinderenHTML(){const stOp=k=>studieL().filter(x=>x.who.includes(k)&&(x.
  const tel=k=>{const h=hobs(k).length,st=stOp(k).length,hw=hwOp(k).length,L=[];if(h)L.push(h+(h===1?' hobby':" hobby's"));if(st)L.push(st+(st===1?' studiedag':' studiedagen'));if(hw)L.push(hw+' huiswerk');return L.join(' · ')||'nog niets'};
  const dat=x=>x.to&&x.to!==x.from?`${nice(parse(x.from))} – ${nice(parse(x.to))}`:nice(parse(x.from));
  const kop=(t,f,k)=>`<div class="row kkop"><h3>${t}</h3>${kidForm===f?'':`<button type="button" class="ghost sm" data-kidform="${f}" aria-label="${t} toevoegen voor ${k}">+ Toevoegen</button>`}</div>`;
- return`<section class="card" id="kinderen"><h2>Kinderen</h2><p class="hint" style="margin:0">Hobby's, pedagogische studiedagen en huiswerk per kind.</p>
+ return`<section class="card" id="kinderen"><h2>Kinderen</h2>
  <div class="hobkids" role="group" aria-label="Kies een kind">${KIDS.map(k=>`<button type="button" class="hobkid" data-hobkid="${k.n}" aria-expanded="${hobKid===k.n}"${hobKid===k.n?' aria-controls="kidp"':''}><span class="mini" style="background:${k.c};color:${k.t}" aria-hidden="true">${ini(k.n)}</span><span><b>${k.n}</b><span class="hint">${tel(k.n)}</span></span></button>`).join('')}</div>
  ${KIDS.filter(k=>k.n===hobKid).map(k=>{const school=hwKids().some(x=>x.n===k.n);return`<div id="kidp" class="kidp">
  ${kop("Hobby's",'hob',k.n)}
@@ -1727,8 +1767,7 @@ function kinderenHTML(){const stOp=k=>studieL().filter(x=>x.who.includes(k)&&(x.
  <label class="hint">Tegen wanneer<input type="date" id="hwd" value="${ymd(addDays(now,1))}"></label>
  <div class="row" style="align-self:end;gap:8px"><button type="submit">Huiswerk toevoegen</button><button type="button" class="ghost" data-kidform="">Sluiten</button></div></form>`:''}`
  :k.n in SCHOOL?`<p class="hint" style="margin:0">Huiswerk komt er vanaf september ${SCHOOL[k.n].slice(0,4)} bij, als ${k.n} naar het eerste leerjaar gaat.</p>`:`<p class="hint" style="margin:0">Vul bij Verjaardagen de verjaardag van ${k.n} in (met het jaar), dan komt Huiswerk er vanzelf bij vanaf het eerste leerjaar.</p>`}
- </div>`}).join('')}
- <p class="hint" style="margin:0">Hobby's en studiedagen staan ook in het maandoverzicht en op het Overzicht.</p></section>`}
+ </div>`}).join('')}</section>`}
 let bdOpen=false;
 function bdHTML(){const L=bdL().map(x=>{const d=bdVolgend(x),y=+d.slice(0,4);return{...x,d,leeftijd:x.y?y-x.y:0}}).sort((a,b)=>a.d.localeCompare(b.d)||a.n.localeCompare(b.n)),toon=bdOpen?L:L.slice(0,3);
  const wanneer=d=>d===TODAY?'vandaag':d===ymd(addDays(now,1))?'morgen':kortD(d);
@@ -1740,25 +1779,21 @@ function bdHTML(){const L=bdL().map(x=>{const d=bdVolgend(x),y=+d.slice(0,4);ret
  <label class="hint" style="grid-column:1/-1">Cadeau-idee (optioneel)<input id="bdi" maxlength="80" placeholder="bv. boek, etentje"></label>
  <label class="chk" style="grid-column:1/-1;display:flex;align-items:center;gap:8px;font-weight:700"><input type="checkbox" id="bdy" style="width:20px;height:20px;accent-color:var(--pink)">Leeftijd niet tonen</label>
  <button type="submit" style="align-self:end">Verjaardag toevoegen</button></form>`:''}
- <button type="button" class="ghost" data-act="bdopen" style="align-self:flex-start">${bdOpen?'Sluiten':L.length>3?`Alle ${L.length} verjaardagen en toevoegen`:'Verjaardag toevoegen'}</button>
- <p class="hint" style="margin:0">Op een verjaardag kan je in het Menu een feestmenu maken.</p></section>`}
+ <button type="button" class="ghost" data-act="bdopen" style="align-self:flex-start">${bdOpen?'Sluiten':L.length>3?`Alle ${L.length} verjaardagen en toevoegen`:'Verjaardag toevoegen'}</button></section>`}
 
 function vTaken(){
  if(!Array.isArray(S.board))S.board=[];if(!Array.isArray(S.moments))S.moments=[];
  const past=S.moments.slice(0,12);
  return `<div class="grid">
- <section class="card l"><div class="row" style="justify-content:space-between"><h2>Vandaag doen we samen</h2><button class="soft" data-act="newday" type="button">Nieuwe dag</button></div>
- <p class="hint" style="margin:0">Geen punten, geen wedstrijd. Tik op wie meehelpt; het gaat om het samen doen.</p>
+ <section class="card l"><div class="row" style="justify-content:space-between"><h2>Gezinsbord</h2><button class="soft" data-act="newday" type="button">Nieuwe dag</button></div>
  <ul class="list">${S.board.map((b,j)=>`<li class="li board${b.done?' done':''}"><span class="grow"><b>${esc(b.t)}</b><span class="helpers">${ALL.map(p=>{const on=Array.isArray(b.who)&&b.who.includes(p.n);return`<button type="button" class="helper${on?' on':''}" data-help="${j}|${p.n}" aria-pressed="${on}" aria-label="${p.n} helpt mee" style="--c:${p.c};--t:${p.t}">${ini(p.n)}</button>`}).join('')}</span></span>
  <button type="button" class="${b.done?'':'ghost'}" data-bdone="${j}" aria-pressed="${!!b.done}" style="min-height:40px;padding:0 12px">${b.done?'Gedaan':'Klaar?'}</button><button class="icon" type="button" data-delbd="${j}" aria-label="${esc(b.t)} verwijderen">×</button></li>`).join('')||'<li class="hint">Nog niets voor vandaag.</li>'}</ul>
  <form class="row" data-form="board"><input id="boardt" aria-label="Iets om samen te doen" placeholder="bv. Samen pannenkoeken bakken"><button type="submit">Toevoegen</button></form></section>
- <section class="card y"><h2>Ons fijne moment</h2><p class="hint" style="margin:0">Eén zinnetje per dag: wat was vandaag fijn samen? Met een eigen foto, of kies een stockfoto.</p>
+ <section class="card y"><h2>Ons fijne moment</h2>
  <form data-form="moment" style="display:flex;flex-direction:column;gap:8px"><label for="moment" class="hint">Vandaag</label><input id="moment" placeholder="bv. We bakten samen pannenkoeken" value="${esc(momTekst)}">
  <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><button type="button" class="soft" data-file="momfile">${momFile?'📷 Andere foto':'📷 Foto (optioneel)'}</button><input type="file" accept="image/*" id="momfile" data-momfile hidden aria-label="Foto kiezen">${momFile?`<span class="hint" style="margin:0">Foto gekozen</span><button class="icon" type="button" data-act="momfilex" aria-label="Gekozen foto weghalen">×</button>`:''}</div>
  <label class="chk"><input type="checkbox" id="momsamen"${momSamen?' checked':''} data-momsamen><span>♥ Wij samen op de foto</span></label>
- <button type="submit" style="align-self:flex-start">Bewaren</button></form>
- <p class="hint" style="margin:0">Na het bewaren staat het moment onder Eerder en in de fotolijst. Met ♥ staat bij de foto hoeveel dagen we toen samen waren.</p></section>
- ${ideasHTML()}
+ <button type="submit" style="align-self:flex-start">Bewaren</button></form></section>
  ${past.length?`<section class="card" style="grid-column:1/-1" id="eerder"><h2>Eerder</h2><div class="moms">${past.map(momHTML).join('')}</div></section>`:''}</div>`}
 // ---------- Foto's ----------
 // Eigen foto's: in de privé opslag van Supabase, één map per gezin (zie supabase/schema.sql). Zonder Supabase (lokaal testen) in localStorage.
@@ -1862,21 +1897,34 @@ function uitCard(u,j){const bg=['y','m','l','p','s'][j%5];
 function geplandRow(u){const e=uitEv(u),voorbij=e.d<=TODAY;
  return`<div class="koop"><span class="grow"><b>${esc(u.n)}</b><br><span class="hint${dd(e.d,TODAY)<=1?' soon':''}">${e.d===TODAY?'Vandaag':dd(e.d,TODAY)===1?'Morgen':esc(nice(parse(e.d)))}${e.t?' om '+esc(e.t):''}</span></span>
  ${uitPlan===u.id?'':`${voorbij?`<button type="button" data-uitdone="${esc(u.id)}">Afgerond · foto toevoegen</button>`:''}<button type="button" class="soft" data-uitplan="${esc(u.id)}">Verzetten</button><button type="button" class="ghost" data-uitunplan="${esc(u.id)}">Annuleren</button>`}${uitPlan===u.id?planForm(u):''}</div>`}
-function vUitjes(){const L=uitL(),gepland=L.filter(u=>!u.done&&uitEv(u)).sort((a,b)=>(uitEv(a).d+uitEv(a).t).localeCompare(uitEv(b).d+uitEv(b).t)),todo=L.filter(u=>!u.done&&!uitEv(u)&&(uitVoor==='alle'||u.voor===uitVoor)&&(!uitRegen||u.waar!=='buiten')),done=L.filter(u=>u.done).sort((a,b)=>String(b.done).localeCompare(String(a.done)));
+// Ideeën (2 januari 2027, op vraag van Koen): Uitjes en "Ideeën om samen te doen" uit Samen zijn één lijst. Filters Alles, Thuis, Uitstap, Wij twee;
+// zes tonen, de rest achter "Meer tonen"; de knoppen pas na een tik op een idee. Intern blijft het tabblad `uitjes` (adres #uitjes).
+let ideeF='alle',ideeMeer=false,ideeOpen='',uitNieuw=false,uitDoneOpen=false;
+const ITHUIS={binnen:'binnen',buiten:'in de tuin',keuken:'in de keuken',rustig:'rustig'};
+function ideeLijst(){const on=t=>(Array.isArray(S.board)?S.board:[]).some(b=>b.t===t);
+ const U=uitL().filter(u=>!u.done&&!uitEv(u)).map(u=>({id:'u:'+u.id,u,n:u.n,f:u.voor==='wij'?'wij':'uit',sub:[u.voor==='wij'?'Wij twee':'Uitstap',(WAAR[u.waar]||'Buiten').toLowerCase(),KOST[u.kost]??'€'].join(' · ')}));
+ const T=IDEAS.map(([c,t])=>({id:'t:'+t,n:t,f:'thuis',sub:'Thuis · '+ITHUIS[c],bord:on(t)}));
+ const A=[];const m=Math.max(U.length,T.length);for(let k=0;k<m;k++){if(U[k])A.push(U[k]);if(T[k])A.push(T[k])}
+ return A.filter(x=>ideeF==='alle'||x.f===ideeF)}
+function ideeRij(x){const open=ideeOpen===x.id,u=x.u;
+ const knoppen=!open?'':u?`<div class="row ideek">${uitPlan===u.id?planForm(u):`<button type="button" data-uitplan="${esc(u.id)}">Plannen</button>${safe(u.link)?`<a class="btn ghost" href="${esc(u.link)}" target="_blank" rel="noopener noreferrer">Meer info</a>`:''}<button type="button" class="ghost" data-uitdone="${esc(u.id)}">Al gedaan</button><button class="icon" type="button" data-deluit="${esc(u.id)}" aria-label="${esc(u.n)} verwijderen" style="margin-left:auto">×</button>`}</div>`
+  :`<div class="row ideek">${x.bord?'<span class="pill">Staat op het gezinsbord</span>':`<button type="button" data-idea="${esc(x.n)}">Op het gezinsbord</button>`}</div>`;
+ return`<li class="idee${open?' open':''}"><button type="button" class="ideeknop" data-ideeopen="${esc(x.id)}" aria-expanded="${open}"><span class="ideekl ${x.f}" aria-hidden="true"></span><span class="grow"><b>${esc(x.n)}</b><small>${esc(x.sub)}</small></span></button>${knoppen}</li>`}
+function vUitjes(){const L=uitL(),gepland=L.filter(u=>!u.done&&uitEv(u)).sort((a,b)=>(uitEv(a).d+uitEv(a).t).localeCompare(uitEv(b).d+uitEv(b).t)),done=L.filter(u=>u.done).sort((a,b)=>String(b.done).localeCompare(String(a.done)));
+ const A=ideeLijst(),toon=ideeMeer?A:A.slice(0,6);
  return`<div class="grid">
- <section class="card s" style="grid-column:1/-1"><h2>Uitjes</h2><p style="margin:0">Uitstappen met het hele gezin of met z'n tweeën. Met <b>Plannen</b> zet je een uitstap in de agenda.</p>
- <div class="stores" role="group" aria-label="Voor wie">${[['alle','Alles'],['gezin','Met het gezin'],['wij',"Met z'n tweeën"]].map(([k,t])=>`<button type="button" data-uitvoor="${k}" aria-pressed="${uitVoor===k}">${t}</button>`).join('')}</div>
- <label class="chk"><input type="checkbox" data-regen${uitRegen?' checked':''}><span>Iets voor een regendag (binnen)</span></label></section>
- ${gepland.length?`<section class="card y" style="grid-column:1/-1"><h2>Gepland</h2><div style="display:flex;flex-direction:column;gap:8px">${gepland.map(geplandRow).join('')}</div><p class="hint" style="margin:0">Geplande uitjes staan ook in de agenda.</p></section>`:''}
- ${todo.map(uitCard).join('')||'<section class="card"><p style="margin:0">Geen ideeën meer in deze lijst. Voeg hieronder een nieuw idee toe.</p></section>'}
- <section class="card" style="grid-column:1/-1"><h2>Nieuw idee</h2><form data-form="uit" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px">
+ <section class="card" style="grid-column:1/-1"><div class="stores" role="group" aria-label="Soort idee">${[['alle','Alles'],['thuis','Thuis'],['uit','Uitstap'],['wij','Wij twee']].map(([k,t])=>`<button type="button" data-ideef="${k}" aria-pressed="${ideeF===k}">${t}</button>`).join('')}</div>
+ ${gepland.length?`<div class="lab">GEPLAND</div><div style="display:flex;flex-direction:column;gap:8px">${gepland.map(geplandRow).join('')}</div>`:''}
+ <div class="lab">IDEEËN</div><ul class="ideeen">${toon.map(ideeRij).join('')||'<li class="hint">Geen ideeën in deze lijst.</li>'}</ul>
+ <div class="row">${A.length>6?`<button type="button" class="soft" data-act="ideemeer">${ideeMeer?'Minder tonen':`Meer tonen (${A.length-6})`}</button>`:''}<button type="button" class="soft" data-act="uitnieuw" aria-expanded="${uitNieuw}">+ Idee</button></div></section>
+ ${uitNieuw?`<section class="card" style="grid-column:1/-1"><h2>Nieuw idee</h2><form data-form="uit" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px">
  <label class="hint">Wat<input id="uitn" placeholder="bv. Naar de zoo"></label>
- <label class="hint">Voor wie<select id="uitv"><option value="gezin">Met het gezin</option><option value="wij">Met z'n tweeën</option></select></label>
+ <label class="hint">Voor wie<select id="uitv"><option value="gezin">Met het gezin</option><option value="wij">Wij twee</option></select></label>
  <label class="hint">Waar<select id="uitw"><option value="buiten">Buiten</option><option value="binnen">Binnen</option><option value="allebei">Binnen en buiten</option></select></label>
  <label class="hint">Kost<select id="uitk">${KOST.map((k,i)=>`<option value="${i}"${i===1?' selected':''}>${k}</option>`).join('')}</select></label>
  <label class="hint" style="grid-column:1/-1">Link (optioneel)<input id="uitl" type="url" inputmode="url" placeholder="https://…"></label>
- <button type="submit" style="align-self:end">Toevoegen</button></form></section>
- ${done.length?`<section class="card" style="grid-column:1/-1"><h2>Al gedaan</h2><p class="hint" style="margin:0">Voeg een foto toe: hij komt ook bij jullie fijne momenten in Samen.</p><div class="moms">${done.map(u=>{const m=momOf(u.mid);return`<div>${m?momHTML(m):`<div class="mom"><b>${esc(u.n)}</b><span class="hint">${esc(nice(parse(u.done)))}</span></div>`}<button type="button" class="ghost" data-uitagain="${esc(u.id)}" style="margin-top:6px">Opnieuw plannen</button></div>`}).join('')}</div></section>`:''}
+ <button type="submit" style="align-self:end">Toevoegen</button></form></section>`:''}
+ ${done.length?`<section class="card" style="grid-column:1/-1"><button type="button" class="linkish" data-act="uitdoneopen" aria-expanded="${uitDoneOpen}" style="align-self:flex-start;font-weight:800">Al gedaan (${done.length}) ${uitDoneOpen?'▴':'▾'}</button>${uitDoneOpen?`<div class="moms">${done.map(u=>{const m=momOf(u.mid);return`<div>${m?momHTML(m):`<div class="mom"><b>${esc(u.n)}</b><span class="hint">${esc(nice(parse(u.done)))}</span></div>`}<button type="button" class="ghost" data-uitagain="${esc(u.id)}" style="margin-top:6px">Opnieuw plannen</button></div>`}).join('')}</div>`:''}</section>`:''}
  </div>`}
 
 // ---------- Ons huis ----------
@@ -1915,8 +1963,8 @@ async function haalPrijs(id){const x=huisL().find(y=>y.id===id);if(!x||!safe(x.l
   else hpMsg[id]=j.fout==='mag-niet'||r.status===403||j.fout==='bron'?`${hostVan(y.link)||'Die winkel'} laat het ophalen niet toe. Vul de prijs zelf in.`:j.fout==='munt'?'Die prijs staat niet in euro. Vul hem zelf in.':`Geen prijs gevonden op die pagina. Vul hem zelf in.`}
  catch(e){hpMsg[id]='Ophalen mislukt. Controleer de verbinding of vul de prijs zelf in.'}render()}
 function koopRow(x){const p=huisPrijs(x),h=safe(x.link)?hostVan(x.link):'',open=huisEdit===x.id||buyId===x.id,msg=hpMsg[x.id];
- return`<div class="hrij${open?' open':''}"><div class="hrow"><span class="grow"><b>${esc(x.n)}</b><span class="hint">${h?`<a href="${esc(x.link)}" target="_blank" rel="noopener noreferrer">${esc(h)} ↗</a>`:'Nog geen link'}${+x.korting>0?` · −${esc(String(+x.korting).replace('.',','))}%`:''}</span></span>
- <b class="hp${p?'':' leeg'}">${p?esc(euro(p)):'€ ?'}</b><button class="icon hedit" type="button" data-hedit="${esc(x.id)}" aria-expanded="${open}" aria-label="${esc(x.n)} ${open?'sluiten':'aanpassen'}">${open?'✕':'✎'}</button></div>
+ return`<div class="hrij${open?' open':''}"><div class="hrow"><span class="grow"><b>${esc(x.n)}</b><span class="hint">${h?`<a href="${esc(x.link)}" target="_blank" rel="noopener noreferrer">${esc(h)} ↗</a>`:''}${+x.korting>0?` · −${esc(String(+x.korting).replace('.',','))}%`:''}</span></span>
+ <b class="hp${p?'':' leeg'}">${p?esc(euro(p)):''}</b><button class="icon hedit" type="button" data-hedit="${esc(x.id)}" aria-expanded="${open}" aria-label="${esc(x.n)} ${open?'sluiten':'aanpassen'}">${open?'✕':'✎'}</button></div>
  ${open&&buyId!==x.id?`<div class="hpanel">
  <label class="hint">Link naar de goedkoopste winkel<span class="hl"><input type="url" inputmode="url" data-hlink="${esc(x.id)}" value="${esc(x.link||'')}" placeholder="Plak hier de link"><button type="button" class="soft" data-hprijs="${esc(x.id)}"${!safe(x.link)||msg==='busy'?' disabled':''}>${msg==='busy'?'Zoeken…':'Prijs ophalen'}</button></span></label>
  ${msg&&msg!=='busy'?`<span class="hint" role="status">${esc(msg)}</span>`:''}
@@ -1934,7 +1982,7 @@ function vHuis(){const L=huisL(),todo=L.filter(x=>!x.gekocht),heb=L.filter(x=>x.
  const per=(list,row)=>KAMERS.map(k=>{const its=list.filter(x=>x.kamer===k&&sel(x));return its.length?`<div><div class="cat"><span>${esc(k)}</span></div><div class="list" style="display:flex;flex-direction:column;gap:8px">${its.map(row).join('')}</div></div>`:''}).join('');
  const sug=(SUGG[suggKamer]||[]).filter(n=>!L.some(x=>x.kamer===suggKamer&&x.n.toLowerCase()===n.toLowerCase()));
  return`<div class="grid" style="grid-template-columns:minmax(0,1fr)">
- <section class="card s"><h2>Ons huis</h2><p style="margin:0">Alles wat we nog nodig hebben voor de Heuvelstraat, per kamer. Via ✎ plak je een link; de prijs wordt automatisch opgehaald. Na aankoop verschijnt het onder In ons huis, met kasticket en garantie.</p>
+ <section class="card s"><h2>Ons huis</h2>
  <div class="chips"><span class="pill">${todo.length} te kopen</span><span class="pill">${heb.length} gekocht</span>${uit?`<span class="pill">${esc(euro(uit))} uitgegeven</span>`:''}${budget?`<span class="pill">± ${esc(euro(budget))} nog te gaan</span>`:''}</div>
  ${kamers.length>1?`<div class="stores" role="group" aria-label="Kamer">${[['alle','Alle kamers'],...kamers.map(k=>[k,k])].map(([k,t])=>`<button type="button" data-hkamer="${esc(k)}" aria-pressed="${huisKamer===k}">${esc(t)}</button>`).join('')}</div>`:''}</section>
  <section class="card y"><h2>Nog te kopen</h2>${per(todo,koopRow)||'<p style="margin:0">Alles is gekocht.</p>'}
@@ -1972,7 +2020,7 @@ function nextMilestone(){const st=S.couple?.start,n=daysTogether();if(n==null)re
  const s0=parse(st);let a=new Date(now.getFullYear(),s0.getMonth(),s0.getDate());if(ymd(a)<TODAY)a=new Date(now.getFullYear()+1,s0.getMonth(),s0.getDate());
  const toA=dd(ymd(a),TODAY),jr=a.getFullYear()-s0.getFullYear();
  if(toA===0&&jr>0)return`Vandaag ${jr} jaar samen! Gelukkige verjaardag, liefjes.`;
- return`Nog ${toA} ${toA===1?'dag':'dagen'} en dan zijn jullie ${jr} jaar samen`}
+ return`${jr} jaar samen over ${toA} ${toA===1?'dag':'dagen'}`}
 const MOODCATS=[['fijn','😊 Fijn'],['liefde','💗 Liefde'],['rustig','😌 Rustig'],['lijf','🤒 Lijf'],['druk','🤯 Druk'],['moeilijk','😢 Moeilijk']];
 const MOODS=[
 ['blij','😊','Blij','fijn'],['energiek','🤩','Energiek','fijn'],['opgewekt','😄','Opgewekt','fijn'],['lacherig','😂','Lacherig','fijn'],['feestje','🥳','Feestje','fijn'],['trots','🥹','Trots','fijn'],['dankbaar','🙏','Dankbaar','fijn'],['tevreden','🙂','Tevreden','fijn'],['gemotiveerd','💪','Gemotiveerd','fijn'],['creatief','🎨','Creatief','fijn'],['avontuurlijk','🧭','Avontuurlijk','fijn'],['hoopvol','🌱','Hoopvol','fijn'],['opgelucht','😅','Opgelucht','fijn'],['zonnig','☀️','Zonnig','fijn'],
@@ -2007,10 +2055,10 @@ function memoComposer(){const from=ik();
  <div class="row"><button type="button" data-act="memosend"${memo.busy?' disabled':''}>${memo.busy?'Versturen…':'Versturen'}</button><button type="button" class="ghost" data-act="memocancel">Annuleren</button></div></div>`}
 function liefjesHTML(){const n=daysTogether(),me=ik(),L=Array.isArray(S.memos)?S.memos:[];
  const forMe=me==='Koen'||me==='Saartje'?L.filter(x=>x.to===me):L,mine=me==='Koen'||me==='Saartje'?L.find(x=>x.from===me):null,last=forMe[0];
- return`<section class="card s liefjes"><div class="row" style="justify-content:space-between"><h2>Liefjes</h2><span class="hint">Koen & Saartje</span></div>
+ return`<section class="card s liefjes" style="grid-column:1/-1"><div class="row" style="justify-content:space-between"><h2>Liefjes</h2><button type="button" class="soft" data-act="liefdicht" aria-expanded="true">Sluiten</button></div>
  ${me?'':`<div class="mrow"><span class="grow" style="font-weight:700">Wie ben jij${SB&&ME?` (${esc(ME.email||'')})`:''}?</span><span class="seg" role="group" aria-label="Wie ben jij?"><button type="button" data-ik="Koen">Koen</button><button type="button" data-ik="Saartje">Saartje</button></span></div>`}
  <div class="lgrid">
- <div>${n!=null?`<div class="lbig">${n} dagen samen</div><span class="hint">Sinds ${esc(nice(parse(S.couple.start)))} ${parse(S.couple.start).getFullYear()} · ${esc(nextMilestone())}</span>`:`<form class="row" data-form="couple"><label class="hint" for="cstart" style="flex-basis:100%">Sinds wanneer zijn jullie samen?</label><input type="date" id="cstart" max="${TODAY}"><button type="submit">Bewaren</button></form>`}</div>
+ <div>${n!=null?`<div class="lbig">${n} dagen samen</div><span class="hint">${esc(nextMilestone())}</span>`:`<form class="row" data-form="couple"><label class="hint" for="cstart" style="flex-basis:100%">Sinds wanneer zijn jullie samen?</label><input type="date" id="cstart" max="${TODAY}"><button type="submit">Bewaren</button></form>`}</div>
  <div><h3>Hoe gaat het?</h3>${moodRow('Koen')}${moodRow('Saartje')}</div>
  ${afstandHTML()}
  <div><h3>Berichtjes</h3>${L.length?`${L.length>4?`<button type="button" class="linkish" data-act="memoall" style="align-self:center">${memoAll?'Minder tonen':`Eerdere berichtjes (${L.length-4})`}</button>`:''}<div class="thread">${(memoAll?L:L.slice(0,4)).slice().reverse().map(memoView).join('')}</div>`:'<p class="hint" style="margin:0">Nog geen berichtjes.</p>'}
@@ -2160,7 +2208,7 @@ function vWissel(){
  <section class="card" style="grid-column:1/-1"><div class="row" style="justify-content:space-between"><h2>Maandoverzicht</h2><span class="hint" style="flex-basis:100%">wie is er thuis</span></div>${monthHTML()}${dayEditor(calSel)}</section>
  <section class="card p">${cdMJ()}</section>
  <section class="card l">${cdMB()}</section>
- <section class="card s" id="uitz"><h2>Uitzonderingen</h2><p class="hint" style="margin:0">Vakantie, een ruil, een extra weekend. Gaat voor op de gewone regeling.</p>
+ <section class="card s" id="uitz"><h2>Uitzonderingen</h2>
  ${excHTML()}
  ${excForm?`<form data-form="exc" style="display:flex;flex-direction:column;gap:8px">
  <fieldset class="row" style="border:0;padding:0;margin:0"><legend class="hint">Wie</legend>${KIDS.map(k=>`<label class="chk"><input type="checkbox" id="exc-${k.n}"><span>${k.n}</span></label>`).join('')}</fieldset>
@@ -2378,7 +2426,7 @@ function vRegels(){
 
 // Zijlade (1 januari 2027, op vraag van Koen, in de plaats van de boog): knop linksboven op de gsm, alle onderdelen in groepjes, Instellingen en licht/donker onderaan.
 const LIC={thuis:['#FFE7A1','<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'],'eten/menu':['#FFC2D6','<path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M9 7c0-1.5 1.5-1.5 1.5-3M14 7c0-1.5 1.5-1.5 1.5-3"/>'],boodschappen:['#B8EBD5','<path d="M5 8h14l-1.2 12H6.2zM9 8V6.5a3 3 0 0 1 6 0V8"/>'],agenda:['#D9CAFF','<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>'],taken:['#FFC2D6','<path d="M12 20s-7.5-4.6-9.2-9.2A5 5 0 0 1 12 7.2a5 5 0 0 1 9.2 3.6C19.5 15.4 12 20 12 20z"/>'],uitjes:['#B8EBD5','<path d="M4 20l6-14 4 8 2-4 4 10z"/><circle cx="17" cy="5" r="2"/>'],sport:['#FFD1B8','<path d="M3 12h4l3-8 4 16 3-8h4"/>'],huis:['#BFDDFF','<path d="M3.5 11 12 4l8.5 7M6 9.5V20h12V9.5M10 20v-5h4v5"/>'],geld:['#FFD1B8','<rect x="4" y="7" width="16" height="12" rx="2"/><path d="M4 11h16M8 15h3"/>'],regels:['#FFE7A1','<rect x="7" y="4" width="10" height="16" rx="2"/><path d="M10 8h4M10 12h4M10 16h2"/>'],instellingen:['#E6DDE3','<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>']};
-const LADE=()=>[['Elke dag',[['thuis','Overzicht'],['eten/menu','Eten'],['boodschappen','Boodschappen'],['agenda','Agenda']]],['Samen',[['taken','Samen'],['uitjes','Uitjes'],['sport','Sport']]],['Thuis',[['huis','Ons huis'],...(magGeld()?[['geld','Financiën']]:[]),['regels','Afspraken']]]];
+const LADE=()=>[['Elke dag',[['thuis','Overzicht'],['eten/menu','Eten'],['boodschappen','Boodschappen'],['agenda','Agenda']]],['Samen',[['taken','Gezinsbord'],['uitjes','Ideeën'],['sport','Sport']]],['Thuis',[['huis','Ons huis'],...(magGeld()?[['geld','Financiën']]:[]),['regels','Afspraken']]]];
 let boogOpen=false;
 function boogAct(v){return v==='eten'?(sub==='boodschappen'?'boodschappen':'eten/menu'):v==='wisseldag'?'agenda':v}
 function bnavHTML(v){const act=boogAct(v),wie=ik(),t=document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'),tab=boogOpen?0:-1;
@@ -2392,7 +2440,7 @@ function ladeVast(open){const h=document.documentElement;if(open===h.classList.c
 function boogZet(open){boogOpen=open;ladeVast(open);const n=$('#bnav');if(!n)return;n.classList.toggle('open',open);const l=$('#lade');if(l){open?l.removeAttribute('aria-hidden'):l.setAttribute('aria-hidden','true');l.querySelectorAll('a,button').forEach(a=>a.tabIndex=open?0:-1)}
  $('.ladeknop')?.setAttribute('aria-expanded',open)}
 function vMeer(){const todo=huisL().filter(x=>!x.gekocht).length,gepl=uitL().filter(u=>u.plan).length;
- const R=[['uitjes','Uitjes',gepl?`${gepl} gepland`:'Ideeën om samen te doen','#E9F6EE','U'],['sport','Sport',(t=>t.length?'Vandaag: '+t.map(x=>x.t).join(', '):'Hyrox, trainingen, voor mij')(spVandaag()),'#FFE9DE','S'],['huis','Ons huis',todo?`${todo} ${todo===1?'ding':'dingen'} nog te kopen`:'Alles gekocht','#FFF1D6','H'],...(magGeld()?[['geld','Financiën','Onze pot','#E7F0FD','€']]:[]),['regels','Afspraken','Huisregels met prentjes','#FFE4EE','A'],['instellingen','Instellingen','Regelingen, meldingen, account','#F5EEF1','I']];
+ const R=[['uitjes','Ideeën',gepl?`${gepl} gepland`:'Thuis, uitstappen, wij twee','#E9F6EE','I'],['sport','Sport',(t=>t.length?'Vandaag: '+t.map(x=>x.t).join(', '):'Hyrox, trainingen, voor mij')(spVandaag()),'#FFE9DE','S'],['huis','Ons huis',todo?`${todo} ${todo===1?'ding':'dingen'} nog te kopen`:'Alles gekocht','#FFF1D6','H'],...(magGeld()?[['geld','Financiën','Onze pot','#E7F0FD','€']]:[]),['regels','Afspraken','Huisregels met prentjes','#FFE4EE','A'],['instellingen','Instellingen','Regelingen, meldingen, account','#F5EEF1','I']];
  return`<section class="card mlist" aria-label="Meer onderdelen">${R.map(([k,t,sub,c,l])=>`<a href="#${k}"><span class="mt" style="background:${c}" aria-hidden="true">${l}</span><span class="grow"><b>${t}</b><span class="hint">${esc(sub)}</span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:var(--soft)"><path d="m9 6 6 6-6 6"/></svg></a>`).join('')}</section><section class="card mthema" style="flex-direction:row;align-items:center;justify-content:space-between"><b>Kleuren</b><div class="thema" role="group" aria-label="Kleuren">${(t=>`<button type="button" data-thema="light" aria-pressed="${t==='light'}">Licht</button><button type="button" data-thema="dark" aria-pressed="${t==='dark'}">Donker</button>`)(document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))}</div></section>`}
 function vAgendaTab(){return`<div class="grid" style="grid-template-columns:minmax(0,1fr)"><div class="stores subnav" role="group" aria-label="Agenda">${AGSUBS.map(([k,t])=>`<button type="button" data-agsub="${k}" aria-pressed="${agSub===k}">${t}</button>`).join('')}</div>${agSub==='wissels'?vWissel():vAgenda()}</div>`}
 // ===== Sport (1 januari 2027, op vraag van Koen en Saartje: samen naar een Hyrox) =====
@@ -2414,13 +2462,13 @@ function spBasisWeek(n){const l=SP_LOOP[n-1],loop=l[0]?`${l[0]} × ${l[1]} rusti
  return[{d:0,...lopen},{d:2,t:'Kracht thuis',oef:SP_KRACHT(n)},{d:4,...lopen},{d:5,t:'Wandeling',samen:true,oef:[`${n<=3?45:n<=7?60:75} min stevig wandelen`]}].map(t=>({...t,plan:'basis',pw:n}))}
 const spPlanWeek=m=>{const p=SP().plan;if(!isO(p)||!/^\d{4}-\d{2}-\d{2}$/.test(p.start||''))return 0;const t=spL(m).find(x=>x.plan==='basis'&&x.pw>=1&&x.pw<=10);if(t)return t.pw;const n=Math.round(dd(m,p.start)/7)+1;return n>=1&&n<=10?n:n>10?11:0};
 function spPlanHTML(){const p=SP().plan,start=IDX<=2?THIS:ymd(addDays(parse(THIS),7));
- if(!isO(p)||!p.start)return`<section class="card"><h2>Rustig beginnen</h2><p style="margin:0">Basisplan van 10 weken, zonder materiaal: twee keer lopen en wandelen door elkaar, één keer kracht thuis en een wandeling samen. Elke week iets meer lopen. Daarna de Hyrox-trainingen.</p>
- <button type="button" data-act="spbasis" data-start="${start}" style="align-self:flex-start">Start maandag ${parse(start).getDate()} ${MONTHS[parse(start).getMonth()]}</button><p class="hint" style="margin:0">Lukt een week niet, doe ze gerust nog eens. Bij pijn of twijfel: rustiger aan, of vraag raad aan je huisarts.</p></section>`;
+ if(!isO(p)||!p.start)return`<section class="card"><h2>Basisplan · 10 weken</h2><p style="margin:0">Lopen, kracht thuis en wandelen. Zonder materiaal.</p>
+ <button type="button" data-act="spbasis" data-start="${start}" style="align-self:flex-start">Start maandag ${parse(start).getDate()} ${MONTHS[parse(start).getMonth()]}</button></section>`;
  const n=spPlanWeek(THIS);
  if(n>10)return`<section class="card m"><h2>Basisplan klaar</h2><p style="margin:0">Tijd voor de Hyrox-trainingen. Kies bij een lege week "Hyrox-week (fitness)".</p><button type="button" class="linkish" data-act="spstop" style="align-self:flex-start">Basisplan wegzetten</button></section>`;
  return`<section class="card"><div class="row" style="justify-content:space-between"><h2>Basisplan</h2><span class="hint">${n?`week ${n} van 10`:`start ${esc(kortD(p.start))}`}</span></div><div class="spplan" aria-hidden="true">${[1,2,3,4,5,6,7,8,9,10].map(i=>`<i class="${i<n?'af':i===n?'af nu':''}"></i>`).join('')}</div>
- <p class="hint" style="margin:0">${n?`Deze week: ${esc(SP_LOOP[n-1][0]?`${SP_LOOP[n-1][0]} × ${SP_LOOP[n-1][1]} joggen`:'25 tot 30 min doorlopen')}. Te zwaar? Doe de week gerust nog eens.`:`Begint ${esc(nice(parse(p.start)))}. Met ‹ › zie je de weken van het plan.`}</p>
- <div class="row">${n?'<button type="button" class="ghost" data-act="spherhaal">Deze week nog eens</button>':''}<button type="button" class="linkish" data-act="spstop">Basisplan stoppen</button></div></section>`}
+ <p class="hint" style="margin:0">${n?`Deze week: ${esc(SP_LOOP[n-1][0]?`${SP_LOOP[n-1][0]} × ${SP_LOOP[n-1][1]} joggen`:'25 tot 30 min doorlopen')}`:`Begint ${esc(nice(parse(p.start)))}`}</p>
+ <div class="row">${n?'<button type="button" class="ghost" data-act="spherhaal">Nog eens</button>':''}<button type="button" class="linkish" data-act="spstop">Stoppen</button></div></section>`}
 const SP_GV=[[1,'Zwaar'],[2,'Goed'],[3,'Top']],SP_WIE=['Koen','Saartje'];
 let spWeek=0,spForm=null,spWedOpen=false,spStOpen='',spVink={},spGvKeuze={},spInv='wandel',spMsg='';
 const SP=()=>{if(!isO(S.sport))S.sport={};const s=S.sport;['wk','gedaan','tijden'].forEach(k=>{if(!isO(s[k]))s[k]={}});return s};
@@ -2504,6 +2552,8 @@ function spMijHTML(){const s=PS(),me=ik()||'jou',{g,W}=spGewicht(),laatst=g[g.le
  const weekStap=[0,1,2,3,4,5,6].map(i=>{const ds=dayOf(THIS,i);return{ds,v:+s.stap[ds]||0}}),mxs=Math.max(dst,...weekStap.map(x=>x.v)),boven=weekStap.filter(x=>x.v>=dst).length;
  const wand=s.wandel.filter(x=>x&&x.id).sort((a,b)=>String(b.d).localeCompare(String(a.d))).slice(0,5);
  const nota=prvOk===false?`<section class="card y" style="grid-column:1/-1"><h2>Nog één stap</h2><p style="margin:0">Voor mij wordt afgeschermd per account bewaard, zodat enkel jij het ziet. Daarvoor moet de databank één keer bijgewerkt worden: Koen voert <b>supabase/schema.sql</b> uit in de SQL Editor van Supabase. Tot dan blijft wat je invult enkel op dit toestel.</p></section>`:'';
+ const leeg=!g.length&&!Object.keys(s.kcal||{}).length&&!Object.keys(s.stap||{}).length&&!wand.length;
+ if(leeg)return`${nota}<section class="card" style="grid-column:1/-1"><p style="margin:0;font-weight:700">Nog niets ingevuld</p></section>`;
  return`${nota}<section class="card"><div class="row" style="justify-content:space-between"><h2>Gewicht</h2><span class="hint">zelf ingevuld</span></div>
  ${laatst?`<div class="row" style="align-items:baseline;gap:10px"><span class="spgroot"><b>${spKg(laatst.kg)} kg</b></span>${eerst&&W.length>1&&eerst!==W[W.length-1]?(d=>{const n=Math.max(1,Math.round(dd(laatst.d,eerst.d)/7));return`<span class="spverschil">${d>0?'+':d<0?'−':''}${spKg(Math.abs(d))} kg in ${n} ${n===1?'week':'weken'}</span>`})(laatst.kg-eerst.kg):''}</div>${spGrafiek(W)}`:'<p class="hint" style="margin:0">Nog geen gewicht. Vul het in met <b>Invullen</b>.</p>'}
  ${g.length?`<details><summary class="hint" style="cursor:pointer">Alle metingen</summary><ul class="list">${g.slice(-8).reverse().map(x=>`<li class="li"><time>${esc(kortD(x.d))}</time><span class="grow"><b>${spKg(x.kg)} kg</b></span><button type="button" class="icon" data-delgew="${esc(x.d)}" aria-label="Gewicht van ${esc(kortD(x.d))} verwijderen">×</button></li>`).join('')}</ul></details>`:''}</section>
@@ -2581,7 +2631,7 @@ function render(){
  const v=view();
  if(v==='eten'&&location.hash!=='#eten/'+sub)history.replaceState(null,'','#eten/'+sub);
  if(v==='agenda'&&location.hash!=='#agenda/'+agSub)history.replaceState(null,'','#agenda/'+agSub);
- if(v==='thuis'&&location.hash==='#thuis/liefjes'){history.replaceState(null,'','#thuis');setTimeout(()=>$('.liefjes')?.scrollIntoView({block:'start',behavior:'smooth'}),80)}
+ if(v==='thuis'&&location.hash==='#thuis/liefjes'){liefOpen=true;history.replaceState(null,'','#thuis');setTimeout(()=>$('.liefjes')?.scrollIntoView({block:'start',behavior:'smooth'}),80)}
  hierHash=location.hash||'#thuis';
  $('#tabs').innerHTML=tabsZicht().map(([k,t])=>`<a href="#${k}"${k===v?' aria-current="page"':''}>${t}</a>`).join('');if(boogOpen||document.documentElement.classList.contains('ladeopen')){boogOpen=false;const h=document.documentElement;h.classList.remove('ladeopen');h.style.removeProperty('--ladey')}$('#bnav').innerHTML=bnavHTML(v);$('#bnav').classList.remove('open');const pk=$('#profkn');if(pk)pk.textContent=ini(ik()||'Koen');document.body.classList.toggle('fridge',isFridge());
  const fid=document.activeElement?.id;let html;try{html=VIEWS[v]()}catch(e){console.error(e);html=`<div class="grid"><section class="card"><h2>Deze pagina kon niet getoond worden</h2><p class="hint" style="margin:0">Er liep iets mis. Stuur dit naar Koen: ${esc(String(e&&e.message||e))}</p><a class="btn" href="#instellingen" style="align-self:flex-start">Naar Instellingen</a></section></div>`}$("#main").innerHTML=html;if(fid)document.getElementById(fid)?.focus({preventScroll:true});mountCanvas();vecKaart();dock();save();tabZicht();wakeKoken();if(veegNa){veeg(veegNa);veegNa=0}if(v==='eten'&&sub==='recepten')wantTips()}
@@ -2725,6 +2775,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   let af='';if(pot?.checked&&tt>0){fin().tx.push({id:'t'+newId(),d:day,n:`Boodschappen ${w}`,b:tt,cat:'Boodschappen',src:'bon'});af=` ${euro(tt)} van de pot afgetrokken.`}
   bon=null;S.store=w;setUndo(`Prijzen van ${w} bewaard.${af}`,()=>{S.prijzen=JSON.parse(voor);fin().tx=JSON.parse(txv)});render();return}
  if(d.act==='memoall'){memoAll=!memoAll;render();return}
+ if(d.act==='liefopen'){liefOpen=true;render();setTimeout(()=>$('.liefjes')?.scrollIntoView({block:'start',behavior:'smooth'}),60);return}
+ if(d.act==='liefdicht'){liefOpen=false;render();return}
  if(d.act==='memoopen'){memo={open:true,mode:'typ',from:'',busy:false,err:'',mis:false};strokes=[];render();$('#memot')?.focus();return}
  if(d.act==='misopen'){memo={open:true,mode:'typ',from:'',busy:false,err:'',mis:true};strokes=[];render();const el=$('#memot');if(el){el.value='Ik mis je 💗';el.focus();el.setSelectionRange(el.value.length,el.value.length)}return}
  if(d.act==='memocancel'){memo={open:false,mode:'typ',from:'',busy:false,err:''};strokes=[];render();if(pendingRender)safeRender();return}
@@ -2739,6 +2791,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(d.idea){if(!S.board.some(b=>b.t===d.idea))S.board.push({id:'b'+Date.now(),t:d.idea,who:[],done:false});render();return}
  if(d.delhw){S.homework=hwList().filter(h=>h.id!==d.delhw);render();return}
  if(d.uitvoor){uitVoor=d.uitvoor;render();return}
+ if(d.ideef){ideeF=d.ideef;ideeMeer=false;ideeOpen='';render();return}
+ if(d.ideeopen){ideeOpen=ideeOpen===d.ideeopen?'':d.ideeopen;uitPlan='';render();return}
+ if(d.act==='ideemeer'){ideeMeer=!ideeMeer;render();return}
+ if(d.act==='uitnieuw'){uitNieuw=!uitNieuw;render();if(uitNieuw)$('#uitn')?.focus();return}
+ if(d.act==='uitdoneopen'){uitDoneOpen=!uitDoneOpen;render();return}
  if(d.uitplan){uitPlan=uitPlan===d.uitplan?'':d.uitplan;render();$('#upd')?.focus();return}
  if(d.act==='uitplancancel'){uitPlan='';render();return}
  if(d.uitunplan){const u=uitL().find(x=>x.id===d.uitunplan);if(!u)return;const a=JSON.stringify([S.events,S.uitjes]);if(u.plan)S.events=S.events.filter(e=>e.id!==u.plan.ev);delete u.plan;setUndo(`${u.n} staat niet meer gepland.`,()=>{[S.events,S.uitjes]=JSON.parse(a)});render();return}
