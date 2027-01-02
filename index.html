@@ -2114,6 +2114,7 @@ function afstandHTML(){const k=S.loc?.Koen,sa=S.loc?.Saartje,me=ik(),ok=x=>x&&is
  const sub=both?`Koen ${kort(k.at)} · Saartje ${kort(sa.at)}`:ok(S.loc?.[me])?`Wacht tot ${ander(me)} afstand delen aanzet in Instellingen.`:'Zet "Deel mijn afstand" aan in Instellingen, op allebei jullie gsm\'s.';
  const pts=[['Koen',k],['Saartje',sa]].filter(([,x])=>ok(x)).map(([n,x])=>({n,la:x.la,lo:x.lo}));
  return`<div><h3>Afstand</h3>${pts.length?`<div role="img" aria-label="${samen?'Koen en Saartje zijn samen':both?`Koen en Saartje zijn ongeveer ${esc(lab.replace('± ',''))} van elkaar`:'Kaartje met de laatst gedeelde plek'}">${kaart(pts,samen)}</div>`:svg}<div class="lbig" style="font-size:clamp(24px,5vw,32px);text-align:center">${esc(lab||'Hoe ver van elkaar?')}</div><span class="hint" style="text-align:center">${esc(sub)}</span>
+ ${me&&!isFridge()&&!deelAan()&&(ok(S.loc?.[me])||ok(S.loc?.[ander(me)]))?`<div class="row" style="justify-content:center;gap:8px"><span class="hint">Delen staat uit op deze gsm</span><button type="button" class="ghost" data-act="locon">Aanzetten</button></div>`:''}
  ${locErr?`<p class="hint warn" role="alert" style="margin:0">${esc(locErr)}</p>`:''}</div>`}
 // Tekenen: lijnen bewaard als punten tussen 0 en 1, zodat een nieuwe opbouw van het scherm de tekening niet wist.
 function paint(cv,list,bg){const r=cv.getBoundingClientRect(),dpr=window.devicePixelRatio||1,w=r.width||300,h=r.height||240;cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
